@@ -131,7 +131,7 @@ from all other revisions of the same size, and their dense capability vectors di
 
 The parameter conventions follow from the architectures. All models in
 the heterogeneous panel and the controlled panel are dense
-transformers (Section S1 of the supplement); no sparsely activated model
+transformers; no sparsely activated model
 entered any fit, so total and per-token active parameter counts
 coincide throughout, and the reference-model definition of
 Section~\ref{sec:loss} is exercised only on dense architectures. The laws use the transformer-matrix count $N_0$ of the decoder blocks, excluding embeddings, head, biases and norms; the pre-specified
@@ -139,21 +139,9 @@ distillation source term used the metadata parameter count of the student record
 which for Gemma-3-4B includes 0.42B vision and projector parameters
 and counts tied embeddings twice; these pre-specified covariates are reported as recorded when the predictions were fixed.
 
-\begin{figure}[tb]
-\centering
-\includegraphics[width=\textwidth]{figs/lr_pilot_legend.pdf}\\[1pt]
-\begin{subfigure}[t]{2.7in}\centering\includegraphics[width=\linewidth]{figs/lr_pilot_a.pdf}\caption{Final loss change against peak learning rate}\end{subfigure}
-\caption{Learning-rate pilot for the 1B (dashed) and 4B (solid) students at one pool: final-checkpoint
-loss change per capability against the configured peak learning rate; positive values indicate a
-loss above that of the initial student at the same pool and budget.}
-\label{fig:lr_pilot}
-\end{figure}
-
 \section{Measurement Validity}
 \label{sec:app_measure}
 
-The capability-specificity, same-capability agreement, independent multi-hop distribution, and
-pre-specified eight-state scope checks are reported in Section S3 of the supplement.
 
 The remaining two checks concern the link between loss and behavior and the choice of reference
 condition. Loss-to-accuracy links were fit on
@@ -288,8 +276,7 @@ $\le+0.63$ nats on each capability. Family identity is a first-order determinant
 \label{sec:app_coef}
 
 The delivered pruning form (Eq.~\ref{eq:power}) and its standardization are in
-Table~\ref{tab:round3_coef}. The coefficients of the grouped-quantization surface, which is not a
-delivered relation, are in Section S2 of the supplement beside the analysis of its rank. The per-bit
+Table~\ref{tab:round3_coef}. The per-bit
 source regressions, the distillation source and pool forms, and the pre-specified multi-student forms are
 stored with their standardization constants in the development files listed in
 Appendix~\ref{sec:app_registration}.
@@ -314,7 +301,7 @@ Its boundary was then established. Evaluated as a pre-specified candidate on thr
 For quantization, two parametric candidates were tested first, a
 separable amplitude-times-shape form and a low-order surface in
 $\log_2 q_{\max}$ and $\log_2 g$; the surface beat zero change at the
-unseen $b=4$ and $g=128$ on the two-bit-level development set, but its quadratic term is unidentified there, with design rank 16 of 20, as Section S2 of the supplement shows. That earlier round contains the only test of a genuinely unseen bit width, and it is
+unseen $b=4$ and $g=128$ on the two-bit-level development set, but its quadratic term is unidentified there, with design rank 16 of 20. That earlier round contains the only test of a genuinely unseen bit width, and it is
 reported here rather than in Table~\ref{tab:main-prediction-v2}. On the six development states at
 bit width 4 with group sizes 64 and 256, fitted on 24 development configuration measurements per
 capability, the pre-specified surface reaches 0.19, 0.21 and 0.44 nats on mathematics, code and question
@@ -342,8 +329,7 @@ held-out cell of that panel.
 For distillation, eight forms in $T$, $E$, and a source term were
 fixed on twelve development runs and scored on nine unseen-pool
 trajectories with the headline chosen after the test, and two
-descriptor-carrying forms were compared retrospectively
-(Section S2 of the supplement); the delivered forms were then
+descriptor-carrying forms were compared retrospectively; the delivered forms were then
 re-selected on all 25 trajectories by a pre-specified
 leave-one-trajectory-out rule and pre-specified for six new pools of
 $U{=}200$ at three new budgets. A linear form in the student state, fit on nine Pythia states, serves only as the math predictor for the distillation candidates of the selection rule in
@@ -362,7 +348,7 @@ selected form beats the
 pre-specified strongest baseline for code on both students, where that
 baseline is the same $\log(1+E)$ form with an intercept, so the gain
 supports the zero-budget boundary and the parsimony of the form and does not
-establish a full student-data-training law; QA gains on 270M only, math loses to intercept baselines, no selected form is the post-hoc best of the sixteen pre-specified forms, a minimum selection favours by construction (Section S4 of the supplement); a student 6.6 times the reference size lies outside the tested range.
+establish a full student-data-training law; QA gains on 270M only, math loses to intercept baselines, no selected form is the post-hoc best of the sixteen pre-specified forms, a minimum selection favours by construction; a student 6.6 times the reference size lies outside the tested range.
 
 \subsection{Applicability across capabilities}
 \label{sec:app_applic}
@@ -414,8 +400,7 @@ the dense-anchor term on math and code and not on QA; per-source exponents sprea
 amplifies noise and offers no saving over the uncalibrated predictor.
 
 Table~\ref{tab:shared_structure} reports the shared-family test, the parameter-sharing tests and
-the spread of exponents fitted separately per source. What one target measurement would buy, a
-budget no delivered relation uses, is in Section S2 of the supplement.
+the spread of exponents fitted separately per source.
 \input{tables/shared_structure}
 
 The value of capability conditioning can be measured on the same confirmation panels. At equal
@@ -423,7 +408,7 @@ development information, Table~\ref{tab:cap_conditioning}
 compares the delivered per-capability source-free predictors, variant A, with three shared alternatives: one shared response curve times a signed per-capability scale, variant B; the shared curve plus a per-capability offset, variant C; and the shared curve alone, variant D, all fit on development data only and scored on the
 held-out confirmation cells. With the two identical 2.8B labels merged into one state, the gain of A over B is 0.059 nats macro-averaged for pruning, 0.168 for QA, and within noise for math and code; 0.003 for quantization; and zero for distillation, where the single-coefficient forms of A and B coincide, which
 supports no conclusion about conditioning there. The audit of this
-comparison (Section S2 of the supplement) shows that negative scales were allowed
+comparison shows that negative scales were allowed
 and none occurred, and that the QA gain arises because the aggregate
 QA curve reverses sign across density, a shape no proportional
 baseline can represent; the direction of QA also varies across
@@ -455,14 +440,7 @@ legend of Fig.~\ref{fig:corner_test} applies to every panel, with the same colou
 \label{fig:corner_contrasts}
 \end{figure}
 
-Section S4 of the supplement gives each pre-specified test in three lines, the candidate, the strongest same-input baseline and the strongest simple baseline, with improvements and provenance codes,
-the per-stage and per-protocol results of the Pythia-1B and 6.9B pairs, the confirmation panel and the
-grouped-quantization tests, and the paired improvements from adding each input and from each
-functional form. Fig.~\ref{fig:corner_contrasts} gives the corner residuals on the fresh
-distributions.
-The same comparison in one line per test, each relation against its strongest same-input baseline
-on the same cells, is in that section as well, with the same per-cell definition of error.
-\begin{retargetreferences}{\retargetreference{Appendix Tables~\ref{tab:pred_source}--\ref{tab:pred_config_qd}}{Section S4 of the supplement}}
+Fig.~\ref{fig:corner_contrasts} gives the corner residuals on the fresh distributions.
 
 \begin{figure}[tb]
 \centering
@@ -475,7 +453,6 @@ same cells, one sub-row per capability; the segment is coloured where the relati
 \label{fig:generalization}
 \end{figure}
 
-\end{retargetreferences}
 
 The second confirmation round added seven pruning densities from 0.55 to 0.9, of which 0.55 is an extrapolation, and five bit-widths from 3 to 8 on Pythia-1B at steps 32k and 112k, with protocol A fit
 on the full nine-state development panel and protocol B on states at step 64k
@@ -485,11 +462,11 @@ at $d=0.55$ the source-free curves win under both protocols, with
 source-conditioned errors between 0.55 and 2.2 nats. For quantization under
 protocol A the class-indicator candidate is worst or near worst above 3 bits, an order of magnitude behind the per-bit median, and overshoots
 by about four nats at 3 bits; protocol B compresses the differences above
-3 bits to the 0.02 to 0.05 range and leaves the candidate ahead at 3 bits only for the late stage. The full two-protocol results are tabulated per stage and protocol in Section S4 of the supplement.
+3 bits to the 0.02 to 0.05 range and leaves the candidate ahead at 3 bits only for the late stage.
 
 The distillation confirmation round re-selected forms on all 25 trajectories of the uniform protocol under leave-one-trajectory-out folds, with ties within 0.02 nats resolved toward fewer parameters, which gave a reuse form for math and code and the joint form for QA, fixed predictions for six new pools
 of $U{=}200$ at budgets of 50k, 100k, and 200k supervised tokens, and
-fixed the strongest baseline per student and capability from the same development pass, a development-designated baseline; ranked post hoc over all sixteen pre-specified forms, a source-conditioned variant has the lowest test error for each student and capability, as Section S4 of the supplement records. Table~\ref{tab:distill_confirm} gives the paired differences with pool-cluster intervals over six independent pools. Dense losses
+fixed the strongest baseline per student and capability from the same development pass, a development-designated baseline; ranked post hoc over all sixteen pre-specified forms, a source-conditioned variant has the lowest test error for each student and capability. Table~\ref{tab:distill_confirm} gives the paired differences with pool-cluster intervals over six independent pools. Dense losses
 re-measured on a different GPU drift by at most 0.001 nats from the
 pre-specified descriptor and were tolerated at 0.01; shifting each response
 by the drift of its trajectory in either direction changes no interval sign in any of the 12 comparisons. Per-example losses are
@@ -670,33 +647,6 @@ Where accuracy stays informative the picture reverses in places: Qwen3 4B keeps 
 mathematics at density 0.8, which the law puts at 0.24 and the loss route at 0.33.
 \input{tables/accuracy_comparison}
 
-\subsection{Measured data requirements under distillation}
-\label{sec:app_dreq}
-
-The pre-specified experiment behind Fig.~\ref{fig:dreq} trained eighteen trajectories on the 1B and 4B
-students, three pool tiers each with three seeds, and evaluated every trajectory at 50, 100 and 200
-thousand supervised tokens on six readouts. Table~\ref{tab:dreq-main} lists, for each readout, student and budget at the primary tolerance,
-whether the constraint was crossed inside the tested pool range, the crossing interval or the
-bound, and the distance of each predictor's recommended pool size from the measured interval; the
-supplement gives the full accounting over all tolerances. The boundary relation pre-specified before the run did not predict these intervals better than a
-per-student monotone interpolation, which solved the most requests over the same denominator on
-the QA distributions and on math and code alike.
-\input{tables/dreq_main}
-
-\begin{figure}[tb]
-\centering
-\includegraphics[width=\textwidth]{figs/dreq_legend.pdf}\\[1pt]
-\begin{subfigure}[t]{1.8in}\centering\includegraphics[width=\linewidth]{figs/dreq_a.pdf}\caption{Fresh 2Wiki}\end{subfigure}\hfill
-\begin{subfigure}[t]{1.8in}\centering\includegraphics[width=\linewidth]{figs/dreq_b.pdf}\caption{MuSiQue}\end{subfigure}\hfill
-\begin{subfigure}[t]{1.8in}\centering\includegraphics[width=\linewidth]{figs/dreq_c.pdf}\caption{TriviaQA}\end{subfigure}
-\caption{Measured data requirements of distillation at a tolerance of 0.25 nats: for each student
-and budget, the range of independent tokens between the largest failing and the smallest passing
-pool; an upward marker at the largest pool means the constraint is not yet met, a downward marker
-at the smallest pool that it is met everywhere, and a cross that the seeds disagree. The largest
-pool varies the training seed, and the smaller pools vary which traces are drawn into the pool.}
-\label{fig:dreq}
-\end{figure}
-
 \section{Mechanisms}
 \label{sec:app_mech}
 
@@ -847,17 +797,6 @@ on the other three the opportunity is negligible for every policy.
 \input{tables/s3_identity}
 \input{tables/s3_selection}
 
-A retrospective control, outside the pre-specified analysis, separates the selection opportunity that an
-initial smaller student supplies by itself from the further opportunity associated with the
-distillation. Table~\ref{tab:s3-retrospective-control} compares the best feasible loss when
-quantization is supplemented with the pristine student against the same quantity when it is
-supplemented with the distilled student, at the same nominal storage ratio. Its entries are
-therefore differences in candidate-set opportunity, and not the loss change
-$L(S_{\mathrm{KD}})-L(S_0)$ of a student measured against its own starting point. The final rule
-never saw the pristine candidate, so the original pre-specified selections and the pre-specified results are
-unchanged.
-\input{tables/s3_control}
-
 \paragraph{Policy ablation.} A retrospective ablation scores three policies, defined after the
 round from development data alone, on the same candidates, budgets and outcomes
 (Table~\ref{tab:s3-ablation}): a development-fixed method priority with no numeric prediction,
@@ -902,10 +841,7 @@ on Pythia 1.4B, so the loss gains over the initial student do not convert into e
 The students reach the 96-token cap on 63 to 99 percent of items, since they rarely emit a stop
 marker: a protocol audit, recorded with the results, found that their training targets carry no
 end-of-answer marker, while the stop handling, few-shot format and extraction rule are the same for
-every candidate. The shared procedure makes the candidates comparable under one readout; it does not
-exclude that the missing end-of-answer supervision itself shapes the students' generations. A target
-without an end marker leaves the teacher-forced loss, the \rev{target} the selection optimises, intact,
-and limits how far the generation readout can be read and carried to other distillation protocols;
+every candidate. The shared procedure makes the candidates comparable under one readout, and
 Appendix~\ref{sec:app_eos} reports a paired control that adds the marker. A reading of 20 sampled items per model, recorded with the results, found the students'
 first answer correct on 4, 7, 5 and 6 items against 3, 4, 2 and 5 for the quantization-only
 choices, with the difference between correct content and exact match confined to run-on sentences
@@ -918,35 +854,6 @@ Section~\ref{sec:selection} optimises the former, and a deployment that needs a 
 format or accuracy enters that \rev{target} as its own objective.
 \input{tables/p1_behaviour}
 
-\paragraph{Storage in bytes.} The selection states its budget in nominal storage, the fraction of
-stored matrix parameters: the retained density for pruning, $b/16$ plus the 16-bit group scales for
-quantization, and the ratio of block-matrix parameter counts for a student.
-Table~\ref{tab:storage-accounting} prices the same candidates in bytes on one base, every weight
-matrix of the model in 16-bit precision. Grouped quantization is exact and per-channel quantization
-is within 0.1 percent of its nominal ratio, since its row scales are few. Unstructured pruning needs
-an index: a bitmap adds one sixteenth at every density, and a compressed sparse row format doubles
-the cost, so it pays only below density 0.5. A student's bytes exceed its nominal ratio by its
-embedding rows, which a small model carries in larger proportion: 0.40 against 0.28 for Pythia 160M
-under Pythia 410M, and 0.27 against 0.14 for Gemma 3 270M under Gemma 3 1B. Read as a byte budget, the grid changes the feasible set in 176 of the 272 selection cells, 128 of
-them only through a pruned candidate's index, and moves the rule's choice out of it in 10, all
-student choices at budgets 0.20 to 0.35; in 25 more the choice exceeds its budget by at most 0.32
-percent, 24 per-channel candidates and one student. Re-running the selection with the feasible sets counted
-in bytes, and scoring against the byte-feasible oracle, leaves the picture intact within each family,
-native nats never pooled across tokenizers: on question answering the Pythia pair's opportunity is
-0.31 nats against 0.34 nominally and the rule's regret 0.050 against 0.014, the difference being the
-Pythia 410M student, infeasible in bytes at budgets 0.30 and 0.35, where the rule falls back to
-quantization, with the quantization-only regret 0.54 against 0.58; the Gemma pair's opportunity is
-0.51 against 0.55, the rule's regret zero under both units and the quantization-only regret 1.05
-against 1.12. On mathematics, code and the largest increase the Pythia pair has no opportunity under
-either unit, and the Gemma pair's rule regret of 0.008, 0.014 and 0.028 nats nominally falls to zero
-in bytes, where the per-channel candidates that sat exactly at their budgets drop out of the
-feasible sets. The rule
-itself does not depend on the unit: it ranks whatever candidates the budget admits, and a deployment
-that stores sparse weights or counts embeddings enters its own byte costs in place of the nominal ones.
-\input{tables/storage_accounting}
-
-This section gives the selection rule behind Section~\ref{sec:selection}, its retrospective validation
-and its prospective confirmation. Section S6 of the supplement tabulates the per-policy results behind Fig.~\ref{fig:selection}: mean regret against the measured oracle, agreement with the oracle's method, the share of no-clear-winner cells, and the share of cells in which a fixed-method policy cannot meet the budget; such cells are infeasible, have no fallback and enter no mean.
 \begin{figure}[tb]
 \centering
 \includegraphics[width=5.5in]{figs/selection_feasible_legend.pdf}\\[1pt]
@@ -981,40 +888,13 @@ it departs from the delivered relations of Section~\ref{sec:laws}); quantization
 uses the same candidates, predictor, and feasibility rule with no
 fallback. Predictions under this rule and under the earlier
 source-conditioned laws were pre-specified for four fresh states before
-measurement (Table~\ref{tab:rule-confirm}; Fig.~\ref{fig:rule_maps});
+measurement (Table~\ref{tab:rule-confirm});
 the pre-specified criterion confirms a capability when the mean regret of the final rule over the 68 cells is within that of the source-conditioned map and below that of quantization-only; math, code, and QA meet it, while the multi-capability objective misses the first condition by 0.0001 nats, 0.0020 against
 0.0019, and is reported as prospective and unconfirmed. The distillation candidates on 1B@64k are the
 existing students 160M@64k and 410M@64k, whose post-training
-outcomes were purged from the fits that predict them; per-state
-regrets and candidate-set sizes are in
-Section S6 of the supplement; the coverage columns there
-describe whether the no-clear-winner candidate set contains the oracle's method or configuration, and the method agreement of the single chosen
-configuration is the figure quoted in the main
-text.
+outcomes were purged from the fits that predict them.
 \input{tables/rule_confirm}
 \input{tables/locked_rule}
-\begin{figure}[tb]
-\centering
-\includegraphics[width=5.5in]{figs/rule_regret_legend.pdf}\\[1pt]
-\includegraphics[width=5.5in]{figs/rule_regret_a.pdf}
-\caption{Mean regret per objective on the four earlier Pythia states, in nats per native token on
-a logarithmic scale, for the final rule, the earlier source-conditioned laws, quantization-only
-and the cheapest feasible configuration; the saved pooled means of the confirmation round are
-plotted without recomputation.}
-\label{fig:rule_regret}
-\end{figure}
-\begin{figure}[tb]
-\centering
-\includegraphics[width=5.5in]{figs/rule_maps_full_legend.pdf}\\[1pt]
-\begin{subfigure}[t]{2.7in}\centering\includegraphics[width=\linewidth]{figs/rule_maps_full_a.pdf}\subcaption{Math}\end{subfigure}\hfill
-\begin{subfigure}[t]{2.7in}\centering\includegraphics[width=\linewidth]{figs/rule_maps_full_b.pdf}\subcaption{Code}\end{subfigure}\\[3pt]
-\begin{subfigure}[t]{2.7in}\centering\includegraphics[width=\linewidth]{figs/rule_maps_full_c.pdf}\subcaption{QA on 2Wiki}\end{subfigure}\hfill
-\begin{subfigure}[t]{2.7in}\centering\includegraphics[width=\linewidth]{figs/rule_maps_full_d.pdf}\subcaption{Largest loss increase}\end{subfigure}
-
-\caption{Full selection maps on the four fresh states under the final rule and under the earlier source-conditioned laws, in row pairs, against nominal storage budget; colour: predicted method; hollow circle with cross-hatching: the oracle differs; diagonal hatching: no clear winner. The last panel uses the largest loss increase across capabilities as the objective.}
-\label{fig:rule_maps}
-\end{figure}
-
 \subsection{Protocol sensitivity of the generation readout}
 \label{sec:app_eos}
 
@@ -1073,25 +953,6 @@ Oracle diagnostic & Rescaling on measured target outcomes & None; measures form 
 \end{table}
 
 Prospective tests follow one order: forms, development set, standardization and coefficients are fixed; the reference losses of a new source are measured; each candidate's predictions are recorded with their hash; only then is the outcome measured.
-
-\section{Discussion}
-\label{sec:app_learned}
-
-Four lessons bear on how such laws should be built and used. A
-rejected form is not a rejected class: the checks of Appendix~\ref{sec:app_selbound} reject the
-logarithmic reuse term but not additivity of budget and reuse, so the class stays open to designs
-that can resolve it.
-An explanation is not a predictor: the displacement account reproduces the loss change across
-three families but needs the compressed model to compute, which is why the delivered relations
-read only what is known before compression. Source information transfers less than it fits: dense
-pre-compression statistics improve a parametric family in four of nine pairs and lose to a
-source-free configuration curve in nine of nine, which is why the selection rule calls that
-curve's medians on every new state. Identifiability is a property of the design: the one fit-free
-statistic that separates additive from interacting distillation structures was uncomputable until
-four trajectories were designed to land on a budget-by-reuse rectangle. Each relation holds for the
-evaluated distributions, implementations and configuration ranges stated with it, and extending the
-set to a new compression algorithm, capability or data source is a matter of the same protocol, one
-development panel and one pre-specified test, rather than of a new theory.
 
 \section{\texorpdfstring{\rev{Additions for the Revision}}{Additions for the Revision}}
 \label{sec:app_revision}
@@ -1158,7 +1019,7 @@ Opportunity; regret & Loss of the best feasible quantization candidate minus tha
 
 \input{tables/r1-taskstructure-compact}
 
-\rev{\emph{Benchmark level.} The same-capability transfer of the Fig.~\ref{fig:measurement} design reproduces on this panel for mathematics and code: a primary benchmark predicts a secondary benchmark of its own capability with a mean absolute error of 0.78 and 0.18 nats, against 0.87 and 0.52 from another capability and 0.84 and 0.40 from randomly assigned labels; for question answering the three are close (0.68, 0.66 and 0.66). Across the eight benchmark mean responses, the task partition is not the most block-structured partition in any checkpoint (smallest $p=0.10$ without SVAMP), whereas the partition into worked-solution and short-answer references attains the smallest possible $p$ of $1/35$ in 9 of 21. As with the gradient signatures of Supplement~S5.1, the response reflects the form of the reference completion as well as the task, which is why each capability loss is defined on a fixed reference distribution (Section~\ref{sec:setup}) and each relation is stated for the distribution it was fitted on.}
+\rev{\emph{Benchmark level.} The same-capability transfer of the Fig.~\ref{fig:measurement} design reproduces on this panel for mathematics and code: a primary benchmark predicts a secondary benchmark of its own capability with a mean absolute error of 0.78 and 0.18 nats, against 0.87 and 0.52 from another capability and 0.84 and 0.40 from randomly assigned labels; for question answering the three are close (0.68, 0.66 and 0.66). Across the eight benchmark mean responses, the task partition is not the most block-structured partition in any checkpoint (smallest $p=0.10$ without SVAMP), whereas the partition into worked-solution and short-answer references attains the smallest possible $p$ of $1/35$ in 9 of 21. As with the gradient signatures of Appendix~\ref{sec:app_gradient}, the response reflects the form of the reference completion as well as the task, which is why each capability loss is defined on a fixed reference distribution (Section~\ref{sec:setup}) and each relation is stated for the distribution it was fitted on.}
 
 \rev{Together these tests support the reading of Section~\ref{sec:observed}: the three labels carry information about the responses that random partitions do not, in every checkpoint, and that information improves prediction; mathematics and code share the pruning shape while differing in amplitude and in their ordering across interventions; and the labels are not three disjoint clusters of items, which the relations do not require, since each predicts the mean response of a fixed evaluation distribution.}
 
@@ -1203,3 +1064,12 @@ Opportunity; regret & Loss of the best feasible quantization candidate minus tha
 \rev{The development shape transfers to 32B (Table~\ref{tab:r1-large-panel}). It is more accurate than the same calibration with a linear shape and than predicting no change in all six models, with a mean error of 0.86 nats against 1.14 and 1.37, and it is more accurate than the linear shape in 32 of the 36 cells. At densities 0.9 and 0.8 its mean error across the six models is 0.05 nats. On Qwen3-14B, Muse-30B and OLMo-3-32B the mean errors over all three densities are 0.05, 0.15 and 0.003 nats. The three Gemma models reach their threshold density at 0.7 or 0.6, the cliff regime of Appendix~\ref{sec:orderparam}, where the response is a threshold crossing rather than a smooth function of density, and the error at density 0.6 is concentrated there. An exponent fitted below 1.5B parameters therefore carries to models more than twenty times larger with a single target measurement.}
 
 \input{tables/r1-large-panel}
+
+\subsection{\texorpdfstring{\rev{Gradient signatures of the capability benchmarks}}{Gradient signatures of the capability benchmarks}}
+\label{sec:app_gradient}
+
+\rev{For each of nine benchmarks, three for mathematics (GSM8K, MATH-500, SVAMP), two for code (HumanEval, MBPP), three for question answering (2Wiki, HotpotQA, TriviaQA) and a C4 control, we measure a gradient signature, the benchmark-conditional diagonal Fisher, and compare all pairs after removing the component shared across benchmarks, the coordinatewise geometric mean over all nine, which uses no capability label. Averaged over pairs, same-capability signatures have cosines of $+0.36$ to $+0.45$ and different-capability signatures $-0.23$ to $-0.25$ in each of ten models from five series.}
+
+\rev{Table~\ref{tab:gradient-blocks} resolves this structure with an exact permutation test over all relabelings of the benchmarks with the same group sizes. The two mathematics benchmarks scored on worked solutions, GSM8K and MATH-500, align in every model ($+0.78$ to $+0.95$) although their problems differ in style and notation; they align with code ($+0.64$ to $+0.88$) and away from question answering ($-0.71$ to $-0.92$). SVAMP, scored on a bare numeric answer, aligns with the short-answer question-answering benchmarks ($+0.11$ to $+0.85$), so the signature reflects the form of the reference completion as well as the task. Without SVAMP, the task partition of the remaining seven benchmarks is the most block-structured of all 105 same-size partitions in eight of the ten models and among the top three in the other two. Mathematics and code thus share gradient directions, as they share the pruning density shape, and question answering occupies a separate region, as its sign-changing response does. The regions are also separable by intervention: in Gemma-3-1B, zeroing the top $0.05\%$ of weight coordinates by each capability's residual Fisher signature raises that capability's loss by 4.63 (mathematics), 7.14 (code) and 2.29 nats (question answering) while moving the other two by at most 0.43 nats (post hoc, one model).}
+
+\input{tables/gradient_blocks}
