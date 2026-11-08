@@ -1,5 +1,5 @@
-Notation follows the main paper: $L_c$ is the capability loss of capability $c$,
-$\Delta L_c$ its change under compression, $\delta_c$ the signed transfer of a distilled student,
+Notation follows the main text: $L_c$ is the capability loss of capability $c$,
+$\Delta L_c$ its change under compression, $\delta_c$ \rev{the distillation response} of a student,
 $d$ the retained density, $b$ the bit-width, $g$ the group size, and $\mathbf x=(N_0,D_0,L_{0,c})$
 collects the parameter count, pretraining tokens and reference capability loss of the initial state.
 
@@ -22,9 +22,7 @@ form for each capability.
 \subsection{Grouped quantization: leave-one-state-out on six states}
 Table~\ref{tab:v55_loso} reports the leave-one-state-out comparison of the grouped-quantization
 candidates on the six development states, one held-out state at a time.
-\begin{retargetreferences}{\retargetreference{Section~\ref{sec:unseen_settings}}{Section 6.1 of the main paper}}
 \input{tables/v55_loso}
-\end{retargetreferences}
 
 The low-order surface tested for grouped quantization is
 \begin{equation}
@@ -65,7 +63,7 @@ weights.
 \input{tables/distill_forms_audit}
 
 In a retrospective comparison, with each form fitted on all 48
-development points and scored on the 52 test points, nine unseen-pool trajectories and four held-out student trajectories at the development pools, with predictions specified after the pre-specified matrix, the second form of Equation 4 of the main paper has the lowest error among
+development points and scored on the 52 test points, nine unseen-pool trajectories and four held-out student trajectories at the development pools, with predictions specified after the pre-specified matrix, the second form of Equation~\ref{eq:kdforms} has the lowest error among
 the forms on the 270M unseen-pool trajectories, 0.022, 0.020 and 0.316 nats for math, code and QA against 0.060, 0.047 and 0.862 for the pre-specified constant, and is second to the reuse-only form for QA on the 1B
 trajectories, 0.478 against 0.342. The first form, which has no budget
 term, performs poorly for QA on each group, with errors of 1.15 to 2.26 nats. On the held-out 4B student the pre-specified
@@ -99,11 +97,11 @@ On the nine-state development panel with one stage held out, a
 per-setting regression of the pruning response on $(N_0,D_0,L_{0,c})$
 lowers the error from 0.413, 0.516, and 0.500 nats to 0.253, 0.292,
 and 0.806 for math, code, and QA; adding $L_{0,c}$ to $(N_0,D_0)$ has
-intervals above zero for math and code, whereas adding $D_0$ does not; Figure 10A of the main paper shows both comparisons per arm and capability. The source-conditioned forms of Section 5 of the main paper use the three inputs per capability, and each
+intervals above zero for math and code, whereas adding $D_0$ does not; Fig.~\ref{fig:gains}a shows both comparisons per arm and capability. The source-conditioned forms of Section~\ref{sec:laws} use the three inputs per capability, and each
 arm also carries a source-free relation for the cases in which the source inputs add nothing to the accuracy of the prediction on the tested panels.
 
 
-\paragraph{Conditioning audit.} Table~\ref{tab:cond_audit} gives the full audit behind the capability-conditioning comparison of Appendix~E of the main paper, in which negative scales were allowed.
+\paragraph{Conditioning audit.} Table~\ref{tab:cond_audit} gives the full audit behind the capability-conditioning comparison of Appendix~\ref{sec:app_shared}, in which negative scales were allowed.
 
 \FloatBarrier
 
@@ -117,7 +115,7 @@ response on the primary benchmark of each capability was used to
 predict the response on the secondary benchmark of the same capability
 through a two-parameter affine map fit out of fold, and compared with
 the best cross-capability predictor chosen the same way. With whole
-models held out, the same-capability gain is $+0.04$ nats for math, with a 95\% model-bootstrap interval of $[0.03,0.05]$, and $+0.14$ for QA with interval $[0.02,0.27]$; with whole densities held out it is $+0.14$ with interval $[0.03,0.30]$ and $+0.21$ with interval $[0.02,0.52]$. For code the cross-capability predictor is as good or better, $-0.06$ with interval $[-0.16,-0.00]$ when densities are held out, so code specificity is not established at this resolution; Figure 8 of the main paper shows the comparison. Six model clusters give descriptive
+models held out, the same-capability gain is $+0.04$ nats for math, with a 95\% model-bootstrap interval of $[0.03,0.05]$, and $+0.14$ for QA with interval $[0.02,0.27]$; with whole densities held out it is $+0.14$ with interval $[0.03,0.30]$ and $+0.21$ with interval $[0.02,0.52]$. For code the cross-capability predictor is as good or better, $-0.06$ with interval $[-0.16,-0.00]$ when densities are held out, so code specificity is not established at this resolution; Fig.~\ref{fig:measurement} shows the comparison. Six model clusters give descriptive
 intervals only.
 
 
@@ -128,7 +126,7 @@ and on an independent benchmark of the same capability, as Table~\ref{tab:p3_che
 states. Pruning and quantization damage agrees in sign on all three
 capabilities, with sizes that differ on the short secondary probes of 260 and 328 scored tokens for SVAMP and TriviaQA. The QA improvement
 under distillation on the primary probe, $-0.7$ to $-1.5$ nats, does not appear on TriviaQA, where the change is $+0.1$ to $+0.4$. The distillation QA
-response reported in Section 5.3 of the main paper is specific to the
+response reported in Section~\ref{sec:why} is specific to the
 probe distribution, which shares its multi-hop format with the teacher
 pool, and does not indicate a general QA gain. The math response
 under distillation on SVAMP lies within the noise of that probe and supports no separate claim.
@@ -146,7 +144,7 @@ at moderate reuse, $E$ between 2.3 and 2.9, the primary loss falls by 0.4 to
 0.9 nats while the MuSiQue loss rises by 0.1 to 0.9 nats, more for
 larger students; at high reuse near $E=14$ both rise by several
 nats; and the 1B early checkpoints already diverge, $-1.0$ to $-1.4$ against $+0.3$. The distillation QA response predicted by the laws of
-Section 5.3 of the main paper is the conditional loss on the 2Wiki
+Section~\ref{sec:why} is the conditional loss on the 2Wiki
 distribution, and it does not carry over to MuSiQue even when the
 supporting paragraphs are supplied. Context
 conditions differ across the sets and are part of the scope statement:
@@ -171,11 +169,9 @@ Pruning and quantization damage agrees in sign on all three evaluation sets, as 
 
 Table~\ref{tab:models} states, for each method, the predictor that was fitted, its parameter
 count per capability, the settings and development states it was fitted on, and the range it was
-tested over. The main paper reports the delivered relation and its error for each of these tests.
-\begin{retargetreferences}{%
-  \retargetreference{Equation~\ref{eq:power}}{Equation 3 of the main paper}%
-  \retargetreference{Table~\ref{tab:round3_coef}}{Table 5 of the main paper}%
-}
+tested over. Section~\ref{sec:general} reports the delivered relation and its error for each of these tests.
+% The main document forbids hyphenating Compression (title); allow it in this narrow header cell only.
+\begin{retargetreferences}{\retargetreference{Compression method &}{Com\-pres\-sion method &}}
 \input{tables/models_domains}
 \end{retargetreferences}
 
@@ -195,7 +191,7 @@ that its 112k rows test a training-stage extrapolation on top of the
 size change. The 5-bit prediction of the class-indicator candidate is a
 fixed rule, the average of its pre-specified 4- and 6-bit predictions,
 chosen so that no 5-bit measurement enters any fit. Candidate names
-follow Section 5.1 of the main paper: power is the shared power form, A2 the
+follow Section~\ref{sec:efficiency}: power is the shared power form, A2 the
 per-density source regression with a fixed interpolation rule, A1 its
 variant with the pruning exponent $\gamma_c$ fixed at 1, cont a continuous two-term polynomial in $1-d$, and
 the three source-free baselines are strength-only, the median
@@ -226,9 +222,7 @@ at 3 bits. Protocol B compresses the differences above 3 bits to the
 
 
 \input{tables/p1v2}
-\begin{retargetreferences}{\retargetreference{Appendix Table~\ref{tab:round3_coef}}{Table 6 of the main paper}}
 \input{tables/round3_prune}
-\end{retargetreferences}
 \input{tables/round3_quant}
 \input{tables/main_context}
 
@@ -263,7 +257,7 @@ the damage.
 \input{tables/prune_repeat}
 
 
-The multi-student distillation test of the uniform protocol of Section 5.3 of the main paper is given in Table~\ref{tab:p2v2_test}; the
+The multi-student distillation test of the uniform protocol of Section~\ref{sec:why} is given in Table~\ref{tab:p2v2_test}; the
 pre-specified predictions of all eight forms for each test point are in the
 mirrored comparison file. Two pre-specified training-seed repeats, Gemma-3-270M at $U{=}75$ and Gemma-3-1B at $U{=}450$ with data seed 11, reproduce the four checkpoints of their originals within 0.017 nats
 for math and 0.030 for code; for QA the difference grows with the
@@ -286,7 +280,7 @@ errors except for QA at high reuse, where the two are comparable.
 \label{sec:regions}
 
 \paragraph{Convergent validity of the block structure.} \rev{For each of nine benchmarks, three for mathematics (GSM8K, MATH-500, SVAMP), two for code (HumanEval, MBPP), three for question answering (2Wiki, HotpotQA, TriviaQA) and a C4 control, we measure a gradient signature, the benchmark-conditional diagonal Fisher, and compare all pairs after removing the component shared across benchmarks, the coordinatewise geometric mean over all nine, which uses no capability label. Averaged over pairs, same-capability signatures have cosines of $+0.36$ to $+0.45$ and different-capability signatures $-0.23$ to $-0.25$ in each of the ten models from five series (Figs.~\ref{fig:blocks}--\ref{fig:blocks_olmo3_7b}); because the shared component is removed, part of the negative cross-capability mean follows from the centring and is not read as opposition.}\preliminary{point estimates of the similarities; the benchmark-label permutation test of Table~\ref{tab:gradient-blocks} is exact and retrospective, while example-bootstrap and prompt-stability tests are left to future work}
-\rev{Table~\ref{tab:gradient-blocks} resolves two levels of this structure with an exact permutation test over all relabelings of the benchmarks with the same group sizes. First, the two mathematics benchmarks scored on worked solutions, GSM8K and MATH-500, align in every model ($+0.78$ to $+0.95$) although their problems differ in style and notation; they align with code ($+0.64$ to $+0.88$), and away from question answering ($-0.71$ to $-0.92$). Second, SVAMP, scored on a bare numeric answer, aligns with the short-answer question-answering benchmarks ($+0.11$ to $+0.85$), so the signature reflects the form of the reference completion as well as the task. Without SVAMP, the task partition of the remaining seven benchmarks is the most block-structured of all 105 same-size partitions in eight of the ten models and among the top three in the other two; with SVAMP assigned to mathematics, the three-way partition reaches $p=0.02$ to $0.17$, and the partition into worked-solution and short-answer references reaches the minimum $p$ of its 35 relabelings in all ten. The block structure thus supports task categories defined on fixed reference completions, which is how the capability losses of the main paper are defined: mathematics and code share gradient directions, as they share the pruning density shape, and question answering occupies a separate region, as its sign-changing response does.} A projected-gradient SVD
+\rev{Table~\ref{tab:gradient-blocks} resolves two levels of this structure with an exact permutation test over all relabelings of the benchmarks with the same group sizes. First, the two mathematics benchmarks scored on worked solutions, GSM8K and MATH-500, align in every model ($+0.78$ to $+0.95$) although their problems differ in style and notation; they align with code ($+0.64$ to $+0.88$), and away from question answering ($-0.71$ to $-0.92$). Second, SVAMP, scored on a bare numeric answer, aligns with the short-answer question-answering benchmarks ($+0.11$ to $+0.85$), so the signature reflects the form of the reference completion as well as the task. Without SVAMP, the task partition of the remaining seven benchmarks is the most block-structured of all 105 same-size partitions in eight of the ten models and among the top three in the other two; with SVAMP assigned to mathematics, the three-way partition reaches $p=0.02$ to $0.17$, and the partition into worked-solution and short-answer references reaches the minimum $p$ of its 35 relabelings in all ten. The block structure thus supports task categories defined on fixed reference completions, which is how the capability losses of Section~\ref{sec:loss} are defined: mathematics and code share gradient directions, as they share the pruning density shape, and question answering occupies a separate region, as its sign-changing response does.} A projected-gradient SVD
 version gives the same result in subspace terms: principal-angle
 similarity within capability exceeds cross-capability similarity by
 $2$--$4\times$ across the models examined.
@@ -342,7 +336,7 @@ capability- and cost-aware method selection would use such predictors
 as loss constraints. The offline replay with pre-specified predictions
 below quantifies the decision cost of prediction error on the
 heterogeneous panel; the held-out selection validation on the
-Pythia panel is reported in Section 7 and in Appendix H of the main paper, on four fresh Pythia
+Pythia panel is reported in Section~\ref{sec:selection} and in Appendix~\ref{sec:app_selection}, on four fresh Pythia
 states.
 
 \input{tables/selection_feasible}
@@ -376,10 +370,10 @@ abilities from $\sim$100-item panels over a 774-cell Qwen3 grid and
 reported that no derived law had held-out predictive power. Our
 re-analysis attributes much of this outcome to the measurement layer:
 first, the falsification anchor of that study was driven almost entirely by the answer-only recipe, and after stratification the anchor holds and the held-out error drops from $9.0\times$ to $1.8\times$ the noise floor; second, same-benchmark evaluation inflated the QA gains by roughly one third; third, discrimination heterogeneity invalidates interval-scale ability while rankings survive with Spearman $\rho\ge0.98$; and fourth, the item-level loss change is smooth before the cliff, which excludes discrete skill deletion at the item level.
-These findings fixed the measurement protocol described in Section 2.1 of the main paper.
+These findings fixed the measurement protocol described in Section~\ref{sec:loss}.
 
 
-\paragraph{Feasible-policy results and rule decomposition.} Tables~\ref{tab:selection-feasible} and~\ref{tab:rule_decomp} give the per-policy results behind the feasibility figure of Appendix~H of the main paper and the decomposition of the regret of the final rule by state and budget.
+\paragraph{Feasible-policy results and rule decomposition.} Tables~\ref{tab:selection-feasible} and~\ref{tab:rule_decomp} give the per-policy results behind the feasibility figure of Appendix~\ref{sec:app_selection} and the decomposition of the regret of the final rule by state and budget.
 
 
 \section{Measured data requirements: full accounting}
