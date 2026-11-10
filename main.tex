@@ -36,6 +36,12 @@
 % Revision marking for the ICLR 2027 rebuttal (2026-11-06): revised passages print in blue.
 % To remove the colour once reviewed, change the definition to \newcommand{\rev}[1]{#1}.
 \newcommand{\rev}[1]{\leavevmode{\color{blue}#1}}
+% A float that is new in the revision prints entirely in blue: \revfloat{\input{tables/...}}.
+% To remove the colour, change the definition to \newcommand{\revfloat}[1]{#1}.
+\makeatletter
+\newcommand{\revfloat}[1]{\begingroup\let\rev@floatboxreset\@floatboxreset
+  \def\@floatboxreset{\rev@floatboxreset\color{blue}}#1\endgroup}
+\makeatother
 
 \newcommand{\Tteacher}{\mathcal{T}}
 \newcommand{\maskdens}{m}

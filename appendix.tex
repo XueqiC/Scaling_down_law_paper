@@ -627,7 +627,7 @@ on each target's mildest pruned measurement, the power form's amplitude or the p
 helps neither form on the remaining densities. These forms were fitted after the confirmation.
 \input{tables/a14_baselines}
 
-\paragraph{Prediction of task accuracy.} The \rev{pruning law of \citet{sengupta2025compression}} has task accuracy as its own \rev{target}, and
+\paragraph{Prediction of task accuracy.} The \rev{pruning law of \citet{sengupta2025compression} has task accuracy as its own target}, and
 Table~\ref{tab:accuracy-comparison} meets it there: on Gemma 3 1B and 4B and Qwen3 1.7B and 4B
 pruned to densities 0.8, 0.7 and 0.6, with accuracy measured by the protocol of
 Appendix~\ref{sec:app_probes} on 64 probes per capability, the law's form fitted leave-one-model-out
@@ -957,7 +957,7 @@ Prospective tests follow one order: forms, development set, standardization and 
 \section{\texorpdfstring{\rev{Additions for the Revision}}{Additions for the Revision}}
 \label{sec:app_revision}
 
-\rev{This appendix collects the material added in response to the reviews, so that the numbering of the earlier appendices is unchanged. Each new analysis is labelled as retrospective, a new analysis of recorded results, or as pre-registered, a new measurement whose analysis was fixed before it was run.}
+\rev{This appendix collects the material added in response to the reviews, with one subsection for each analysis. Each new analysis is labelled as retrospective, a new analysis of recorded results, or as pre-registered, a new measurement whose analysis was fixed before it was run.}
 
 \begin{table}[tb]
 \centering\small
@@ -990,21 +990,21 @@ Opportunity; regret & Loss of the best feasible quantization candidate minus tha
 
 \rev{The post-training-quantization law of \citet{kumar2024scaling} writes the degradation as $C\,e^{-P/\gamma_{\mathrm{post}}}\,D^{\gamma_D}/N^{\gamma_N}$ for precision $P$, parameters $N$ and pretraining tokens $D$. We refit this form per capability on exactly the development cells of the quantization relations of Section~\ref{sec:law_quant} and score it on the same test cells as Table~\ref{tab:main-prediction-v2} and Section~\ref{sec:unseen_settings}. For grouped quantization the main form has no group-size term, so we multiply it by $g^{\gamma_g}$, an adapted baseline with one extra parameter. Table~\ref{tab:r1-kumar} gives the result. The comparison shows where each form is the right tool. Inside the measured configuration range the delivered relations are more accurate: for mathematics and code at the unseen group sizes of the development states by a factor of four to five, for every capability on the new grouped state, and on the new per-channel states when all nine development states are available. Where a prediction must extrapolate in pretraining tokens, the smooth law's token term helps: with only the six development states at step 64k or below (the second protocol of Appendix~\ref{sec:app_results}), the refit law is more accurate on the later stages than the per-bit median, which has no token axis, and at unseen group sizes it improves on the median for question answering, the cell where the delivered relation falls back to the configuration median. A grid relation inside the measured range and an explicit token term for extrapolation across training stage are therefore complementary. The fitted exponents reproduce the direction of the overtraining finding of \citet{kumar2024scaling} at the capability level: the token exponent is positive in every fit, $\gamma_D=1.40$ for grouped quantization with 98.6\% of development-state resamples above zero and 1.70 and 0.92 for per-channel quantization with all resamples above zero, so at fixed size more pretraining makes a checkpoint more fragile to post-training quantization, as Pythia-160M's int4 mathematics damage of 0.13, 0.22, 0.69 and 2.84 nats at steps 16k, 64k, 96k and 143k illustrates (Table~\ref{tab:panel_quant} and Section~\ref{sec:app_pythia}).}
 
-\input{tables/r1-kumar-baseline}
+\revfloat{\input{tables/r1-kumar-baseline}}
 
 \subsection{\texorpdfstring{\rev{Which inputs the pruning amplitude needs}}{Which inputs the pruning amplitude needs}}
 \label{sec:app_ablation}
 
 \rev{To test whether the state dependence of the pruning amplitude is a normalization by the dense loss, we refit Eq.~\ref{eq:power} on the three measurement-efficiency confirmations with the amplitude restricted to a constant (shape only), to the dense loss $L_{0,c}$, to parameters and tokens, or given all inputs, with the estimator, exponent grid and development grids of each confirmation unchanged (Table~\ref{tab:r1-ablation}). The dense loss alone does not reproduce the delivered accuracy on any panel, and on the Pythia half grid it is less accurate than the shape alone for mathematics and code; parameters and pretraining tokens carry most of the gain on OLMo-2 and under Wanda; and the delivered combination is the most accurate or within 0.003 nats of the most accurate for mathematics and code on every half grid. The state information is therefore not a rescaling by the baseline loss, and every input it uses is known before compression.}
 
-\input{tables/r1-input-ablation}
+\revfloat{\input{tables/r1-input-ablation}}
 
 \subsection{\texorpdfstring{\rev{When numerical prediction changes a selection}}{When numerical prediction changes a selection}}
 \label{sec:app_selvalue}
 
 \rev{A numerical prediction can change a choice only where the best method differs from the one a fixed priority picks, and it recovers that method when its errors are small against the loss gap between methods: if every error is at most $\epsilon$, a gap larger than $2\epsilon$ is always resolved. Table~\ref{tab:r1-selection} counts both conditions cell by cell. On the independent validation the best method differs from the development priority in 1 to 6 of 65 cells per objective, which is why the priority attains the regret of numerical selection there, and where it does differ, on mathematics for Gemma 3, the medians gain 0.76 nats. On the retrospective held-out Pythia selection maps (Fig.~\ref{fig:selection}; 289 cells per objective), where the preferred method changes more often, the medians gain 0.40, 0.32 and 0.77 nats over the priority in the switching cells for mathematics, code and the largest increase; for question answering, whose predictions resolve the gap in fewer than half of the cells, the priority remains the better policy. The two conditions can be checked on a development panel before relying on numerical selection.}
 
-\input{tables/r1-selection-value}
+\revfloat{\input{tables/r1-selection-value}}
 
 \subsection{\texorpdfstring{\rev{Item-level structure of the capability responses}}{Item-level structure of the capability responses}}
 \label{sec:app_items}
@@ -1013,11 +1013,11 @@ Opportunity; regret & Loss of the best feasible quantization candidate minus tha
 
 \rev{\emph{Reversals with item-level intervals.} The ordering test compares $r=\Delta L_{\mathrm{math}}-\Delta L_{\mathrm{code}}$ under pruning and at four bits and declares a reversal when the two values have opposite signs with both 95\% bootstrap intervals excluding zero (Table~\ref{tab:r1-reversal-compact}). The ordering reverses in 5 of the 20 checkpoints where the test applies, including the Gemma-3-4B and Qwen3-4B cases of Section~\ref{sec:resp_specific} and the Introduction, whose base model reverses as well, and 33 of the 41 differences have intervals excluding zero. Mathematics and code are therefore two responses whose relative size depends on the intervention, measured with item-level uncertainty, not one response observed at two scales.}
 
-\input{tables/r1-reversal-compact}
+\revfloat{\input{tables/r1-reversal-compact}}
 
 \rev{\emph{Variance, clustering and held-out prediction.} Table~\ref{tab:r1-taskstructure-compact} reports the remaining tests per checkpoint. The capability label explains a share of the item-to-item variance above the 95th percentile of random balanced partitions in 20 of 21 checkpoints (155 of 210 checkpoint-configuration cells). Unsupervised spectral clustering of the item profiles agrees with the capability labels beyond a 1,000-permutation null in all 21 checkpoints on pruning profiles ($p\le0.044$), although weakly in absolute terms, with adjusted Rand indices of 0.001 to 0.047: items within one capability differ widely in difficulty and solution path, and the task-level mean that each relation predicts averages this variation out. The silhouette criterion selects two clusters in every checkpoint, and on pruning profiles the grouping of mathematics and code against question answering agrees better with the clusters than the three-way grouping in 21 of 21 (indices of 0.04 to 0.27), the outcome stated in advance and the structure that Eq.~\ref{eq:power} encodes with a shared density term and capability-specific amplitudes; the second half of that statement, that adding quantization columns raises the three-way agreement, held in 9 of 21. The labels matter for prediction: predicting an item's response to a held-out configuration from items of its own capability is more accurate than from a random group of the same size in all 63 checkpoint-capability cells, significantly in 60 (all 21 for mathematics and for code, 18 for question answering), with median error reductions of 31\%, 21\% and 12\%. For mathematics and code, the capability's own items are also more accurate than all items pooled in every checkpoint (median reductions 29\% and 18\%); for question answering the two are on par.}
 
-\input{tables/r1-taskstructure-compact}
+\revfloat{\input{tables/r1-taskstructure-compact}}
 
 \rev{\emph{Benchmark level.} The same-capability transfer of the Fig.~\ref{fig:measurement} design reproduces on this panel for mathematics and code: a primary benchmark predicts a secondary benchmark of its own capability with a mean absolute error of 0.78 and 0.18 nats, against 0.87 and 0.52 from another capability and 0.84 and 0.40 from randomly assigned labels; for question answering the three are close (0.68, 0.66 and 0.66). Across the eight benchmark mean responses, the task partition is not the most block-structured partition in any checkpoint (smallest $p=0.10$ without SVAMP), whereas the partition into worked-solution and short-answer references attains the smallest possible $p$ of $1/35$ in 9 of 21. As with the gradient signatures of Appendix~\ref{sec:app_gradient}, the response reflects the form of the reference completion as well as the task, which is why each capability loss is defined on a fixed reference distribution (Section~\ref{sec:setup}) and each relation is stated for the distribution it was fitted on.}
 
@@ -1030,7 +1030,7 @@ Opportunity; regret & Loss of the best feasible quantization candidate minus tha
 
 \rev{Post-training also changes the amplitude of the pruning response, and prediction transfers across it once that amplitude is measured. In Qwen3 4B and 8B the post-trained releases' mathematics and code losses change by at most 0.15 and 0.26 nats down to density 0.6, a third or less of their base models' change. The frozen development median, which uses no measurement of either member, is more accurate than predicting no change in the four pairs whose post-trained responses are not flat (all eight mathematics and code cells), and less accurate in Qwen3 4B and 8B, where no change is already within 0.10 nats. Taking the density shape from the base member and recalibrating only the amplitude from one post-trained measurement at density 0.7, where the amplitude of Eq.~\ref{eq:power} is defined (a calibration at the mildest density amplifies noise instead, Appendix~\ref{sec:app_shared}), gives errors of 0.02 to 0.34 nats on the other densities in Qwen3 0.6B, 1.7B and 8B and Gemma~3 1B, within 0.10 nats of a leave-one-density-out refit on the post-trained grid or better than it, and 0.06 and 0.16 nats in Qwen3 4B, whose responses at density 0.7 are within 0.1 nats of zero. The exception is Gemma~3 4B, whose instruction-tuned response is flat to density 0.8 and exceeds one nat at 0.7: a calibration point past this onset cannot transfer a smooth shape, and the refit is also least accurate there. This is the cliff regime of Appendix~\ref{sec:orderparam}, where the response is a threshold crossing rather than a smooth function of density. A post-trained state's amplitude is therefore best measured with that single calibration point rather than carried over from its base model.}
 
-\input{tables/r1-posttraining-compact}
+\revfloat{\input{tables/r1-posttraining-compact}}
 
 \subsection{\texorpdfstring{\rev{Measurement efficiency with task accuracy as the target}}{Measurement efficiency with task accuracy as the target}}
 \label{sec:app_accuracy}
@@ -1043,7 +1043,7 @@ Opportunity; regret & Loss of the best feasible quantization candidate minus tha
 
 \rev{Two densities used 60\% of the generated tokens of four, 4.28M against 7.10M; because model loading and the dense anchors take a larger share of an accuracy evaluation than of a loss evaluation, the GPU time falls less, from 12,382 to 9,959 seconds. The comparison also shows why each relation of the paper predicts the capability loss (Section~\ref{sec:setup}). On the same 7B states the mathematics probe loss rises with every pruning step, from at most 0.003 nats at density 0.9 to 0.19 to 0.32 nats at 0.6, where the GSM8K accuracy is unresolved, and the loss route, which predicts the loss on two densities and maps it to accuracy through a logistic link (Appendix~\ref{sec:app_measure}), is the most accurate pre-registered code predictor on two densities (2.01 points). On question answering the loss route is fitted across two distributions, the 2Wiki loss probe and the TriviaQA accuracy benchmark, and errs by 12.46 points. A measurement saving with accuracy as the target therefore holds where the accuracy change is resolved at the measured densities and otherwise calls for measured densities that bracket the target, whereas the loss change is resolved at every density measured.}
 
-\input{tables/r1-accuracy-compact}
+\revfloat{\input{tables/r1-accuracy-compact}}
 
 \subsection{\texorpdfstring{\rev{Controlled reuse on a second student family}}{Controlled reuse on a second student family}}
 \label{sec:app_reuse_family}
@@ -1054,7 +1054,7 @@ Opportunity; regret & Loss of the best feasible quantization candidate minus tha
 
 \rev{The replication therefore supports the directional claims of Section~\ref{sec:why} on a second family: at a matched budget, high reuse costs question answering, the cost is larger for the larger student on the 2Wiki probe, and it recurs on every fresh distribution at every budget tested. The magnitudes are set within each family, as the scope of the distillation relations states (Section~\ref{sec:law_distill}: coefficients are fitted and validated within one recipe and student family). At a reuse ratio near twelve the 2Wiki-probe response is $+0.86$ and $+0.99$ nats on the two Qwen students, against $+0.29$, $+2.55$ and $+4.85$ on the three Gemma students. The larger-student ordering registered for the 2Wiki probe recurs on the fresh 2Wiki sample ($+2.40$ against $+2.12$ nats), and on MuSiQue and TriviaQA both students pay the cost (MuSiQue $+1.24$ and $+0.80$, TriviaQA $+1.46$ and $+0.69$ nats on Qwen3-0.6B and Qwen3-1.7B). The net benefit depends on the evaluation distribution as it does on Gemma: at $U=594$ both 2Wiki samples gain about one nat on both students, while MuSiQue and TriviaQA stay near zero ($+0.18$ each on Qwen3-0.6B; $-0.01$ and $-0.05$ on Qwen3-1.7B).}
 
-\input{tables/r1-reuse-compact}
+\revfloat{\input{tables/r1-reuse-compact}}
 
 \subsection{\texorpdfstring{\rev{Prediction at 12B to 32B parameters}}{Prediction at 12B to 32B parameters}}
 \label{sec:app_large_panel}
@@ -1063,7 +1063,7 @@ Opportunity; regret & Loss of the best feasible quantization candidate minus tha
 
 \rev{The development shape transfers to 32B (Table~\ref{tab:r1-large-panel}). It is more accurate than the same calibration with a linear shape and than predicting no change in all six models, with a mean error of 0.86 nats against 1.14 and 1.37, and it is more accurate than the linear shape in 32 of the 36 cells. At densities 0.9 and 0.8 its mean error across the six models is 0.05 nats. On Qwen3-14B, Muse-30B and OLMo-3-32B the mean errors over all three densities are 0.05, 0.15 and 0.003 nats. The three Gemma models reach their threshold density at 0.7 or 0.6, the cliff regime of Appendix~\ref{sec:orderparam}, where the response is a threshold crossing rather than a smooth function of density, and the error at density 0.6 is concentrated there. An exponent fitted below 1.5B parameters therefore carries to models more than twenty times larger with a single target measurement.}
 
-\input{tables/r1-large-panel}
+\revfloat{\input{tables/r1-large-panel}}
 
 \subsection{\texorpdfstring{\rev{Gradient signatures of the capability benchmarks}}{Gradient signatures of the capability benchmarks}}
 \label{sec:app_gradient}
@@ -1072,4 +1072,4 @@ Opportunity; regret & Loss of the best feasible quantization candidate minus tha
 
 \rev{Table~\ref{tab:gradient-blocks} resolves this structure with an exact permutation test over all relabelings of the benchmarks with the same group sizes. The two mathematics benchmarks scored on worked solutions, GSM8K and MATH-500, align in every model ($+0.78$ to $+0.95$) although their problems differ in style and notation; they align with code ($+0.64$ to $+0.88$) and away from question answering ($-0.71$ to $-0.92$). SVAMP, scored on a bare numeric answer, aligns with the short-answer question-answering benchmarks ($+0.11$ to $+0.85$), so the signature reflects the form of the reference completion as well as the task. Without SVAMP, the task partition of the remaining seven benchmarks is the most block-structured of all 105 same-size partitions in eight of the ten models and among the top three in the other two. Mathematics and code thus share gradient directions, as they share the pruning density shape, and question answering occupies a separate region, as its sign-changing response does. The regions are also separable by intervention: in Gemma-3-1B, zeroing the top $0.05\%$ of weight coordinates by each capability's residual Fisher signature raises that capability's loss by 4.63 (mathematics), 7.14 (code) and 2.29 nats (question answering) while moving the other two by at most 0.43 nats (post hoc, one model).}
 
-\input{tables/gradient_blocks}
+\revfloat{\input{tables/gradient_blocks}}
