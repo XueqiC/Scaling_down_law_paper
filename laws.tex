@@ -28,7 +28,7 @@ A_c(\mathbf x)=\beta_c\cdot\big(1,\tilde{\log N_0},\tilde L_{0,c},\tilde{\log D_
 \label{eq:power}
 \end{equation}
 \rev{the \emph{compact form},} with five parameters per capability and inputs standardized on the development set. \rev{Here $d$ is the retained density, so $1-d$ is the deleted fraction; $\gamma_c$ is a fitted exponent; the constant 0.3 sets the density coordinate so that the amplitude $A_c(\mathbf x)$ is the predicted loss change at $d=0.7$; and the tilde marks an input standardized with the mean and standard deviation of the development states, frozen at test time, so the four coefficients $\beta_c$ and $\gamma_c$ make five parameters.} Because the
-density term is shared, \rev{the development grid can keep every state while measuring fewer densities per state; the test compares it, fitted on half the development measurements, with the \emph{per-density regression}, a regression on $\mathbf x$ at each density fitted on all of them, on states not used in any fit} (Section~\ref{sec:efficiency}). The form is fitted on Pythia
+density term is shared, \rev{the development grid can keep every state while measuring fewer densities per state. The test fits this form on half the development measurements and compares it with the \emph{per-density regression}, a regression on $\mathbf x$ at each density fitted on all of them, on states not used in any fit} (Section~\ref{sec:efficiency}). The form is fitted on Pythia
 160M--1.4B at three pretraining stages over densities 0.6--0.9 and holds at new stages of sizes inside
 that range; Appendix~\ref{sec:app_selbound} gives its selection among forms of the same complexity, including the pruning law of \citet{sengupta2025compression} (Appendix Table~\ref{tab:a14-baselines}). At sizes outside it, and for question answering, whose density response follows no
 shared curve, the predictor is the pre-specified development median curve
@@ -39,13 +39,12 @@ Section~\ref{sec:selection} calls on every new model state and size.
 \label{sec:law_quant}
 
 Under quantization the response is a threshold in bit width whose position moves with the group size
-(Section~\ref{sec:resp_capabilities}), so the predictors work on the measured configuration grid
-rather than on a smooth surface. Per-channel quantization is predicted at each bit width, by a regression on the inputs $\mathbf x$ for development states and by the development median for new states. Grouped quantization adds
+(Section~\ref{sec:resp_capabilities}), so the predictors work on the measured configuration grid and fit no smooth surface. Per-channel quantization is predicted at each bit width, by a regression on the inputs $\mathbf x$ for development states and by the development median for new states. Grouped quantization adds
 the group size $g$ as a second axis: for mathematics and code on seen states the relation is a
 piecewise interpolation over the measured $(b,g)$ grid, linear in $\log_2 g$, and otherwise it is the
 per-configuration development median. Both are fitted on the Pythia states over 3--8 bits and groups
 of 32--512 weights and validated at unseen group sizes of seen states and on a new state
-(Section~\ref{sec:unseen_settings}). \rev{Here coverage of the configuration grid matters more than a parametric form, and the configuration medians are the baseline any quantization relation has to beat.} \rev{The post-training-quantization law of \citet{kumar2024scaling}, exponential in precision with power laws in parameters and tokens, addresses the bit axis; its main form has no group-size axis, along which the 3-bit threshold moves here (Fig.~\ref{fig:pythia_responses}c); refit on the same cells with a group-size factor added, its error at unseen group sizes is more than four times that of the delivered relations for mathematics and more than twice for code (Appendix~\ref{sec:app_kumar}).}
+(Section~\ref{sec:unseen_settings}). \rev{Here coverage of the configuration grid matters more than a parametric form, and the configuration medians are the baseline any quantization relation has to beat.} \rev{The post-training-quantization law of \citet{kumar2024scaling} is exponential in precision with power laws in parameters and tokens, and it addresses the bit axis. Its main form has no group-size axis, along which the 3-bit threshold moves here (Fig.~\ref{fig:pythia_responses}c). Refit on the same cells with a group-size factor added, its error at unseen group sizes is more than four times that of the delivered relations for mathematics and more than twice for code (Appendix~\ref{sec:app_kumar}).}
 
 \subsection{Distillation}
 \label{sec:law_distill}
