@@ -29,6 +29,6 @@ A retrospective comparison of the three policies on the same candidates (Appendi
 Table~\ref{tab:s3-ablation}) shows how fine a prediction selection needs. On question answering the
 fixed method priority, the development medians and the final rule reach the same regret, 0.014 nats on
 the Pythia pair and 0.000 on the Gemma pair, against 0.58 and 1.12 for quantization only: the benefit
-rests on a stable difference between methods rather than on fine loss margins. \rev{Numerical prediction pays where the best method changes: on the held-out Pythia maps, the medians gain 0.40 and 0.32 nats over the priority in those cells for mathematics and code (Appendix~\ref{sec:app_selvalue}).} On mathematics the
+rests on a stable difference between methods rather than on fine loss margins. \rev{Numerical prediction pays where the best method changes: on the held-out Pythia maps, the medians gain 0.40 and 0.32 nats over the priority in those cells, 10 and 17 of 289, for mathematics and code (retrospective; Appendix~\ref{sec:app_selvalue}).} On mathematics the
 medians beat the priority by 0.024 nats on the Gemma pair, the smaller benefit that
 configuration-level estimates add \rev{without measuring the target model; the parametric relations add measurement efficiency (Section~\ref{sec:efficiency}).}
