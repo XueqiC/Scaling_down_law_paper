@@ -7,8 +7,8 @@ tokens, or the teacher loss as inputs and predict an aggregate loss
 \citep{frantar2023scaling,kumar2024scaling,panferov2025unified,zhang2024scaling,busbridge2025distillation},
 following pretraining laws in which loss follows power laws in scale and downstream behaviour tracks
 log-likelihood
-\citep{hestness2017deep,kaplan2020scaling,hoffmann2022training,schaeffer2023emergent,gadre2024language,bhagia2024establishing,lourie2025scaling},
-with a fitted form that depends on the protocol \citep{li2025misfitting,besiroglu2024chinchilla}.
+\citep{hestness2017deep,kaplan2020scaling,hoffmann2022training,schaeffer2023emergent,gadre2024language,bhagia2024establishing},
+with a fitted form that depends on the protocol \citep{li2025misfitting,besiroglu2024chinchilla,lourie2025scaling}.
 Closest to ours, \citet{sengupta2025compression} predict a task's post-pruning accuracy from its unpruned accuracy and the pruning ratio, transferring the exponent to unseen models with or without one calibrating measurement, and \citet{zhou2026task} fit task-stratified quantization laws that join model size, bit width, group size and calibration-set size, validated at unseen sizes. Beyond these, this paper measures how many measurements a capability-loss prediction needs across three methods, which parts of a relation carry over to another family and pruning criterion, and when prediction changes a method choice.
 
 \paragraph{Compression Effects and Method Selection.}
