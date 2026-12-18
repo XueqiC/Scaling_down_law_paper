@@ -1,0 +1,2 @@
+The left panel shows alignment on mathematics texts against mean mathematics and code loss on a log scale, including compressed checkpoints within the standard Pythia loss range.
+The right panel repeats the comparison on code texts, with bars in both panels showing the ten-seed mean plus or minus one sample standard deviation at the standard model's loss.
