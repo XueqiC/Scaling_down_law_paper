@@ -1,4 +1,4 @@
-\section{Capability Scaling-Down Laws}
+\section{Methodology}
 \label{sec:laws}
 
 \subsection{Overview}
@@ -22,9 +22,7 @@ A_c(\mathbf x)=\boldsymbol\beta_c^{\top}\big(1,\widetilde{\log N_0},\widetilde L
 \end{gathered}
 \label{eq:power}
 \end{equation}
-Here $\gamma_c$ is an exponent shared by all checkpoints. The constant 0.3 places the amplitude at $d=0.7$, so $A_c(\mathbf x)$ is the predicted loss change at that density. The amplitude is linear in the inputs, each standardized with the mean and standard deviation of the development checkpoints (the tilde). The tables call this law the compact form.
-
-Because the shape is shared, a new checkpoint needs only enough measurements to fix its amplitude. A development grid can therefore keep every checkpoint at half the densities (Section~\ref{sec:efficiency}). Question answering does not collapse, and checkpoints outside the fitted size range fall outside the amplitude regression. For both, the law uses the \emph{development median}, $L_{0,c}+\widetilde f_c(d)$, where $\widetilde f_c(d)$ is the median loss change of the development checkpoints at density $d$. Appendix~\ref{sec:app_selbound} compares the law with other forms of the same complexity, including the pruning law of \citet{sengupta2025compression}.
+Here $\gamma_c$ is an exponent shared by all checkpoints. The constant 0.3 places the amplitude at $d=0.7$, so $A_c(\mathbf x)$ is the predicted loss change at that density. The amplitude is linear in the inputs, each standardized with the mean and standard deviation of the development checkpoints (the tilde). The tables call this law the compact form. Because the shape is shared, a new checkpoint needs only enough measurements to fix its amplitude. A development grid can therefore keep every checkpoint at half the densities (Section~\ref{sec:efficiency}). Question answering does not collapse, and checkpoints outside the fitted size range fall outside the amplitude regression. For both, the law uses the \emph{development median}, $L_{0,c}+\widetilde f_c(d)$, where $\widetilde f_c(d)$ is the median loss change of the development checkpoints at density $d$. Appendix~\ref{sec:app_selbound} compares the law with other forms of the same complexity, including the pruning law of \citet{sengupta2025compression}.
 
 \begin{figure}[t]
 \centering
@@ -56,9 +54,7 @@ Because the shape is shared, a new checkpoint needs only enough measurements to 
 \subsection{Quantization Law}
 \label{sec:law_quant}
 
-Under quantization the loss change is a threshold in bit width. It is large at 3 bits and small from 4 bits on, and at 3 bits it grows with the group size (Appendix Fig.~\ref{fig:pythia_responses}). A smooth surface misses this threshold, so the law interpolates over the measured grid of 3 to 8 bits and groups of 32 to 512 weights.
-
-For per-channel quantization of a development checkpoint, the law is a regression on $\mathbf x$ at each bit width. For grouped quantization of mathematics and code, it is a piecewise interpolation over the measured $(b,g)$ grid, linear in $\log_2 g$. For a new checkpoint, and for question answering, it is the development median at each setting.
+Under quantization the loss change is a threshold in bit width. It is large at 3 bits and small from 4 bits on, and at 3 bits it grows with the group size (Appendix Fig.~\ref{fig:pythia_responses}). A smooth surface misses this threshold, so the law interpolates over the measured grid of 3 to 8 bits and groups of 32 to 512 weights. For per-channel quantization of a development checkpoint, the law is a regression on $\mathbf x$ at each bit width. For grouped quantization of mathematics and code, it is a piecewise interpolation over the measured $(b,g)$ grid, linear in $\log_2 g$. For a new checkpoint, and for question answering, it is the development median at each setting.
 
 \subsection{Distillation Law}
 \label{sec:law_distill}
