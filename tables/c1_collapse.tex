@@ -1,6 +1,6 @@
 \begin{table}[tb]
 \centering\small
-\caption{Collapse statistics of the pruning responses on the 16 Pythia checkpoints measured at densities 0.9, 0.8, 0.7 and 0.6, a retrospective diagnostic of existing measurements. Each $R^2$ is the share of the variance of all responses of a capability explained by the stated fit: one curve for all checkpoints, a free amplitude per checkpoint with the exponent fixed at its development value or refitted and shared, and a free amplitude and exponent per checkpoint. The singular-value column gives the share of the squared norm of the checkpoint-by-density response matrix carried by its first singular value. Per-checkpoint exponents are searched from 0.30 to 6.00. In question answering, 46 of 64 responses are negative and 7 checkpoints change sign across density.}
+\caption{We retrospectively fit pruning responses for 16 Pythia checkpoints measured at densities 0.9, 0.8, 0.7 and 0.6. Each $R^2$ gives the fraction of response variance explained for one capability. The single curve fits one amplitude and exponent across checkpoints. The other fits give each checkpoint its own amplitude and either fix the exponent at its development value, refit a shared exponent or fit a separate exponent per checkpoint. The singular-value column gives the share of the squared norm of the checkpoint-by-density response matrix carried by its first singular value. Per-checkpoint exponents are searched from 0.30 to 6.00. In question answering, 46 of 64 responses are negative and 7 checkpoints change sign across density. The last two rows give the largest checkpoint share of the response variance. After omitting that checkpoint, we refit the curves and regress log amplitude on log tokens per parameter using the four common densities. The minimum fixed-exponent $R^2$ considers every single checkpoint omission.}
 \label{tab:collapse}
 \begin{tabular}{p{0.10\linewidth}p{0.07\linewidth}p{0.14\linewidth}p{0.14\linewidth}p{0.10\linewidth}p{0.08\linewidth}p{0.17\linewidth}}
 \toprule
@@ -20,4 +20,14 @@ Mathematics & 16 & 0.33 & 0.55 & $0.60$ & $-0.24$ & 0.66 \\
 Code & 16 & 0.43 & 0.74 & $0.65$ & $-0.35$ & 0.80 \\
 \bottomrule
 \end{tabular}
+\par\vspace{6pt}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Capability & Checkpoint omitted & \shortstack[r]{Variance\\share} & \shortstack[r]{Fixed-exponent\\$R^2$} & \shortstack[r]{Single-curve\\$R^2$} & \shortstack[r]{Lowest\\fixed-exponent $R^2$} & \shortstack[r]{Amplitude\\slope} \\
+\midrule
+Mathematics & Pythia-160M at step 143k & 62.1\% & 97.9\% & 66.6\% & 97.9\% & 0.245 \\
+Code & Pythia-160M at step 143k & 65.1\% & 96.4\% & 63.6\% & 96.4\% & 0.334 \\
+\bottomrule
+\end{tabular*}
 \end{table}

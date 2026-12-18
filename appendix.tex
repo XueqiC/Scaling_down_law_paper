@@ -692,7 +692,7 @@ the logit-displacement account of the loss change, in that order.
 \subsection{Collapse statistics}
 \label{sec:app_collapse}
 
-Table~\ref{tab:collapse} gives the statistics behind Section~\ref{sec:collapse}. They are computed by \texttt{analysis/c1\_collapse.py} from the recorded pruning measurements of the Pythia checkpoints, with the four Pythia-160M checkpoints re-measured in float32 (Appendix~\ref{sec:app_fp32}), after every prediction of Section~\ref{sec:general} had been frozen, so they describe the measurements and test no prediction. The fits use the four densities that all 16 checkpoints share, the development exponents of Eq.~\ref{eq:power}, and amplitudes fitted by least squares through the origin; the amplitude regressions use every checkpoint with a positive amplitude.
+Table~\ref{tab:collapse} gives the statistics behind Section~\ref{sec:collapse}. They are computed by \texttt{analysis/c1\_collapse.py} from the recorded pruning measurements of the Pythia checkpoints, with the four Pythia-160M checkpoints re-measured in float32 (Appendix~\ref{sec:app_fp32}), after every prediction of Section~\ref{sec:general} had been frozen, so they describe the measurements and test no prediction. The fits use the four densities that all 16 checkpoints share, the development exponents of Table~\ref{tab:round3_coef}, which were fitted on 17 Pythia checkpoints that overlap with these 16, and amplitudes fitted by least squares through the origin; the amplitude regressions use every checkpoint with a positive amplitude.
 \input{tables/c1_collapse}
 
 \subsection{Float32 re-measurement of the Pythia-160M checkpoints}
@@ -705,6 +705,10 @@ The pruning and quantization measurements of the four Pythia-160M checkpoints we
 Table~\ref{tab:c2-fits} shows how the fits change. The collapse is unchanged: with one amplitude per checkpoint, the shared curve explains 99.1\% and 98.7\% of the variance with either input, and the amplitude slopes against tokens per parameter stay at 0.33 to 0.34 and 0.43. The development fit of the pruning law changes more. Refitted with the float32 inputs, its exponents rise from 3.75 and 3.05 to 4.35 and 3.65, and its development error rises from 0.328 to 0.436 nats for mathematics and from 0.355 to 0.435 for code. The development median does not get worse, at 0.395 and 0.436 nats. The reason is the dense loss. In bfloat16, the step-143k checkpoint had both a high dense loss and a large response, so the dense loss appeared to predict the amplitude. In float32 its dense loss lies within the range of the earlier checkpoints and below that of step 16k, while its response remains the largest. The registered predictions of Section~\ref{sec:general} were frozen with the recorded inputs and are reported as registered. The collapse statistics of Section~\ref{sec:collapse} use the float32 re-measurements.
 
 \input{tables/c2_fits}
+
+We also re-measured the other Pythia-160M checkpoints that the paper uses (Table~\ref{tab:c2-other}). The dense losses at steps 16k to 80k change by less than 0.05 nats. At step 143k they change by about 0.4 nats, and the loss changes in the item-level panel move by up to 3.0 nats at its strongest compressions.
+
+\input{tables/c2_other}
 
 \subsection{The pruning law}
 \label{sec:law}
@@ -823,6 +827,21 @@ not shown to be random noise, and it is not a pre-compression predictor, because
 the compressed model. The account explains the loss change after the fact and enters no
 relation as an input. Variance dominance is per capability: seventeen cells with negative loss
 change are carried by the first-order term.
+
+\subsection{Tests of one law across compression methods}
+\label{sec:app_universal}
+
+Pruning and quantization both perturb the weights, so we tested whether one law can cover them. Let $\delta w$ be the weight change of a setting. Expanding the capability loss to second order suggests
+\begin{equation}
+\Delta L_c \;\approx\; \bar g_c^{\top}\delta w \;+\; A\,S_c^{\,\eta_c},\qquad
+S_c=\frac{\sum_i F_{c,i}\,\delta w_i^2}{\sum_i F_{c,i}\,w_i^2},
+\label{eq:universal}
+\end{equation}
+where $\bar g_c$ is the mean gradient of the capability loss at the dense weights $w$, $F_c$ is its diagonal Fisher information, $A$ is an amplitude and $\eta_c$ is an exponent. For pruning, $S_c$ is the deleted capability mass of Appendix~\ref{sec:law}. Both terms can be computed before the model is compressed, from probes that the measured losses do not use. We ran three tests on 15 Pythia checkpoints of at most 1.4B parameters, and registered each before computing its quantities. The settings are global magnitude pruning at densities 0.9 to 0.6, per-channel quantization at 8, 6, 4 and 3 bits, and grouped quantization at 3 to 5 bits on ten of the checkpoints. The first test fits $A$ and $\eta_c$ on pruning alone and predicts both kinds of quantization. The second repeats it with a Kronecker-factored energy that keeps the correlations between the inputs of a layer. The third keeps the pruning exponent and sets the amplitude of each quantization method from one measurement on the same checkpoint.
+
+None of the tests met its criterion, which asked for a lower error than the development median on mathematics and code under both kinds of quantization, and in the third test also a lower error than the median scaled by the same measurement (Table~\ref{tab:universal}). On the cells the criterion covers, whose energy lies inside the range that pruning reached on the same checkpoint, pruning predicts grouped quantization better than the median with either energy, and per-channel quantization worse. One measurement per method beats both baselines only for grouped quantization on code. Two observations explain the outcome. First, the amplitude does not transfer between methods: the ratio of a checkpoint's quantization amplitude to its pruning amplitude ranges from 0.12 to 7.8. Second, the errors concentrate at 3 bits, where the loss jumps by up to tens of nats and one power law cannot follow it. The energy still describes the responses after the fact, since one exponent per capability and one amplitude per checkpoint explain 86.6\% of the pooled variance for mathematics and 93.8\% for code, and 95.7\% and 97.0\% without Pythia-160M at step 143k. We therefore use it as a description and fit one law per method in Section~\ref{sec:laws}.
+
+\input{tables/u1_universal}
 
 \section{Capability-Specific Selection}
 \label{sec:app_selection}
@@ -1108,9 +1127,9 @@ Opportunity; regret & Loss of the best feasible quantization candidate minus tha
 \subsection{\texorpdfstring{\rev{Prediction at 12B to 32B parameters}}{Prediction at 12B to 32B parameters}}
 \label{sec:app_large_panel}
 
-\rev{The predictive tests of Section~\ref{sec:general} reach 7B parameters, and the descriptive panel reaches 32B. To test prediction at that scale, we took every panel model with at least 12B parameters, six models from five series, and predicted its mathematics and code pruning responses at densities 0.9, 0.8 and 0.6 from the development shape: the exponents of Table~\ref{tab:round3_coef}, fitted on Pythia checkpoints of at most 1.4B parameters and frozen, with the amplitude calibrated from one measurement at density 0.7, the one-calibration budget K1 of Table~\ref{tab:budgets}. The models, densities, comparators and metric were fixed before any prediction was computed (retrospective, rebuttal round).}
+\rev{The predictive tests of Section~\ref{sec:general} reach 7B parameters, and the descriptive panel reaches 32B. To test prediction at that scale, we took every panel model with at least 12B parameters, six models from five series, and predicted its mathematics and code pruning responses at densities 0.9, 0.8 and 0.6 from the development shape: the exponents of Table~\ref{tab:round3_coef}, fitted on 17 Pythia checkpoints from 160M to 6.9B parameters and frozen, with the amplitude calibrated from one measurement at density 0.7, the one-calibration budget K1 of Table~\ref{tab:budgets}. The models, densities, comparators and metric were fixed before any prediction was computed (retrospective, rebuttal round).}
 
-\rev{The development shape transfers to 32B (Table~\ref{tab:r1-large-panel}). It is more accurate than the same calibration with a linear shape and than predicting no change in all six models, with a mean error of 0.86 nats against 1.14 and 1.37, and it is more accurate than the linear shape in 32 of the 36 cells. At densities 0.9 and 0.8 its mean error across the six models is 0.05 nats. On Qwen3-14B, Muse-30B and OLMo-3-32B the mean errors over all three densities are 0.05, 0.15 and 0.003 nats. The three Gemma models reach their threshold density at 0.7 or 0.6, the cliff regime of Appendix~\ref{sec:orderparam}, where the response jumps at a threshold density, and the error at density 0.6 is concentrated there. An exponent fitted below 1.5B parameters carries to models more than twenty times larger with a single target measurement.}
+\rev{The development shape transfers to 32B (Table~\ref{tab:r1-large-panel}). It is more accurate than the same calibration with a linear shape and than predicting no change in all six models, with a mean error of 0.86 nats against 1.14 and 1.37, and it is more accurate than the linear shape in 32 of the 36 cells. At densities 0.9 and 0.8 its mean error across the six models is 0.05 nats. On Qwen3-14B, Muse-30B and OLMo-3-32B the mean errors over all three densities are 0.05, 0.15 and 0.003 nats. The three Gemma models reach their threshold density at 0.7 or 0.6, the cliff regime of Appendix~\ref{sec:orderparam}, where the response jumps at a threshold density, and the error at density 0.6 is concentrated there. An exponent fitted on Pythia checkpoints of at most 6.9B parameters carries to models of up to 32B from other series with a single target measurement.}
 
 \revfloat{\input{tables/r1-large-panel}}
 
