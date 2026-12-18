@@ -9,9 +9,11 @@ We measure mathematical reasoning (Math), code generation (Code) and multi-hop q
 \citep{hendrycks2021math,lightman2023verify}, MBPP \citep{austin2021program} and 2WikiMultihopQA
 \citep{ho2020constructing}\rev{, each pairing prompts with reference completions; each probe set fixes one evaluation distribution. The \emph{capability loss} of a model with parameters $w$ is the token-weighted cross-entropy of the reference completion conditioned on its prompt,}
 \begin{equation}
+\begin{gathered}
 \Lc{c}(w)\;=\;\frac{1}{T_c}\sum_{(x,y)\in\probeset{c}}\;\sum_{t=1}^{|y|}
--\log p_w\!\left(y_t\mid x,y_{<t}\right),\qquad
+-\log p_w\!\left(y_t\mid x,y_{<t}\right),\\
 T_c=\sum_{(x,y)\in\probeset{c}}|y|,
+\end{gathered}
 \label{eq:taskloss}
 \end{equation}
 with prompt tokens masked and the same 64 probes per capability within a model. \rev{The \emph{reference model} $M_0$ is the checkpoint before compression. Responses are differences within one model, in nats per token of that model's own tokenizer (native tokens), so absolute levels from different tokenizers are never compared:} the change in capability loss $\Delta L_c=L_c(\text{compressed})-L_c(M_0)$ for pruning and

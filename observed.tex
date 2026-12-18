@@ -11,19 +11,19 @@ where a smooth surface does not. On the development states (Fig.~\ref{fig:pythia
 
 \rev{In a common coordinate, the shared structure extends across families and interventions. One coordinate is the deleted capability mass $m_c(d)$, the share of a capability's diagonal Fisher information carried by the pruned weights. Once a first-order term is removed, the pruning response is a power law in $m_c(d)$. Its exponent lies in $[1.2,2.2]$ in every family, against $[3.2,8.7]$ in raw sparsity, and is shared across capabilities within a model. One exponent predicts held-out families with 2.17 nats of error against 10.3 for raw sparsity (Appendix~\ref{sec:law}). The other is the change of the output logits. A second-order expansion in this change has no fitted coefficients and reproduces the loss change of pruning, per-channel and grouped quantization, with a median relative error below 5\% for changes below 0.1 nats that depends on the size of the change, whatever the method (Appendix~\ref{sec:app_disp}). Both accounts read the dense gradient or the compressed logits, so they explain the response, while the relations of Section~\ref{sec:laws} use only pre-compression inputs (Section~\ref{sec:models}).}
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figs/fig8_legend.pdf}\\[1pt]
 \includegraphics[width=\textwidth]{figs/fig8_a.pdf}
 \caption{Capability loss change from each model's dense loss across twelve public models, under pruning to $d=0.7$ (filled markers, left in each model's slot) and per-channel int4 (open markers, right), on a symmetric logarithmic axis that is linear within $\pm0.1$ nats; grey bars span each model's three responses under each method. The ordering of capabilities changes across series, and at the same setting the magnitudes differ by two orders of magnitude across all twelve models. \rev{All values are teacher-forced losses of the reference completion: a negative value means the reference has become more probable; answer accuracy is evaluated in Appendix~\ref{sec:app_measure}.}}
 \label{fig:heterogeneity}
-\end{figure}
+\end{figure*}
 The model state determines the amplitude of the pruning response for mathematics and code, and the quantization response depends on the full configuration. On Pythia checkpoints whose size and training stage vary independently, parameter count and
 pretraining tokens enter the pruning amplitude for mathematics and code and predict those capabilities at unseen densities of the development states: a regression at each setting on parameter count, pretraining tokens and reference loss reduces the mean absolute error from 0.41 to 0.25 nats for mathematics and from 0.52 to 0.29 for code. Question answering, whose density response follows no shared curve, is predicted best from the configuration alone (0.50 nats, against 0.81 with these inputs). \rev{Parameters and tokens carry information beyond the dense loss: the dense loss alone is less accurate than the shape alone on the Pythia half grid, and parameters and tokens carry most of the gain on OLMo-2 and Wanda (Appendix~\ref{sec:app_ablation}).} Because the pruning shape is shared across states, a predictor can learn a state's amplitude
 from a few densities and take the shape from the others, which is the measurement saving that
 Section~\ref{sec:efficiency} tests.
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figs/fig4_legend.pdf}\\[1pt]
 \begin{subfigure}[t]{1.8in}\centering\includegraphics[width=\linewidth]{figs/fig4_a.pdf}\caption{Pruning}\end{subfigure}\hfill
@@ -31,7 +31,7 @@ Section~\ref{sec:efficiency} tests.
 \begin{subfigure}[t]{1.8in}\centering\includegraphics[width=\linewidth]{figs/fig4_c.pdf}\caption{Grouped quantization}\end{subfigure}
 \caption{\rev{Compression-induced changes in reference-completion loss on the Pythia development checkpoints, the structure on which the predictors of Section~\ref{sec:laws} are built: thin lines show individual checkpoints and bold lines their median,} on a symmetric logarithmic axis that is linear within $\pm0.1$ nats. (a) Loss change against retained density on the nine development states: mathematics and code rise along one shape with a state-dependent amplitude, while question answering follows no shared curve. (b) Loss change against bit-width under per-channel round-to-nearest. (c) Mathematics loss change against group size at 3, 4 and 5 bits on the six grouped-quantization development states.}
 \label{fig:pythia_responses}
-\end{figure}
+\end{figure*}
 
 \subsection{\texorpdfstring{\rev{Capability-Specific Structure}}{Capability-Specific Structure}}
 \label{sec:resp_specific}

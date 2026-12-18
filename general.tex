@@ -5,9 +5,9 @@
 \label{sec:efficiency}
 
 Sharing the density shape across model states reduces the measurements needed to fit the pruning predictor while retaining coverage of model states. This finding is reproduced in three evaluations (Table~\ref{tab:efficiency-body}, Fig.~\ref{fig:efficiency}): magnitude pruning on Pythia, magnitude pruning on OLMo-2, and Wanda pruning on Pythia. With coefficients refitted on each development panel, the compact form uses half the configuration measurements and yields math and code errors within 0.020 nats per token of the per-density regression on the full grid, inside the pre-specified tolerances of 0.05 nats on Pythia and 0.020 on OLMo-2 and Wanda. The half grids require 59\% of the full-grid GPU time on OLMo-2 and 70\% under Wanda, including reference measurements, loading, and calibration.
-\input{tables/efficiency_body}
+\inputwidetable{tables/efficiency_body}
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figs/eff_legend.pdf}\\[1pt]
 \begin{subfigure}[t]{1.8in}\centering\includegraphics[width=\linewidth]{figs/eff_a.pdf}\caption{Pythia, error against budget}\end{subfigure}\hfill
@@ -15,7 +15,7 @@ Sharing the density shape across model states reduces the measurements needed to
 \begin{subfigure}[t]{1.8in}\centering\includegraphics[width=\linewidth]{figs/eff_c.pdf}\caption{OLMo-2, half against full}\end{subfigure}
 \caption{Measurement efficiency of the compact pruning form on mathematics and code, in nats per native token: (a) error on new Pythia states against development measurements; (b) error per state in the pre-specified Pythia confirmation (Appendix Table~\ref{tab:a11}), the power form at half budget and the others at full budget; (c) four OLMo-2 test states, the form fitted on 12 configurations (circles) against the per-density regression fitted on 24 (squares), both scored on the same test cells.}
 \label{fig:efficiency}
-\end{figure}
+\end{figure*}
 
 The reduction is in density measurements per state: every
 half grid keeps all development states, and at 9 measurements the per-density regression cannot be fitted at all

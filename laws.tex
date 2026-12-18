@@ -4,7 +4,7 @@
 \rev{Each predictor takes its form from the structure observed in Section~\ref{sec:observed} and its inputs from Section~\ref{sec:models}, and Section~\ref{sec:general} tests it.} \rev{Pruning motivates a density curve shared across states with a state-dependent amplitude. Quantization requires both the bit width and the group size. Distillation requires separate accounting for the unique training data, the repeated exposure to those data and the evaluation distribution.} The inputs of the model being compressed enter a relation only for capabilities where they lowered development error
 (Section~\ref{sec:state_config}); elsewhere it uses the configuration alone.
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figs/fig1_legend.pdf}\\[1pt]
 \begin{subfigure}[t]{1.35in}\centering\includegraphics[width=\linewidth]{figs/fig1_a.pdf}\caption{Math}\label{fig:resp_a}\end{subfigure}\hfill
@@ -13,7 +13,7 @@
 \begin{subfigure}[t]{1.35in}\centering\includegraphics[width=\linewidth]{figs/fig1_d.pdf}\caption{QA, three distributions}\label{fig:resp_d}\end{subfigure}
 \caption{Distillation responses under one protocol: loss change in nats per native token from each student's initial state against the reuse ratio $E=T/D_U$ at the matched budget nearest 200k supervised tokens; dotted 270M, dashed 1B, solid 4B, markers the two pool seeds. Panel (d) rescores the same trajectories on a fresh 2Wiki sample, MuSiQue and TriviaQA.}
 \label{fig:responses_v2}
-\end{figure}
+\end{figure*}
 
 \subsection{Pruning}
 \label{sec:law_prune}
@@ -22,9 +22,10 @@ Mathematics and code share one density shape whose amplitude depends on the mode
 (Section~\ref{sec:state_config}), so we write their response as a state-dependent amplitude times a
 shared density term,
 \begin{equation}
-\widehat{\Delta L}_c(\mathbf x,d)=A_c(\mathbf x)\,\Big(\frac{1-d}{0.3}\Big)^{\gamma_c},
-\qquad
+\begin{gathered}
+\widehat{\Delta L}_c(\mathbf x,d)=A_c(\mathbf x)\,\Big(\frac{1-d}{0.3}\Big)^{\gamma_c},\\
 A_c(\mathbf x)=\beta_c\cdot\big(1,\tilde{\log N_0},\tilde L_{0,c},\tilde{\log D_0}\big),
+\end{gathered}
 \label{eq:power}
 \end{equation}
 \rev{the \emph{compact form},} with five parameters per capability and inputs standardized on the development set. \rev{Here $d$ is the retained density, so $1-d$ is the deleted fraction; $\gamma_c$ is a fitted exponent; the constant 0.3 sets the density coordinate so that the amplitude $A_c(\mathbf x)$ is the predicted loss change at $d=0.7$; and the tilde marks an input standardized with the mean and standard deviation of the development states, frozen at test time, so the four coefficients $\beta_c$ and $\gamma_c$ make five parameters.} Because the
@@ -54,7 +55,10 @@ cumulative training exposure and the evaluation distribution (Section~\ref{sec:w
 supplies the training targets and is fixed within the evaluated protocol, and the relations read
 supervised completion tokens $T$, unique pool tokens $D_U$ and their ratio to predict the distillation response of Section~\ref{sec:loss} as
 \begin{equation}
-\widehat\delta_c=a_c\log(1+E)\ (\text{math, code}),\qquad \widehat\delta_{\mathrm{QA}}=u\,(a+b\,u+q\,v),
+\begin{gathered}
+\widehat\delta_c=a_c\log(1+E)\ (\text{math, code}),\\
+\widehat\delta_{\mathrm{QA}}=u\,(a+b\,u+q\,v),
+\end{gathered}
 \label{eq:kdforms}
 \end{equation}
 with $u=\log(1+T/T_{\mathrm{ref}})$ and $v=\log(D_U/D_{\mathrm{ref}})$ for reference constants fixed on

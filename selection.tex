@@ -11,7 +11,7 @@ where $\mathcal F_m(B)$ holds the settings of method $m$ whose nominal storage, 
 the pruning and quantization relations of Section~\ref{sec:laws} on a seen state and their
 source-free medians on a new one; for distillation it calls a regression on the student state for mathematics and pre-specified constants otherwise (Appendix Table~\ref{tab:locked_rule}); a workload needing several capabilities replaces $\widehat L_{m,c}$ by $\max_c[\widehat L_c(M)-L_c(M_0)]$.
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figs/s3_validation_legend.pdf}\\[1pt]
 \begin{subfigure}[t]{1.35in}\centering\includegraphics[width=\linewidth]{figs/s3_validation_a.pdf}\subcaption{Mathematics}\end{subfigure}\hfill
@@ -21,7 +21,7 @@ source-free medians on a new one; for distillation it calls a regression on the 
 \caption{Independent validation of the final rule on four reference models whose outcomes it never used
 (R1--R4, Appendix Table~\ref{tab:s3-identity}): opportunity over the best quantization candidate and regret of the final rule and of quantization only, means in nats per native token over the sixteen paired budgets.}
 \label{fig:rule_main}
-\end{figure}
+\end{figure*}
 
 On four reference models whose outcomes were never used to build it, the final rule captures most of the cross-method opportunity for question answering. Each reference carries twelve candidates at seventeen storage budgets (Appendix Table~\ref{tab:s3-identity}). Opportunity is the loss of the best feasible quantization candidate minus that of the best feasible candidate of any method, and a policy's regret is the loss of its choice minus that best candidate. On the 64 cells at which both policies find a feasible candidate the rule selects the distilled student in 63, with regret 0.000 nats on three references and 0.027 on the fourth against 0.41 to 1.84 for quantization only, meeting the pre-specified criterion (Fig.~\ref{fig:rule_main}); on mathematics, code and the largest loss increase the opportunity is at most 0.047 nats and the rule matches quantization within 0.0015. On 384 fresh question-answering items, the rule's choice has the lower loss on three references and is level on the fourth. \rev{A selector has to state whether it optimises loss or exact match: an end-of-answer marker added to the training targets raises the Gemma student's exact match under the 32-token readout, while on Pythia the two disagree (Appendix~\ref{sec:app_eos}). With accuracy as the declared target, the compact form measured at two pruning densities selects the lowest density that keeps 90\% or 95\% of the dense question-answering accuracy in 7 of 8 decisions and meets the requirement in 7 of 8, against 5 and 6 of 8 for the per-density regression measured at four (retrospective; Appendix~\ref{sec:app_accuracy}).} \rev{For loss-based selection, the rule also outperforms the best quantization candidate by 0.09, 0.57, 0.89 and 0.22 nats of question-answering loss on the four references (Appendix Table~\ref{tab:s3-ablation}).} 
 

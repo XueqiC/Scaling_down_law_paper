@@ -1,11 +1,13 @@
-% Reproducibility and Ethics: ICLR 2027 asks for these at the end of the
-% main text, before the references. Neither counts toward the page limit.
-\section*{Reproducibility Statement}
-Every number is produced by a script from a fixed result file; the public repository holds the
-measurement suite, the recorded results, the table and figure generators, and tests of every printed
-value. Section~\ref{sec:setup} and Appendices~\ref{sec:app_details} and~\ref{sec:app_registration} give
-the protocols and when each prediction was fixed.
+% ICML 2027 asks for an Impact Statement and an AI Disclosure Statement in unnumbered sections
+% after the main text and before the references. Neither counts toward the page limit.
+\section*{Impact Statement}
+This work aims to make the capability cost of compressing a language model predictable before the
+compression is run. The study uses public models and benchmark data, involves no human subjects or
+personal data, and has no direct negative use that we foresee.
 
-\section*{Ethics Statement}
-The study uses public models and benchmark data, involves no human subjects or personal data, and has
-no direct negative use that we foresee.
+\section*{AI Disclosure Statement}
+We used generative AI tools to polish the writing and to help implement experiment code, checked by unit
+tests and by regenerating every reported number from the saved results; the research questions, design,
+analysis and scientific writing are the authors' own. The distillation data are teacher traces from a
+commercial language model, the object of study (Section~\ref{sec:setup}); we used generative AI for no
+other data, proofs or translation, and take full responsibility for the paper.
