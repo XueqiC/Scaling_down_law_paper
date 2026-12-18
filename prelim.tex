@@ -1,0 +1,22 @@
+\section{Preliminaries}
+\label{sec:setup}\label{sec:loss}\label{sec:models}\label{sec:eval}
+
+\noindent\textbf{Capability loss.} We study three capabilities: mathematical reasoning (Math), code generation (Code) and multi-hop question answering (QA). Each capability $c$ has a fixed probe set $\probeset{c}$ of 64 prompts with reference completions, drawn once from held-out splits of MATH-500 \citep{hendrycks2021math,lightman2023verify}, MBPP \citep{austin2021program} and 2WikiMultihopQA \citep{ho2020constructing}. The capability loss of a model with weights $w$ is the cross-entropy of the reference completions given their prompts, averaged over completion tokens:
+\begin{equation}
+\Lc{c}(w)=\frac{1}{T_c}\sum_{(x,y)\in\probeset{c}}\sum_{t=1}^{|y|}-\log p_w\!\left(y_t\mid x,y_{<t}\right),
+\label{eq:taskloss}
+\end{equation}
+where $T_c$ is the number of completion tokens in $\probeset{c}$. The loss is computed by teacher forcing, so no answer is generated or parsed. We use it as the prediction target because it changes smoothly where the accuracy of small models is near zero. Appendix~\ref{sec:app_accuracy} repeats the main test with accuracy as the target. Each capability is defined operationally by its evaluation distribution, as in model reports and compression studies \citep{qwen2025qwen3,guo2025deepseek,liu2025quantization}, and any task with a fixed evaluation distribution can take its place.
+
+\noindent\textbf{Loss change.} Compression turns a dense model $M_0$ into a compressed model $M$. The loss change of capability $c$ is
+\begin{equation}
+\Delta L_c=\Lc{c}(M)-\Lc{c}(M_0),
+\label{eq:deltaloss}
+\end{equation}
+in nats per token of the model's own tokenizer, so losses of different tokenizers are never compared. A positive $\Delta L_c$ means that the capability degrades. A negative $\Delta L_c$ means that the reference completion has become more probable. For distillation, the loss change $\delta_c=\Lc{c}(S_{\mathrm{KD}})-\Lc{c}(S_0)$ compares a trained student $S_{\mathrm{KD}}$ with the initial student $S_0$ it started from. We call the curve of $\Delta L_c$ against a compression setting the \emph{response curve} of capability $c$.
+
+\noindent\textbf{Notation.} A checkpoint is a model at a given size and training stage. We describe it by $\mathbf x=(N_0,D_0,L_{0,c})$: the non-embedding parameter count $N_0$, the pretraining token count $D_0$, and the dense capability loss $L_{0,c}=\Lc{c}(M_0)$, measured once. Pruning keeps a fraction $d$ of the weights, the \emph{density}, so $1-d$ is the deleted fraction. Quantization stores weights at $b$ bits with one scale per output channel, or one scale per group of $g$ weights. Distillation trains a student for $T$ supervised tokens drawn from a pool of $D_U$ unique tokens, and the \emph{reuse ratio} $E=T/D_U$ is the average number of passes over the pool. Appendix Table~\ref{tab:notation} lists every symbol.
+
+\begin{problem}[Capability scaling-down prediction]
+Given a checkpoint $\mathbf x$, a compression method $m$ with setting $\boldsymbol\theta_m$ and a capability $c$, our goal is to predict the loss change $\Delta L_c$ of the compressed checkpoint from as few measurements of $\mathbf x$ as possible.
+\end{problem}

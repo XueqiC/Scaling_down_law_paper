@@ -25,6 +25,8 @@
 \usepackage{array}
 \usepackage{placeins}
 \usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
 \renewcommand{\topfraction}{0.95}\renewcommand{\bottomfraction}{0.95}
 \renewcommand{\textfraction}{0.05}\renewcommand{\floatpagefraction}{0.92}
 \setcounter{topnumber}{3}\setcounter{totalnumber}{3}
@@ -55,6 +57,7 @@
 \newcommand{\Deval}{D_{\text{eval}}}
 
 \newtheorem{proposition}{Proposition}
+\newtheorem{problem}{Problem}
 
 % Keep the title word whole.
 \hyphenation{Compression}
@@ -109,17 +112,16 @@
 \printAffiliationsAndNotice{}
 
 \begin{abstract}
-LLM compression reduces inference costs and memory requirements, but selecting a method and configuration remains largely empirical because comparable resource reductions can produce different capability losses. We present a systematic investigation of capability scaling-down laws for LLM compression across pruning, quantization, and distillation, measuring capability loss in mathematics, code generation, and question answering. We organize the responses by scaling collapse. Across Pythia checkpoints that vary size and training stage independently, the pruning responses of mathematics and code collapse onto one density curve once a state amplitude is divided out, which explains 99.1\% and 98.7\% of their variance against 38.0\% and 33.6\% for one curve, and the amplitude grows with the pretraining tokens per parameter. The shape carries across model families and pruning criteria, and in two measured coordinates, the deleted capability mass and the displacement of the output logits, the collapse extends across families and from pruning to quantization. Question answering does not collapse: it follows a sign-changing response that a first-order gradient-alignment term tracks, and mathematics and code reorder their sensitivity under quantization. The collapse halves the configuration measurements needed to fit a pruning predictor: on new Pythia states, on pre-registered OLMo-2 test states and under Wanda pruning, the compact relation matches a regression fitted with all measurements on math and code to within 0.020 nats per token, with coefficients refitted for each setting. Controlled distillation experiments show that the cost of heavy data reuse is larger for larger students and recurs across question-answering distributions, while the net benefit depends on the evaluation distribution. \rev{On independent references, capability-aware selection across methods lowers the question-answering regret of quantization-only selection from 0.41--1.84 nats to at most 0.027, and a method priority learned from development measurements attains the same regret, so the benefit rests on stable differences between methods that the framework measures.} Our code is publicly available at:
+Compression does not degrade all capabilities of a large language model alike, so choosing a compression method for a workload today means evaluating every candidate. We show that capability losses under compression collapse, which lets prediction from a few measurements replace this search. Across 16 Pythia checkpoints of different sizes and training stages, the pruning losses of mathematics and code fall onto one density curve once each checkpoint's loss change is divided by a single amplitude, and the amplitude grows with the pretraining tokens per parameter. Building on this collapse, we derive capability scaling-down laws for pruning, quantization and distillation. A pruning law fitted on half the measurements matches a regression on the full grid within 0.020 nats per token on Pythia, on OLMo-2 and under Wanda pruning, and its shape transfers to models from 12B to 32B parameters with one measurement each. Where the collapse breaks, the laws keep what is specific to a capability: question answering changes sign under pruning, and heavy reuse of distillation data costs larger students more. Used for selection, they cut the question-answering regret of quantization-only compression from up to 1.84 nats to at most 0.027. Our code is publicly available at:
 \url{https://anonymous.4open.science/r/scaling_down_law}.
 \end{abstract}
 
 
 \input{intro}
-\input{setup}
+\input{prelim}
 \input{observed}
 \input{laws}
-\input{general}
-\input{selection}
+\input{experiments}
 \input{related}
 \input{learned}
 \input{statements}

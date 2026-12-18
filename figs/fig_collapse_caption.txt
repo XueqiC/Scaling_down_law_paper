@@ -1,4 +1,4 @@
-(a) Each line is one Pythia checkpoint: its mathematics loss change divided by its amplitude, against the deleted fraction divided by 0.3, with the shared density term at the development exponent in black.
-(b) The same for code; nonpositive responses at density 0.9 cannot appear on logarithmic axes but enter the amplitude fits.
-(c) Question-answering loss change against retained density, on a symmetric logarithmic axis linear within 0.1 nats of zero.
-(d) Mathematics and code amplitudes, the loss change at density 0.7, against pretraining tokens per non-embedding parameter, with each capability's log-log regression line; colours mark model size in every panel.
+(a) Before rescaling, each line shows the math loss change for one Pythia checkpoint against the scaled deleted fraction, with colours indicating model size throughout.
+(b) Dividing each checkpoint's math loss change by its fitted amplitude brings the curves close to the black reference curve at the frozen math exponent.
+(c) The same comparison for code uses the frozen code exponent in black and includes nonpositive responses in the fits while omitting them from the logarithmic axes.
+(d) Math and code amplitudes are plotted against pretraining tokens per non-embedding parameter with a separate log-log regression line for each capability.

@@ -1,66 +1,74 @@
 \section{Capability Scaling-Down Laws}
 \label{sec:laws}
 
-\rev{Each predictor takes its form from the structure observed in Section~\ref{sec:observed} and its inputs from Section~\ref{sec:models}, and Section~\ref{sec:general} tests it.} \rev{The pruning relation writes the collapse of Section~\ref{sec:collapse} with a regression for the state amplitude. Quantization, whose responses collapse only in a measured coordinate, requires both the bit width and the group size. Distillation requires separate accounting for the unique training data, the repeated exposure to those data and the evaluation distribution.} The inputs of the model being compressed enter a relation only for capabilities where they lowered development error
-(Section~\ref{sec:state_config}); elsewhere it uses the configuration alone.
+\subsection{Overview}
+\label{sec:law_overview}
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figs/fig1_legend.pdf}\\[1pt]
-\begin{subfigure}[t]{1.35in}\centering\includegraphics[width=\linewidth]{figs/fig1_a.pdf}\caption{Math}\label{fig:resp_a}\end{subfigure}\hfill
-\begin{subfigure}[t]{1.35in}\centering\includegraphics[width=\linewidth]{figs/fig1_b.pdf}\caption{Code}\label{fig:resp_b}\end{subfigure}\hfill
-\begin{subfigure}[t]{1.35in}\centering\includegraphics[width=\linewidth]{figs/fig1_c.pdf}\caption{QA on 2Wiki}\label{fig:resp_c}\end{subfigure}\hfill
-\begin{subfigure}[t]{1.35in}\centering\includegraphics[width=\linewidth]{figs/fig1_d.pdf}\caption{QA, three distributions}\label{fig:resp_d}\end{subfigure}
-\caption{Distillation responses under one protocol: loss change in nats per native token from each student's initial state against the reuse ratio $E=T/D_U$ at the matched budget nearest 200k supervised tokens; dotted 270M, dashed 1B, solid 4B, markers the two pool seeds. Panel (d) rescores the same trajectories on a fresh 2Wiki sample, MuSiQue and TriviaQA.}
-\label{fig:responses_v2}
-\end{figure*}
+Each law turns one observation of Section~\ref{sec:observed} into a prediction rule, and all laws share one interface (Fig.~\ref{fig:framework}). A law predicts the loss change of method $m$ from the checkpoint and the setting, and it adds this change to the measured dense loss:
+\begin{equation}
+\widehat L_{m,c}=L_{0,c}+\widehat{\Delta}_{m,c}(\mathbf x,\boldsymbol\theta_m).
+\label{eq:interface}
+\end{equation}
+The setting $\boldsymbol\theta_m$ is the density $d$ for pruning, the bit width $b$ and group size $g$ for quantization, and the budget $T$ and pool $D_U$ for distillation. A law reads the checkpoint inputs $\mathbf x$ only where they lowered the development error, and it uses the setting alone elsewhere.
 
-\subsection{Pruning}
+\subsection{Pruning Law}
 \label{sec:law_prune}
 
-Mathematics and code collapse onto one density shape once the state amplitude is divided out
-(Section~\ref{sec:collapse}), so we write their response as a state-dependent amplitude times a
-shared density term,
+Mathematics and code collapse onto one density shape once each checkpoint's amplitude is divided out (Fig.~\ref{fig:collapse}). We therefore model their loss change as one shape times one amplitude:
 \begin{equation}
 \begin{gathered}
-\widehat{\Delta L}_c(\mathbf x,d)=A_c(\mathbf x)\,\Big(\frac{1-d}{0.3}\Big)^{\gamma_c},\\
-A_c(\mathbf x)=\beta_c\cdot\big(1,\tilde{\log N_0},\tilde L_{0,c},\tilde{\log D_0}\big),
+\widehat{\Delta L}_c(\mathbf x,d)=A_c(\mathbf x)\Big(\frac{1-d}{0.3}\Big)^{\gamma_c},\\
+A_c(\mathbf x)=\boldsymbol\beta_c^{\top}\big(1,\widetilde{\log N_0},\widetilde L_{0,c},\widetilde{\log D_0}\big).
 \end{gathered}
 \label{eq:power}
 \end{equation}
-\rev{the \emph{compact form},} with five parameters per capability and inputs standardized on the development set. \rev{Here $d$ is the retained density, so $1-d$ is the deleted fraction; $\gamma_c$ is a fitted exponent; the constant 0.3 sets the density coordinate so that the amplitude $A_c(\mathbf x)$ is the predicted loss change at $d=0.7$; and the tilde marks an input standardized with the mean and standard deviation of the development states, frozen at test time, so the four coefficients $\beta_c$ and $\gamma_c$ make five parameters.} Because the
-density term is shared, \rev{the development grid can keep every state while measuring fewer densities per state. The test fits this form on half the development measurements and compares it with the \emph{per-density regression}, a regression on $\mathbf x$ at each density fitted on all of them, on states not used in any fit} (Section~\ref{sec:efficiency}). The form is fitted on Pythia
-160M--1.4B at three pretraining stages over densities 0.6--0.9 and holds at new stages of sizes inside
-that range; Appendix~\ref{sec:app_selbound} gives its selection among forms of the same complexity, including the pruning law of \citet{sengupta2025compression} (Appendix Table~\ref{tab:a14-baselines}). At sizes outside it, and for question answering, whose density response follows no
-shared curve, the predictor is the pre-specified development median curve
-$L_{0,c}+\widetilde f_c(d)$\rev{, where $\widetilde f_c(d)$ is the median response of the development states at density $d$}, which reads only the reference loss and which the selection rule of
-Section~\ref{sec:selection} calls on every new model state and size.
+Here $\gamma_c$ is an exponent shared by all checkpoints. The constant 0.3 places the amplitude at $d=0.7$, so $A_c(\mathbf x)$ is the predicted loss change at that density. The amplitude is linear in the inputs, each standardized with the mean and standard deviation of the development checkpoints (the tilde). The tables call this law the compact form.
 
-\subsection{Quantization}
+Because the shape is shared, a new checkpoint needs only enough measurements to fix its amplitude. A development grid can therefore keep every checkpoint at half the densities (Section~\ref{sec:efficiency}). Question answering does not collapse, and checkpoints outside the fitted size range fall outside the amplitude regression. For both, the law uses the \emph{development median}, $L_{0,c}+\widetilde f_c(d)$, where $\widetilde f_c(d)$ is the median loss change of the development checkpoints at density $d$. Appendix~\ref{sec:app_selbound} compares the law with other forms of the same complexity, including the pruning law of \citet{sengupta2025compression}.
+
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  font=\footnotesize, >=stealth, thin,
+  box/.style={draw=black, fill=white, align=center, inner sep=2.5pt},
+  law/.style={draw=black, fill=black!6, align=center, inner sep=2.5pt, text width=2.45cm, minimum height=1.3cm}]
+\node[box, text width=3.6cm] (x) {Checkpoint $\mathbf x=(N_0,D_0,L_{0,c})$};
+\node[box, text width=3.6cm, right=2mm of x] (s) {Setting $\boldsymbol\theta_m$: $d$, $(b,g)$ or $(T,D_U)$};
+\node[law, below=5mm of x.south west, anchor=north west] (p) {Pruning\\ $A_c(\mathbf x)\big(\frac{1-d}{0.3}\big)^{\gamma_c}$\\ one shape, one amplitude per checkpoint};
+\node[law, right=1.6mm of p] (q) {Quantization\\ interpolate the measured $(b,g)$ grid};
+\node[law, right=1.6mm of q] (k) {Distillation\\ unique data $D_U$ and reuse $E=T/D_U$ enter separately};
+\node[box, below=5mm of q, text width=7.6cm] (l) {Predicted loss $\widehat L_{m,c}=L_{0,c}+\widehat{\Delta}_{m,c}(\mathbf x,\boldsymbol\theta_m)$};
+\node[box, below=3mm of l, text width=7.6cm] (sel) {Selection: the lowest $\widehat L_{m,c}$ within storage budget $B$};
+\draw[->] (x.south) -- ++(0,-2.5mm) -| (p.north);
+\draw[->] (x.south) -- ++(0,-2.5mm) -| (q.north);
+\draw[->] (s.south) -- ++(0,-2.5mm) -| (k.north);
+\draw[->] (s.south) -- ++(0,-2.5mm) -| (q.north);
+\draw[->] (p.south) -- ++(0,-2.5mm) -| (l.north);
+\draw[->] (k.south) -- ++(0,-2.5mm) -| (l.north);
+\draw[->] (q.south) -- (l.north);
+\draw[->] (l.south) -- (sel.north);
+\end{tikzpicture}}
+\caption{The laws share one interface. Each method's law predicts the loss change of capability $c$ from the checkpoint inputs $\mathbf x$ and the compression setting $\boldsymbol\theta_m$. The prediction is added to the measured dense loss, and selection compares the predicted losses of all methods under a storage budget.}
+\label{fig:framework}
+\end{figure}
+
+\subsection{Quantization Law}
 \label{sec:law_quant}
 
-Under quantization the response is a threshold in bit width whose position moves with the group size
-(Section~\ref{sec:resp_capabilities}), so the predictors work on the measured configuration grid and fit no smooth surface. Per-channel quantization is predicted at each bit width, by a regression on the inputs $\mathbf x$ for development states and by the development median for new states. Grouped quantization adds
-the group size $g$ as a second axis: for mathematics and code on seen states the relation is a
-piecewise interpolation over the measured $(b,g)$ grid, linear in $\log_2 g$, and otherwise it is the
-per-configuration development median. Both are fitted on the Pythia states over 3--8 bits and groups
-of 32--512 weights and validated at unseen group sizes of seen states and on a new state
-(Section~\ref{sec:unseen_settings}). \rev{Here coverage of the configuration grid matters more than a parametric form, and the configuration medians are the baseline any quantization relation has to beat.} \rev{The post-training-quantization law of \citet{kumar2024scaling} is exponential in precision with power laws in parameters and tokens, and it addresses the bit axis. Its main form has no group-size axis, along which the 3-bit threshold moves here (Fig.~\ref{fig:pythia_responses}c). Refit on the same cells with a group-size factor added, its error at unseen group sizes is more than four times that of the delivered relations for mathematics and more than twice for code (Appendix~\ref{sec:app_kumar}).}
+Under quantization the loss change is a threshold in bit width. It is large at 3 bits and small from 4 bits on, and at 3 bits it grows with the group size (Appendix Fig.~\ref{fig:pythia_responses}). A smooth surface misses this threshold, so the law interpolates over the measured grid of 3 to 8 bits and groups of 32 to 512 weights.
 
-\subsection{Distillation}
+For per-channel quantization of a development checkpoint, the law is a regression on $\mathbf x$ at each bit width. For grouped quantization of mathematics and code, it is a piecewise interpolation over the measured $(b,g)$ grid, linear in $\log_2 g$. For a new checkpoint, and for question answering, it is the development median at each setting.
+
+\subsection{Distillation Law}
 \label{sec:law_distill}
 
-Predicting the loss after distillation requires separating the amount of independent data, the
-cumulative training exposure and the evaluation distribution (Section~\ref{sec:why}). The teacher
-supplies the training targets and is fixed within the evaluated protocol, and the relations read
-supervised completion tokens $T$, unique pool tokens $D_U$ and their ratio to predict the distillation response of Section~\ref{sec:loss} as
+Unique teacher data helps the student, while repeated passes over the same data hurt it (Section~\ref{sec:why}). The law therefore reads the supervised tokens $T$ and the unique pool tokens $D_U$ separately:
 \begin{equation}
 \begin{gathered}
-\widehat\delta_c=a_c\log(1+E)\ (\text{math, code}),\\
-\widehat\delta_{\mathrm{QA}}=u\,(a+b\,u+q\,v),
+\widehat\delta_c=a_c\log(1+E)\ \ (\text{math, code}),\\
+\widehat\delta_{\mathrm{QA}}=u\,(a+b\,u+q\,v).
 \end{gathered}
 \label{eq:kdforms}
 \end{equation}
-with $u=\log(1+T/T_{\mathrm{ref}})$ and $v=\log(D_U/D_{\mathrm{ref}})$ for reference constants fixed on
-the development set: one parameter for mathematics and code, which vanish at zero budget, and three for question
-answering. \rev{Here $T$, $D_U$ and $E=T/D_U$ are the supervised tokens, the unique pool tokens and the reuse ratio of Section~\ref{sec:why}; $a_c$ is the per-capability reuse coefficient; and $a$, $b$ and $q$ weight the budget, its square and the budget-pool interaction for question answering. The forms vanish at zero budget because an untrained student has no distillation response.} Leave-one-run-out comparison on the development runs selected these forms, which approximate the response at the tested budgets and pools (Appendix~\ref{sec:app_selbound}, Table~\ref{tab:distill_confirm}). They are tested on new pools and budgets of the Gemma-3 270M and 1B students under one recipe, with pools to 158k tokens, budgets of 50k--200k and question answering scored on 2Wiki (Section~\ref{sec:unseen_settings}).
+Here $E=T/D_U$ is the reuse ratio, and $a_c$ is the reuse coefficient of capability $c$. For question answering, $u=\log(1+T/T_{\mathrm{ref}})$ and $v=\log(D_U/D_{\mathrm{ref}})$ use reference constants fixed on the development runs, and $a$, $b$ and $q$ weight the budget, its square and its interaction with the pool. Both forms vanish at zero budget, because an untrained student has not changed. Leave-one-run-out comparison on the development runs selected these forms (Appendix~\ref{sec:app_selbound}).
