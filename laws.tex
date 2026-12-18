@@ -1,7 +1,7 @@
 \section{Capability Scaling-Down Laws}
 \label{sec:laws}
 
-\rev{Each predictor takes its form from the structure observed in Section~\ref{sec:observed} and its inputs from Section~\ref{sec:models}, and Section~\ref{sec:general} tests it.} \rev{Pruning motivates a density curve shared across states with a state-dependent amplitude. Quantization requires both the bit width and the group size. Distillation requires separate accounting for the unique training data, the repeated exposure to those data and the evaluation distribution.} The inputs of the model being compressed enter a relation only for capabilities where they lowered development error
+\rev{Each predictor takes its form from the structure observed in Section~\ref{sec:observed} and its inputs from Section~\ref{sec:models}, and Section~\ref{sec:general} tests it.} \rev{The pruning relation writes the collapse of Section~\ref{sec:collapse} with a regression for the state amplitude. Quantization, whose responses collapse only in a measured coordinate, requires both the bit width and the group size. Distillation requires separate accounting for the unique training data, the repeated exposure to those data and the evaluation distribution.} The inputs of the model being compressed enter a relation only for capabilities where they lowered development error
 (Section~\ref{sec:state_config}); elsewhere it uses the configuration alone.
 
 \begin{figure*}[t]
@@ -18,8 +18,8 @@
 \subsection{Pruning}
 \label{sec:law_prune}
 
-Mathematics and code share one density shape whose amplitude depends on the model state
-(Section~\ref{sec:state_config}), so we write their response as a state-dependent amplitude times a
+Mathematics and code collapse onto one density shape once the state amplitude is divided out
+(Section~\ref{sec:collapse}), so we write their response as a state-dependent amplitude times a
 shared density term,
 \begin{equation}
 \begin{gathered}

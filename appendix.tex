@@ -645,9 +645,15 @@ mathematics at density 0.8, which the law puts at 0.24 and the loss route at 0.3
 \section{Mechanisms}
 \label{sec:app_mech}
 
-Four analyses develop the mechanism summary of Section~\ref{sec:resp_capabilities}: a pruning
+Five analyses develop the collapse of Section~\ref{sec:observed}: the collapse statistics across model states, a pruning
 law in the deleted capability mass, the sign of its first-order term, the geometry of the cliff, and
 the logit-displacement account of the loss change, in that order.
+
+\subsection{Collapse statistics}
+\label{sec:app_collapse}
+
+Table~\ref{tab:collapse} gives the statistics behind Section~\ref{sec:collapse}. They are computed by \texttt{analysis/c1\_collapse.py} from the existing pruning measurements of the Pythia checkpoints, after every prediction of Section~\ref{sec:general} had been frozen, so they describe the measurements and test no prediction. The fits use the four densities that all 16 checkpoints share, the development exponents of Eq.~\ref{eq:power}, and amplitudes fitted by least squares through the origin; the amplitude regressions use every checkpoint with a positive amplitude.
+\input{tables/c1_collapse}
 
 \subsection{The pruning law}
 \label{sec:law}
@@ -897,7 +903,7 @@ end-of-sequence token appended to every target and supervised, 1,781 extra super
 epoch on the same examples, seed, learning rate and two-epoch schedule: the student of the Pythia
 1.4B reference, on which the loss and generation orderings disagree most, and the student of the
 Gemma 3 1B reference, which reached the 96-token cap on 99 percent of items.
-Table~\ref{tab:eos-control} gives both pairs' readouts on the 384 fresh items\rev{, every 96-token readout scored from the stored generations with the one extraction rule used for all models in Table~\ref{tab:p1-behaviour}; the submitted version of this table carried the original students' 96-token scores from an earlier version of that rule}. The marker restores
+Table~\ref{tab:eos-control} gives both pairs' readouts on the 384 fresh items\rev{, every 96-token readout scored from the stored generations with the one extraction rule used for all models in Table~\ref{tab:p1-behaviour}}. The marker restores
 output control on both: the share of generations reaching the cap falls from 0.63 and 0.99 to 0.01
 and 0.00, and the mean generation from 64 and 96 tokens to 5 and 8. It leaves the
 reference-completion loss where it was, $-0.007$ nats [$-0.060$, $+0.047$] on Pythia and $+0.008$
@@ -942,10 +948,10 @@ Oracle diagnostic & Rescaling on measured target outcomes & None; measures form 
 
 Prospective tests follow one order: forms, development set, standardization and coefficients are fixed; the reference losses of a new source are measured; each candidate's predictions are recorded with their hash; only then is the outcome measured.
 
-\section{\texorpdfstring{\rev{Additions for the Revision}}{Additions for the Revision}}
+\section{Further Analyses}
 \label{sec:app_revision}
 
-\rev{This appendix collects the material added in response to the reviews, with one subsection for each analysis. Each new analysis is labelled as retrospective, a new analysis of recorded results, or as pre-registered, a new measurement whose analysis was fixed before it was run.}
+\rev{This appendix collects further analyses, with one subsection for each. Each new analysis is labelled as retrospective, a new analysis of recorded results, or as pre-registered, a new measurement whose analysis was fixed before it was run.}
 
 \begin{table}[tb]
 \centering\small
@@ -1015,7 +1021,7 @@ Opportunity; regret & Loss of the best feasible quantization candidate minus tha
 \subsection{\texorpdfstring{\rev{Base and post-trained releases}}{Base and post-trained releases}}
 \label{sec:app_posttrain}
 
-\rev{To separate post-training from family and size, the item-level measurements above were taken on matched pairs that share an architecture and a pretraining run: Qwen3 0.6B, 1.7B, 4B and 8B base against post-trained, and Gemma~3 1B and 4B pretrained against instruction-tuned (Table~\ref{tab:r1-posttraining-compact}; pre-registered, rebuttal round). Post-training changes the response without removing its structure. The capability label explains more variance than random partitions in both members of every pair, while the mathematics/code reversal appears or disappears with post-training (Gemma~3 1B). Post-training extends the range of densities over which the question-answering loss falls under pruning in five of the six pairs and leaves it unchanged in the sixth: in Qwen3 1.7B the loss rises at every density down to 0.6 in the base model and falls in the post-trained one, and in Gemma~3 4B it rises in the pretrained model and falls at densities 0.9 and 0.8 after instruction tuning. The falling question-answering loss reported for the post-trained Qwen3 releases is shaped by post-training as well as by the family, which a term computed from the state itself, such as the first-order alignment of Appendix~\ref{sec:mech}, can register and a family label cannot.}
+\rev{To separate post-training from family and size, the item-level measurements above were taken on matched pairs that share an architecture and a pretraining run: Qwen3 0.6B, 1.7B, 4B and 8B base against post-trained, and Gemma~3 1B and 4B pretrained against instruction-tuned (Table~\ref{tab:r1-posttraining-compact}; pre-registered). Post-training changes the response without removing its structure. The capability label explains more variance than random partitions in both members of every pair, while the mathematics/code reversal appears or disappears with post-training (Gemma~3 1B). Post-training extends the range of densities over which the question-answering loss falls under pruning in five of the six pairs and leaves it unchanged in the sixth: in Qwen3 1.7B the loss rises at every density down to 0.6 in the base model and falls in the post-trained one, and in Gemma~3 4B it rises in the pretrained model and falls at densities 0.9 and 0.8 after instruction tuning. The falling question-answering loss reported for the post-trained Qwen3 releases is shaped by post-training as well as by the family, which a term computed from the state itself, such as the first-order alignment of Appendix~\ref{sec:mech}, can register and a family label cannot.}
 
 \rev{Post-training also changes the amplitude of the pruning response, and prediction transfers across it once that amplitude is measured. In Qwen3 4B and 8B the post-trained releases' mathematics and code losses change by at most 0.15 and 0.26 nats down to density 0.6, a third or less of their base models' change. The frozen development median, which uses no measurement of either member, is more accurate than predicting no change in the four pairs whose post-trained responses are not flat (all eight mathematics and code cells), and less accurate in Qwen3 4B and 8B, where no change is already within 0.10 nats. Taking the density shape from the base member and recalibrating only the amplitude from one post-trained measurement at density 0.7, where the amplitude of Eq.~\ref{eq:power} is defined (a calibration at the mildest density amplifies noise, Appendix~\ref{sec:app_shared}), gives errors of 0.02 to 0.34 nats on the other densities in Qwen3 0.6B, 1.7B and 8B and Gemma~3 1B, within 0.10 nats of a leave-one-density-out refit on the post-trained grid or better than it, and 0.06 and 0.16 nats in Qwen3 4B, whose responses at density 0.7 are within 0.1 nats of zero. The exception is Gemma~3 4B, whose instruction-tuned response is flat to density 0.8 and exceeds one nat at 0.7: a calibration point past this onset cannot transfer a smooth shape, and the refit is also least accurate there. Gemma~3 4B is in the cliff regime of Appendix~\ref{sec:orderparam}, where the response jumps at a threshold density. One calibration point measures a post-trained state's amplitude better than carrying it over from the base model.}
 

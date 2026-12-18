@@ -1,7 +1,7 @@
 \section{Conclusion}
 \label{sec:learned}
 
-We present a systematic investigation of capability scaling-down laws for LLM compression. \rev{One pruning density shape is shared across model states, families and criteria, while mathematics and code differ in their sensitivity to each intervention and question answering changes sign. Relations built on the shared structure halve the measurements a pruning predictor needs, and independent selection tests quantify when capability-level predictions change a compression choice.}
+We present a systematic investigation of capability scaling-down laws for LLM compression, organized by scaling collapse. The pruning responses of mathematics and code collapse across model states once a state amplitude is divided out, the amplitude grows with the pretraining tokens per parameter, and two measured coordinates extend the collapse across model families and from pruning to quantization. Question answering, whose response changes sign, and the relative sensitivity of mathematics and code to each intervention fall outside the collapse. Relations built on the collapse halve the measurements a pruning predictor needs, and independent selection tests quantify when capability-level predictions change a compression choice. The collapse is a description of the validated range rather than a universal law: exponents fitted to single checkpoints drift with size and training stage, and the collapse statistics are a retrospective diagnostic. Whether the amplitude can be predicted from early checkpoints, as training progress collapses whole training runs \citep{bu2026universal}, is the natural next test.
 
 
 \phantomsection\label{sec:learned_end}

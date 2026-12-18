@@ -1,0 +1,23 @@
+\begin{table}[tb]
+\centering\small
+\caption{Collapse statistics of the pruning responses on the 16 Pythia checkpoints measured at densities 0.9, 0.8, 0.7 and 0.6, a retrospective diagnostic of existing measurements. Each $R^2$ is the share of the variance of all responses of a capability explained by the stated fit: one curve for all checkpoints, a free amplitude per checkpoint with the exponent fixed at its development value or refitted and shared, and a free amplitude and exponent per checkpoint. The singular-value column gives the share of the squared norm of the checkpoint-by-density response matrix carried by its first singular value. Per-checkpoint exponents are searched from 0.30 to 6.00. In question answering, 46 of 64 responses are negative and 7 checkpoints change sign across density.}
+\label{tab:collapse}
+\begin{tabular}{p{0.10\linewidth}p{0.07\linewidth}p{0.14\linewidth}p{0.14\linewidth}p{0.10\linewidth}p{0.08\linewidth}p{0.17\linewidth}}
+\toprule
+Capability & One curve & Development exponent, free amplitudes & Shared refitted exponent, free amplitudes & Free exponent and amplitude & First singular value & Per-checkpoint exponent: median (quartiles) \\
+\midrule
+Mathematics & 38.0\% & 99.1\% ($\gamma=3.75$) & 99.2\% ($\gamma=3.69$) & 99.9\% & 99.4\% & 4.56 (4.07 to 5.33); 1 at a bound \\
+Code & 33.6\% & 98.7\% ($\gamma=3.05$) & 98.7\% ($\gamma=3.12$) & 99.9\% & 99.0\% & 5.80 (4.07 to 6.00); 6 at a bound \\
+Question answering & 5.8\% & no development exponent & 97.4\% ($\gamma=2.70$) & 98.9\% & 97.5\% & 2.52 (1.55 to 6.00); 5 at a bound \\
+\bottomrule
+\end{tabular}
+\vspace{6pt}
+\begin{tabular}{p{0.13\linewidth}p{0.09\linewidth}p{0.12\linewidth}p{0.08\linewidth}p{0.12\linewidth}p{0.12\linewidth}p{0.08\linewidth}}
+\toprule
+Amplitude & Checkpoints & Slope on log tokens per parameter & $R^2$ & Coefficient on log tokens & Coefficient on log parameters & $R^2$ \\
+\midrule
+Mathematics & 16 & 0.34 & 0.55 & $0.60$ & $-0.25$ & 0.66 \\
+Code & 16 & 0.43 & 0.74 & $0.66$ & $-0.36$ & 0.80 \\
+\bottomrule
+\end{tabular}
+\end{table}

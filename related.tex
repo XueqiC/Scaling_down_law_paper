@@ -11,6 +11,9 @@ log-likelihood
 with a fitted form that depends on the protocol \citep{li2025misfitting,besiroglu2024chinchilla,lourie2025scaling}.
 Closest to ours, \citet{sengupta2025compression} predict a task's post-pruning accuracy from its unpruned accuracy and the pruning ratio, transferring the exponent to unseen models with or without one calibrating measurement, and \citet{zhou2026task} fit task-stratified quantization laws that join model size, bit width, group size and calibration-set size, validated at unseen sizes. Beyond these, this paper measures how many measurements a capability-loss prediction needs across three methods, which parts of a relation carry over to another family and pruning criterion, and when prediction changes a method choice.
 
+\paragraph{Scaling Collapse.}
+A scaling collapse is a rescaling under which curves measured under different conditions fall onto one curve, so that the rescaling factors carry the dependence on those conditions. \citet{qiu2025scaling} show that the loss curves of compute-optimally trained models of different sizes collapse onto one curve once compute and loss are normalized at the end of training, and \citet{bu2026universal} extend the collapse to any point of a training run, with one exponent shared by every checkpoint. For compression during pretraining, \citet{frantar2025compression} show that sparsity and quantization act as multipliers of the effective parameter count, which places compressed models on one scaling law. This paper studies the collapse after training: the pruning responses of different model states fall onto one density curve once a state amplitude is divided out, the amplitude grows with the pretraining tokens per parameter, and two measured coordinates place pruning and quantization on one curve (Section~\ref{sec:observed}).
+
 \paragraph{Compression Effects and Method Selection.}
 We study controlled implementations of pruning, post-training quantization and
 distillation
