@@ -4,7 +4,7 @@
 \subsection{Overview}
 \label{sec:law_overview}
 
-Each law turns one observation of Section~\ref{sec:observed} into a prediction rule, and all laws share one interface (Fig.~\ref{fig:framework}). A law predicts the loss change of method $m$ from the checkpoint and the setting, and it adds this change to the measured dense loss:
+Each law rests on an observation about its own method: the collapse for pruning (Section~\ref{sec:collapse}), a threshold in bit width for quantization, and the cost of reuse for distillation (Section~\ref{sec:why}). The laws share an interface (Fig.~\ref{fig:framework}), not a functional form. A law predicts the loss change of method $m$ from the checkpoint and the setting, and it adds this change to the measured dense loss:
 \begin{equation}
 \widehat L_{m,c}=L_{0,c}+\widehat{\Delta}_{m,c}(\mathbf x,\boldsymbol\theta_m).
 \label{eq:interface}
