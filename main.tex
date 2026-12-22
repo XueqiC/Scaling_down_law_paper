@@ -112,7 +112,7 @@
 \printAffiliationsAndNotice{}
 
 \begin{abstract}
-Compression does not degrade all capabilities of a large language model alike, so choosing a compression method for a workload today means evaluating every candidate. We show that the pruning losses of a capability share one curve across models, so a few measurements can replace much of this search. Across 16 Pythia checkpoints of different sizes and training stages, the pruning losses of mathematics and code fall onto one density curve once each checkpoint's loss change is divided by a single amplitude, and the amplitude grows with the pretraining tokens per parameter. The collapse gives a pruning law. Quantization and distillation follow patterns of their own, a threshold in bit width and a cost of data reuse that grows with student size, and each gets a separate law. The pruning law fitted on half the measurements matches a regression on the full grid within 0.020 nats per token on Pythia, on OLMo-2 and under Wanda pruning, and its shape transfers to models from 12B to 32B parameters with one measurement each. Question answering changes sign under pruning and does not collapse. Used for selection, the laws cut the question-answering regret of quantization-only compression from up to 1.84 nats to at most 0.027. Our code is publicly available at:
+Large language models are compressed by pruning, quantization, low-rank truncation and distillation, and each method so far has scaling laws of its own. We show that on mathematics and code all four follow one law. Compression raises the loss on a capability by as much as it moves the model's output distribution away from that of the original model, measured by the KL divergence. The law has no fitted constant for compression without training, and one for distillation, which other students of the same model supply. We also derive why it holds. The law is exact in expectation on text that follows the original model, for any method and any size of change, and a check on the original model alone tells which texts it covers. Question answering fails this check and breaks the law, and the law returns when the reference answers are replaced by the model's own. We fixed the law and the rules for judging it, and then tested it on 16 starting models and 44 students that were not used to find it. It passes 19 of 20 tests, with average errors between 0.002 and 0.148 nats per token. One run per method then predicts the other settings of pruning and distillation, while quantization and low-rank truncation need more. Used to choose a method, capability-level predictions cut the question-answering regret of quantization-only compression from up to 1.84 nats to at most 0.027. Our code is publicly available at:
 \url{https://anonymous.4open.science/r/scaling_down_law}.
 \end{abstract}
 
@@ -145,6 +145,8 @@ Compression does not degrade all capabilities of a large language model alike, s
 \suppressfloats[t]
 \noindent\textbf{Contents}
 \begin{description}[leftmargin=2.2em,labelwidth=1.8em,itemsep=0pt,topsep=2pt,font=\normalfont]
+\item[\ref{sec:app_law}] \hyperref[sec:app_law]{The Law: Derivation and Further Tests} \dotfill \pageref{sec:app_law}
+\item[\ref{sec:app_methods}] \hyperref[sec:app_methods]{Laws in the Compression Setting} \dotfill \pageref{sec:app_methods}
 \item[\ref{sec:app_figs}] \hyperref[sec:app_figs]{Further Figures for the Main Text} \dotfill \pageref{sec:app_figs}
 \item[\ref{sec:app_details}] \hyperref[sec:app_details]{Experimental Details} \dotfill \pageref{sec:app_details}
 \item[\ref{sec:app_measure}] \hyperref[sec:app_measure]{Measurement Validity} \dotfill \pageref{sec:app_measure}
@@ -164,6 +166,8 @@ Compression does not degrade all capabilities of a large language model alike, s
 selection, the pre-specified prediction results, the mechanism analyses and the selection evidence
 behind the main text. The public repository holds every result table in full.
 
+\input{appendix_law}
+\input{appendix_methods}
 \input{appendix}
 
 \input{reproducibility}

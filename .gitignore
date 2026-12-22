@@ -25,3 +25,7 @@ supplement.out
 supplement.pdf
 pdflatex_main.txt
 pdflatex_supplement.txt
+# Files the generators write but the paper does not use
+figs/*.txt
+tables/*.json
+tables/*.md

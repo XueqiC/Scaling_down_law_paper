@@ -1,70 +1,52 @@
 \section{Methodology}
 \label{sec:laws}
 
-\subsection{Overview}
-\label{sec:law_overview}
+\subsection{The Law}
+\label{sec:law_main}
 
-Each law rests on an observation about its own method: the collapse for pruning (Section~\ref{sec:collapse}), a threshold in bit width for quantization, and the cost of reuse for distillation (Section~\ref{sec:why}). The laws share an interface (Fig.~\ref{fig:framework}), not a functional form. A law predicts the loss change of method $m$ from the checkpoint and the setting, and it adds this change to the measured dense loss:
+For compression without training, the law has no constant:
 \begin{equation}
-\widehat L_{m,c}=L_{0,c}+\widehat{\Delta}_{m,c}(\mathbf x,\boldsymbol\theta_m).
+\widehat{\Delta L}_c=K_c .
+\label{eq:law}
+\end{equation}
+The reason lies in how loss and divergence are averaged. At one token position, let $p$ be the next-token distribution of the dense model, $q$ that of the compressed model, and $\pi$ the distribution from which the text is drawn. With $d(y)=\log q(y)-\log p(y)$, the expected loss change is $-\mathbb E_{\pi}[d]$ and the divergence is $-\mathbb E_{p}[d]$. Their difference is
+\begin{equation}
+a=K-\Delta L=\sum_{y}\big(\pi(y)-p(y)\big)\,d(y).
+\label{eq:split}
+\end{equation}
+
+\begin{proposition}
+\label{prop:own_text}
+If the text follows the dense model, $\pi=p$, then the expected loss change equals the divergence for every compressed model $q$. For any text, $|a|\le\sqrt{\chi^2(\pi\,\|\,p)}\,\sqrt{\mathrm{Var}_p(d)}$ at every position.
+\end{proposition}
+
+The first statement holds for any method and any size of change, because $q$ enters only through $d$. It explains why one line serves methods that share nothing in weight space. The bound follows from the Cauchy-Schwarz inequality (Appendix~\ref{sec:app_law}). Its first factor belongs to the text and the dense model alone, and its second factor to the compression. Real text never follows a model exactly, so Eq.~\ref{eq:law} remains an empirical claim on real text. A weaker condition is enough for it: the error of the dense model, $\pi-p$, must be uncorrelated with the change $d$ on average. Damage that ignores the data has no reason to correlate with this error.
+
+\noindent\textbf{A check before compression.} The bound suggests testing the text on the dense model first. We use the \emph{calibration gap}, the loss of the dense model on the text minus the entropy of its own predictions. It is zero in expectation if the text follows the model, and it needs no compressed model. We expect the law where the gap is small.
+
+\subsection{Correction for Distillation}
+\label{sec:law_kappa}
+
+Training a student moves $q$ towards the text, so $d$ correlates with $\pi-p$ and the loss rises less than the divergence. For small changes $K\approx\mathrm{Var}_p(d)/2$, and the bound of Proposition~\ref{prop:own_text} becomes proportional to $\sqrt{2K}$. We therefore write the gain as a share of this bound:
+\begin{equation}
+\widehat{\Delta L}_c=K_c-\kappa_c\sqrt{2K_c}.
+\label{eq:kappa}
+\end{equation}
+The constant $\kappa_c$ is the only fitted number of the law. We assume that students of the same starting model and teacher share it, which the derivation does not imply and Section~\ref{sec:law_tests} tests. A new student then takes $\kappa_c$ from students that were trained on a different amount of data. Compression without training is the case $\kappa_c=0$.
+
+\subsection{Reaching the Divergence}
+\label{sec:law_methods}
+
+The law needs the divergence, and measuring it takes one pass of the compressed model over the probe texts. To avoid running every setting, we forecast the divergence from one run per method. For compression without training, we measure one setting $s_0$ and scale it by the growth of the divergence in other model families:
+\begin{equation}
+\widehat K_c(s)=K_c(s_0)\,\frac{h_c(s)}{h_c(s_0)},
+\label{eq:forecast}
+\end{equation}
+where the profile $h_c$ comes from models that were measured earlier and excludes the family of the target. For a student, we measure the checkpoint at 25\% of its training, take $\kappa_c$ from it, and scale its divergence by the square root of the median later growth in earlier families. We chose the square root because it had the lowest error on earlier students.
+
+The loss change can also be predicted from the setting alone. Appendix~\ref{sec:app_methods} builds one such law per method on the patterns of Section~\ref{sec:reach}. Every prediction is added to the measured dense loss,
+\begin{equation}
+\widehat L_{m,c}=L_{0,c}+\widehat{\Delta}_{m,c}(\mathbf x,\boldsymbol\theta_m),
 \label{eq:interface}
 \end{equation}
-The setting $\boldsymbol\theta_m$ is the density $d$ for pruning, the bit width $b$ and group size $g$ for quantization, and the budget $T$ and pool $D_U$ for distillation. A law reads the checkpoint inputs $\mathbf x$ only where they lowered the development error, and it uses the setting alone elsewhere.
-
-\subsection{Pruning Law}
-\label{sec:law_prune}
-
-Mathematics and code collapse onto one density shape once each checkpoint's amplitude is divided out (Fig.~\ref{fig:collapse}). We therefore model their loss change as one shape times one amplitude:
-\begin{equation}
-\begin{gathered}
-\widehat{\Delta L}_c(\mathbf x,d)=A_c(\mathbf x)\Big(\frac{1-d}{0.3}\Big)^{\gamma_c},\\
-A_c(\mathbf x)=\boldsymbol\beta_c^{\top}\big(1,\widetilde{\log N_0},\widetilde L_{0,c},\widetilde{\log D_0}\big).
-\end{gathered}
-\label{eq:power}
-\end{equation}
-Here $\gamma_c$ is an exponent shared by all checkpoints. The constant 0.3 places the amplitude at $d=0.7$, so $A_c(\mathbf x)$ is the predicted loss change at that density. The amplitude is linear in the inputs, each standardized with the mean and standard deviation of the development checkpoints (the tilde). The tables call this law the compact form. Because the shape is shared, a new checkpoint needs only enough measurements to fix its amplitude. A development grid can therefore keep every checkpoint at half the densities (Section~\ref{sec:efficiency}). Question answering does not collapse, and checkpoints outside the fitted size range fall outside the amplitude regression. For both, the law uses the \emph{development median}, $L_{0,c}+\widetilde f_c(d)$, where $\widetilde f_c(d)$ is the median loss change of the development checkpoints at density $d$. Appendix~\ref{sec:app_selbound} compares the law with other forms of the same complexity, including the pruning law of \citet{sengupta2025compression}.
-
-\begin{figure}[t]
-\centering
-\resizebox{\linewidth}{!}{%
-\begin{tikzpicture}[
-  font=\fontfamily{phv}\selectfont\footnotesize, >=stealth, thin,
-  box/.style={draw=black, fill=white, align=center, inner sep=2.5pt},
-  law/.style={draw=black, fill=black!6, align=center, inner sep=2.5pt, text width=2.45cm, minimum height=1.3cm}]
-\node[box, text width=3.6cm] (x) {Checkpoint $\mathbf x=(N_0,D_0,L_{0,c})$};
-\node[box, text width=3.6cm, right=2mm of x] (s) {Setting $\boldsymbol\theta_m$: $d$, $(b,g)$ or $(T,D_U)$};
-\node[law, below=5mm of x.south west, anchor=north west] (p) {Pruning\\ $A_c(\mathbf x)\big(\frac{1-d}{0.3}\big)^{\gamma_c}$\\ one shape, one amplitude per checkpoint};
-\node[law, right=1.6mm of p] (q) {Quantization\\ interpolate the measured $(b,g)$ grid};
-\node[law, right=1.6mm of q] (k) {Distillation\\ unique data $D_U$ and reuse $E=T/D_U$ enter separately};
-\node[box, below=5mm of q, text width=7.6cm] (l) {Predicted loss $\widehat L_{m,c}=L_{0,c}+\widehat{\Delta}_{m,c}(\mathbf x,\boldsymbol\theta_m)$};
-\node[box, below=3mm of l, text width=7.6cm] (sel) {Selection: the lowest $\widehat L_{m,c}$ within storage budget $B$};
-\draw[->] (x.south) -- ++(0,-2.5mm) -| (p.north);
-\draw[->] (x.south) -- ++(0,-2.5mm) -| (q.north);
-\draw[->] (s.south) -- ++(0,-2.5mm) -| (k.north);
-\draw[->] (s.south) -- ++(0,-2.5mm) -| (q.north);
-\draw[->] (p.south) -- ++(0,-2.5mm) -| (l.north);
-\draw[->] (k.south) -- ++(0,-2.5mm) -| (l.north);
-\draw[->] (q.south) -- (l.north);
-\draw[->] (l.south) -- (sel.north);
-\end{tikzpicture}}
-\caption{The laws share one interface. Each method's law predicts the loss change of capability $c$ from the checkpoint inputs $\mathbf x$ and the compression setting $\boldsymbol\theta_m$. The prediction is added to the measured dense loss, and selection compares the predicted losses of all methods under a storage budget.}
-\label{fig:framework}
-\end{figure}
-
-\subsection{Quantization Law}
-\label{sec:law_quant}
-
-Under quantization the loss change is a threshold in bit width. It is large at 3 bits and small from 4 bits on, and at 3 bits it grows with the group size (Appendix Fig.~\ref{fig:pythia_responses}). A smooth surface misses this threshold, so the law interpolates over the measured grid of 3 to 8 bits and groups of 32 to 512 weights. For per-channel quantization of a development checkpoint, the law is a regression on $\mathbf x$ at each bit width. For grouped quantization of mathematics and code, it is a piecewise interpolation over the measured $(b,g)$ grid, linear in $\log_2 g$. For a new checkpoint, and for question answering, it is the development median at each setting.
-
-\subsection{Distillation Law}
-\label{sec:law_distill}
-
-Unique teacher data helps the student, while repeated passes over the same data hurt it (Section~\ref{sec:why}). The law therefore reads the supervised tokens $T$ and the unique pool tokens $D_U$ separately:
-\begin{equation}
-\begin{gathered}
-\widehat\delta_c=a_c\log(1+E)\ \ (\text{math, code}),\\
-\widehat\delta_{\mathrm{QA}}=u\,(a+b\,u+q\,v).
-\end{gathered}
-\label{eq:kdforms}
-\end{equation}
-Here $E=T/D_U$ is the reuse ratio, and $a_c$ is the reuse coefficient of capability $c$. For question answering, $u=\log(1+T/T_{\mathrm{ref}})$ and $v=\log(D_U/D_{\mathrm{ref}})$ use reference constants fixed on the development runs, and $a$, $b$ and $q$ weight the budget, its square and its interaction with the pool. Both forms vanish at zero budget, because an untrained student has not changed. Leave-one-run-out comparison on the development runs selected these forms (Appendix~\ref{sec:app_selbound}).
+so predictions for different methods can be compared directly when we choose between them.

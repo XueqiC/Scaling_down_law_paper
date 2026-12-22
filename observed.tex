@@ -1,5 +1,28 @@
 \section{Exploratory Study}
-\label{sec:observed}
+\label{sec:observed}\label{sec:resp_capabilities}
+
+\subsection{One Line for Four Methods}
+\label{sec:one_line}
+
+We first ask whether methods as different as deleting weights, rounding them, truncating their rank and training a student share any relation at the level of a capability. The compression setting does not provide one. At 4 bits per channel, the mathematics loss of 16 starting models rises by 0.14 to 8.6 nats, and at density 0.7 it rises by 0.09 to 3.4 (Fig.~\ref{fig:law}a). A law in the setting therefore needs a new curve for every method and a new amplitude for every model.
+
+The output of the model provides one. We compare each compressed model with its dense model on the same probe texts and plot the loss change against the divergence $K_c$ of Eq.~\ref{eq:kl} (Fig.~\ref{fig:law}b, c). Pruning, per-channel quantization, grouped quantization and low-rank truncation fall on one line, and the line is the diagonal: the loss rises by as much as the outputs move. We found this relation on 15 models from the Pythia, Gemma-3 and Qwen3 families, where low-rank truncation had not been measured. The models in Fig.~\ref{fig:law} are the ones we then used to test it. Students leave the diagonal, because training on data also moves them towards the reference answers. The distance they gain is regular, however, and one constant per starting model and teacher describes it (Fig.~\ref{fig:law}d).
+
+\subsection{Where the Line Breaks}
+\label{sec:resp_specific}
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}[t]{0.49\linewidth}\centering\includegraphics[width=\linewidth]{figs/fig_owntext_real.pdf}\caption{Reference answers}\end{subfigure}\hfill
+\begin{subfigure}[t]{0.49\linewidth}\centering\includegraphics[width=\linewidth]{figs/fig_owntext_own.pdf}\caption{The model's own answers}\end{subfigure}
+\caption{The line breaks on question answering because the reference answers do not follow the model. Loss change against divergence for SmolLM2-360M and Pythia-410M under six compressions each, one of them a trained student (symbols as in Fig.~\ref{fig:law}). (a) On the reference answers, the loss rises less than the divergence, and for students it falls. (b) On answers sampled from the dense model, all twelve cases lie on the line.}
+\label{fig:own_text}
+\end{figure}
+
+Question answering does not follow the line. Its loss often rises much less than the divergence, and in many cases it falls (Fig.~\ref{fig:own_text}a). The capabilities also differ in more than size: the order in which they degrade depends on the model and the method (Appendix Fig.~\ref{fig:heterogeneity}). We trace the break to the text rather than to the method. When we replace the reference answers by answers that the dense model itself generates, the same compressed models return to the line, and the mean distance from it shrinks from 1.05 to 0.02 nats (Fig.~\ref{fig:own_text}b). The dense models give the reference answers of our question-answering probes a loss of about 5 nats per token, about 3 nats above the entropy of their own predictions. On mathematics and code, the median difference is at most 0.3 nats. Section~\ref{sec:law_main} explains why this agreement decides whether the law holds.
+
+\subsection{From Setting to Divergence}
+\label{sec:reach}
 
 \begin{figure*}[t]
 \centering
@@ -12,38 +35,4 @@
 \label{fig:collapse}
 \end{figure*}
 
-\subsection{Collapse Across Checkpoints}
-\label{sec:collapse}\label{sec:resp_capabilities}\label{sec:state_config}
-
-We first ask whether every checkpoint responds to pruning in its own way, or whether all checkpoints share one response curve up to a scale. If they share one, the loss change of a checkpoint splits into an \emph{amplitude} set by the checkpoint and a shape set by the density. Dividing out the amplitude then places every checkpoint on one curve, a scaling collapse in the sense of \citet{qiu2025scaling} and \citet{bu2026universal}. We test this on 16 Pythia checkpoints \citep{biderman2023pythia} from 160M to 6.9B parameters and from 16k to 143k training steps. Each checkpoint is pruned by global magnitude pruning to densities 0.9, 0.8, 0.7 and 0.6. The amplitude of a checkpoint is its fitted loss change at $d=0.7$. We score the collapse by the share of response variance that one shared curve with one amplitude per checkpoint explains.
-
-The pruning responses of mathematics and code collapse (Fig.~\ref{fig:collapse}). Before rescaling, they spread over more than an order of magnitude. After rescaling, they fall onto one curve. With the exponent fixed at its development value, one amplitude per checkpoint explains 99.1\% of the variance for mathematics and 98.7\% for code, against 40.2\% and 35.3\% for one curve without amplitudes. One checkpoint, Pythia-160M at step 143k, responds far more than the others. Without it, the shares are 97.9\% and 96.4\%, against 66.6\% and 63.6\%. The collapse does not depend on the power form, since the first singular value of the matrix of responses, checkpoints by densities, carries 99.4\% and 99.0\% of its squared norm. The amplitude carries the checkpoint. It grows with the pretraining tokens per parameter, with log-log slopes of 0.33 for mathematics and 0.43 for code (Fig.~\ref{fig:collapse}d). Checkpoints trained on more tokens per parameter therefore lose more under the same pruning. \citet{kumar2024scaling} report the same direction for post-training quantization. The collapse also reaches beyond Pythia and magnitude pruning. With only the amplitude refit, the shape fitted on magnitude pruning matches the Wanda responses of Qwen3-4B and Gemma-3-4B over seven densities within 0.08 to 0.29 nats (Appendix~\ref{sec:app_hetero}). One law for both pruning and quantization is still missing, however. Three registered attempts did not beat the development median throughout (Appendix~\ref{sec:app_universal}). Section~\ref{sec:laws} therefore builds one law per method.
-
-\subsection{Where the Collapse Breaks}
-\label{sec:resp_specific}
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figs/fig8_legend.pdf}\\[1pt]
-\includegraphics[width=\textwidth]{figs/fig8_a.pdf}
-\caption{Compression changes capabilities unevenly and in no fixed order. Loss change of each capability across twelve public models under pruning to $d=0.7$ (filled markers, left in each slot) and per-channel int4 quantization (open markers, right), on a symmetric logarithmic axis that is linear within $\pm0.1$ nats; grey bars span each model's three responses under each method. A negative value means that the reference completion has become more probable.}
-\label{fig:heterogeneity}
-\end{figure*}
-
-The collapse covers the shape of the mathematics and code responses. Two parts of the response remain specific to a capability, and a prediction has to keep them. We examine them on the Pythia checkpoints and on twelve public models from 270M to 32B parameters, under pruning to $d=0.7$ and per-channel 4-bit quantization (int4; Fig.~\ref{fig:heterogeneity}). We have the following observations. (1) Question answering does not collapse. Its loss change is negative in most cells, and it changes sign across density in 7 of the 16 Pythia checkpoints (Appendix Fig.~\ref{fig:collapse_qa}). No rescaling removes a sign change. The sign follows the first-order alignment between the question-answering gradient and the pruning weight change. This alignment is negative on Qwen3 and OLMo-3-32B, whose question-answering loss falls under pruning, and positive on Gemma, whose loss does not, as stated before the measurement (Appendix~\ref{sec:mech}).
-
-(2) The order of the capabilities depends on the model and the method. At the same setting, loss changes differ by two orders of magnitude across the twelve models. Even mathematics and code swap places. In Gemma-3-4B, pruning raises the code loss by 1.47 nats and the mathematics loss by 0.83, whereas int4 raises the mathematics loss by 0.72 and the code loss by 0.50. Pre-registered item-level tests confirm such reversals (Appendix~\ref{sec:app_items}). (3) The models' own gradients group the benchmarks by task. For seven task benchmarks, grouping the gradient signatures by task makes same-task signatures more alike than any of the other 104 groupings of the same sizes in eight of ten models (Appendix~\ref{sec:app_gradient}).
-
-\subsection{The Cost of Data Reuse}
-\label{sec:why}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{figs/fig1_legend_col.pdf}\\[1pt]
-\begin{subfigure}[t]{0.49\linewidth}\centering\includegraphics[width=\linewidth]{figs/fig1_c.pdf}\caption{QA on 2Wiki}\label{fig:resp_c}\end{subfigure}\hfill
-\begin{subfigure}[t]{0.49\linewidth}\centering\includegraphics[width=\linewidth]{figs/fig1_d.pdf}\caption{Three QA distributions}\label{fig:resp_d}\end{subfigure}
-\caption{Heavy data reuse costs larger students more. Loss change of each Gemma-3 student from its initial state against the reuse ratio $E=T/D_U$, at the matched budget nearest 200k supervised tokens; dotted 270M, dashed 1B, solid 4B. Panel (b) rescores the same students on a fresh 2Wiki sample, MuSiQue and TriviaQA.}
-\label{fig:responses_v2}
-\end{figure}
-
-Distillation adds a choice that pruning and quantization lack: how many unique teacher completions the training budget draws on. Reusing completions is the natural shortcut when they are expensive, so its cost decides how much teacher data a compression pipeline must buy. We distill Gemma-3 students of 270M, 1B and 4B parameters at a matched budget of supervised tokens while varying the pool of unique completions (Fig.~\ref{fig:responses_v2}). We have the following observations. (1) Reuse costs larger students more. At a budget near 200k tokens, a reuse ratio near twelve raises the question-answering loss by 0.29, 2.55 and 4.85 nats on students of 100M, 700M and 3.2B non-embedding parameters. The cost grows about seventeenfold over a thirty-two-fold range of student size. Nine times more unique data turns the same budget into a gain near one nat for every student. (2) The cost travels across evaluation distributions, while the gain does not. On a fresh 2Wiki sample, MuSiQue and TriviaQA, every distribution worsens at high reuse and improves as reuse falls, yet only the fresh 2Wiki sample crosses into a gain. (3) The pattern holds on a second family. A pre-registered replication on Qwen3 0.6B and 1.7B students reproduces all three relations. Heavy reuse costs question answering 1.77 and 2.16 nats against nine times more unique data, and the cost recurs in 18 of 18 comparisons on the further distributions (Appendix~\ref{sec:app_reuse_family}).
+The law starts from the divergence, so we also ask how a compression setting determines it. Here each method keeps its own pattern. Under pruning, the loss changes of 16 Pythia checkpoints collapse onto one density curve once each checkpoint is divided by one amplitude (Fig.~\ref{fig:collapse}). This is a scaling collapse in the sense of \citet{qiu2025scaling} and \citet{bu2026universal}. The amplitude grows with the pretraining tokens per parameter, so a checkpoint trained on more tokens per parameter loses more under the same pruning. Under quantization, the loss change is a threshold in bit width. Under distillation, it depends on how often the training data are reused, and reuse costs larger students more (Appendix Fig.~\ref{fig:responses_v2}). The step from divergence to loss is therefore shared, and the step from setting to divergence is specific to the method and the model.

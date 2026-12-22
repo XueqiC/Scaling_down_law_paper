@@ -1,0 +1,21 @@
+\begin{table}[tb]
+\centering\small
+\caption{Registered forecast from one run per method on the ten models of the second round. One measured setting of a method predicts the loss change at its other settings, with the growth of KL read from other model families; for distillation the measured setting is the checkpoint at 25\% of training. The baselines are the loss change of the measured setting, the median loss change of other models (not for distillation) and no change. Errors are in nats per token. $\times$ marks a failed test.}
+\label{tab:law-forecast}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llccc@{}}
+\toprule
+Method & Capability & Forecast & Best baseline & Models \\
+\midrule
+Pruning & Mathematics & 0.187 & 0.550 & 8/10 \\
+ & Code & 0.092 & 0.482 & 8/10 \\
+Per-channel quantization & Mathematics & 0.220 & 0.334 & 6/10 \\
+ & Code & 0.143 & 0.226 & 5/10$^{\times}$ \\
+Grouped quantization & Mathematics & 0.667 & 0.217 & 4/10$^{\times}$ \\
+ & Code & 0.550 & 0.294 & 4/10$^{\times}$ \\
+Low-rank truncation & Mathematics & 0.472 & 0.549 & 8/10 \\
+ & Code & 0.515 & 0.616 & 5/10$^{\times}$ \\
+Distillation & Mathematics & 0.093 & 0.102 & 5/7 \\
+ & Code & 0.063 & 0.092 & 7/7 \\
+\bottomrule
+\end{tabular*}
+\end{table}

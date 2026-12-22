@@ -1,0 +1,47 @@
+\section{The Law: Derivation and Further Tests}
+\label{sec:app_law}
+
+This section gives the proof behind the law of Section~\ref{sec:law_main}, the models and rules of its tests, and three further experiments: the law on text sampled from the dense model, the law along the update of a student, and the forecast from one run per method.
+
+\subsection{Proof of Proposition~\ref{prop:own_text}}
+\label{sec:app_proof}
+
+At one position, the expected loss of a model $q$ on text drawn from $\pi$ is $-\sum_y\pi(y)\log q(y)$. The expected loss change is therefore $\Delta L=-\sum_y\pi(y)d(y)$ with $d=\log q-\log p$, and the divergence is $K=-\sum_y p(y)d(y)$. Subtracting the two gives Eq.~\ref{eq:split}. If $\pi=p$, the right side vanishes for every $q$. For the bound, let $\bar d=\sum_y p(y)d(y)$. Since $\sum_y(\pi(y)-p(y))=0$, subtracting the constant $\bar d$ from $d$ changes nothing, and the Cauchy-Schwarz inequality gives
+\begin{equation}
+|a|=\Big|\sum_y\frac{\pi(y)-p(y)}{\sqrt{p(y)}}\,\sqrt{p(y)}\,\big(d(y)-\bar d\big)\Big|\le\sqrt{\sum_y\frac{(\pi(y)-p(y))^2}{p(y)}}\;\sqrt{\mathrm{Var}_p(d)},
+\end{equation}
+where the first factor is $\sqrt{\chi^2(\pi\,\|\,p)}$. Averaging over positions preserves the equality for $\pi=p$. \hfill$\square$
+
+The correction for distillation uses the second-order expansion $K\approx\mathrm{Var}_p(d)/2$. We checked it on all cells measured before the second round. For students on mathematics and code, the ratio of the two sides has a median between 0.93 and 1.22 up to a divergence of 0.5 nats, and about 2.4 above it. The expansion therefore supports the form of Eq.~\ref{eq:kappa} for small changes only. That $\kappa_c$ is shared by the students of one starting model and teacher does not follow from the derivation. It is the empirical claim tested in Table~\ref{tab:law-tests}.
+
+\subsection{Models and rules of the tests}
+\label{sec:app_law_rules}
+
+\input{tables/law_models}
+
+Table~\ref{tab:law-models} lists the 16 starting models. Every model is measured at twelve settings without training: densities 0.8, 0.7 and 0.6, per-channel rounding at 5, 4 and 3 bits, grouped rounding at 4 and 3 bits, and low-rank truncation at 0.99, 0.97, 0.95 and 0.90 of the full rank. Low-rank truncation acts on the hidden linear layers and leaves the embeddings and the output head untouched. All measurements use float32. Students are trained on eleven of the models, those whose linear layers our training code covers, with two teachers, two pool sizes of 66 and 594 completions per domain, and one training budget of 678k processed tokens. Each run stores four checkpoints. This gives 44 students and 176 checkpoints.
+
+The rules were written down before each round. A cell is dropped only if its run fails or yields a non-finite value, and no cell was dropped. A test compares average errors with every starting model weighted equally. One law for all methods required all ten tests of a round. The first round passed nine, which its rules call partial support, and the second passed all ten. We fixed one more test in each round, the relation between the calibration gap and $\kappa_c$ of Section~\ref{sec:law_gap}. It asked for a rank correlation of at least 0.6 and for $|\kappa_c|<0.2$ in every model-text pair with a gap below 0.35 nats, and it passed both times. The value of $\kappa_c$ for a pair is the median of $|K_c-\Delta L_c|/\sqrt{2K_c}$ over the settings with a divergence between 0.02 and 3 nats.
+
+Above 3 nats, the compressed models are no longer useful and the law was not tested. On question answering, the law without a correction does not hold, and the correction for students has an average error of 0.519 nats in the second round, too large for a useful prediction. We therefore claim the law for mathematics and code only.
+
+\subsection{Text sampled from the dense model}
+\label{sec:app_owntext}
+
+Proposition~\ref{prop:own_text} predicts that every method returns to the line on text that follows the dense model. We test this on SmolLM2-360M and Pythia-410M. For each probe, we sample completions from the dense model with the prompt and the length of the reference completion, and measure six compressed versions of the model on both texts: density 0.7, per-channel rounding at 5 and 4 bits, grouped rounding at 4 bits, low-rank truncation at 0.95, and a student. On question answering, the loss change and the divergence differ by at most 0.045 nats on sampled answers and by 0.17 to 2.37 nats on the reference answers (Fig.~\ref{fig:own_text}). Over all three capabilities, 34 of 36 cells lie within two standard errors of the line. The result includes trained students and divergences above 10 nats, as the proposition requires.
+
+\subsection{Question answering along the update of a student}
+\label{sec:app_shrink}
+
+The law also describes how the loss of one student changes when its update is scaled down. If the weights move only a fraction $t$ of the way from the initial to the trained student, the divergence shrinks with $t^2$ and the correction with $t$, so
+\begin{equation}
+\widehat{\Delta L}(t)=t^2K(1)-t\,\big(K(1)-\Delta L(1)\big).
+\end{equation}
+This form has no fitted constant and applies to question answering, where both terms are large. We scaled the final update of every student to 25\% and 50\%. The predicted loss change errs by 0.066 nats in the first round and 0.166 in the second, against 0.134 and 0.500 for a linear rule, the best of three alternatives. In the second round, the form also predicts a change of sign: in 17 cases the full update raises the question-answering loss and the scaled update should lower it. The measured loss fell in all 17.
+
+\subsection{Forecast from one run per method}
+\label{sec:app_forecast}
+
+\input{tables/law_forecast}
+
+Table~\ref{tab:law-forecast} gives the results behind Section~\ref{sec:efficiency_main}. The measured setting is density 0.7, 4 bits per channel, 4 bits in groups of 128, or 97\% of the full rank. The targets are densities 0.9, 0.8, 0.6 and 0.5, per-channel rounding at 6, 5 and 3 bits, grouped rounding at 5 and 3 bits, and ranks of 99\%, 95\% and 90\%. The rules asked for all eight tests without training and both tests for students. The students pass both. Without training, pruning passes both tests, per-channel rounding and low-rank truncation pass on mathematics, and grouped rounding fails on both capabilities, so one run per method does not forecast all methods. The cause is the step from setting to divergence and not the law. The law itself holds on the same models (Table~\ref{tab:law-tests}), but the growth of the divergence between two settings differs between models by more than a factor of ten under grouped rounding.

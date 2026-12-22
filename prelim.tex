@@ -15,7 +15,14 @@ where $T_c$ is the number of completion tokens in $\probeset{c}$. The loss is co
 \end{equation}
 in nats per token of the model's own tokenizer, so losses of different tokenizers are never compared. A positive $\Delta L_c$ means that the capability degrades. A negative $\Delta L_c$ means that the reference completion has become more probable. For distillation, the loss change $\delta_c=\Lc{c}(S_{\mathrm{KD}})-\Lc{c}(S_0)$ compares a trained student $S_{\mathrm{KD}}$ with the initial student $S_0$ it started from. We call $\Delta L_c$ the \emph{response} of capability $c$ to compression.
 
-\noindent\textbf{Notation.} A checkpoint is a model at a given size and training stage. We describe it by $\mathbf x=(N_0,D_0,L_{0,c})$: the non-embedding parameter count $N_0$, the pretraining token count $D_0$, and the dense capability loss $L_{0,c}=\Lc{c}(M_0)$, measured once. Pruning keeps a fraction $d$ of the weights, the \emph{density}, so $1-d$ is the deleted fraction. Quantization stores weights at $b$ bits with one scale per output channel, or one scale per group of $g$ weights. Distillation trains a student for $T$ supervised tokens drawn from a pool of $D_U$ unique tokens, and the \emph{reuse ratio} $E=T/D_U$ is the average number of passes over the pool. Appendix Table~\ref{tab:notation} lists every symbol.
+\noindent\textbf{Output divergence.} We compare the outputs of the two models on the same texts. The divergence of capability $c$ is the KL divergence of the compressed model $q$ from the dense model $p$, averaged over the same completion tokens as the loss:
+\begin{equation}
+K_c=\frac{1}{T_c}\sum_{(x,y)\in\probeset{c}}\sum_{t=1}^{|y|}\mathrm{KL}\big(p(\cdot\mid x,y_{<t})\,\|\,q(\cdot\mid x,y_{<t})\big).
+\label{eq:kl}
+\end{equation}
+It uses the full next-token distributions and never asks which token is correct. For distillation, $p$ is the initial student $S_0$.
+
+\noindent\textbf{Notation.} A checkpoint is a model at a given size and training stage. We describe it by $\mathbf x=(N_0,D_0,L_{0,c})$: the non-embedding parameter count $N_0$, the pretraining token count $D_0$, and the dense capability loss $L_{0,c}=\Lc{c}(M_0)$, measured once. Pruning keeps a fraction $d$ of the weights, the \emph{density}, so $1-d$ is the deleted fraction. Quantization stores weights at $b$ bits with one scale per output channel, or one scale per group of $g$ weights. Low-rank truncation keeps the leading singular directions of every hidden linear layer, a fraction $r$ of its full rank. Distillation trains a student for $T$ supervised tokens drawn from a pool of $D_U$ unique tokens, and the \emph{reuse ratio} $E=T/D_U$ is the average number of passes over the pool. Appendix Table~\ref{tab:notation} lists every symbol.
 
 \begin{problem}[Capability scaling-down prediction]
 Given a checkpoint $\mathbf x$, a compression method $m$ with setting $\boldsymbol\theta_m$ and a capability $c$, our goal is to predict the loss change $\Delta L_c$ of the compressed checkpoint from as few measurements of $\mathbf x$ as possible.
