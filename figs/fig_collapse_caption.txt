@@ -1,4 +1,0 @@
-(a) Before rescaling, each line shows the math loss change for one Pythia checkpoint against the scaled deleted fraction, with colours indicating model size throughout.
-(b) Dividing each checkpoint's math loss change by its fitted amplitude brings the curves close to the black reference curve at the frozen math exponent.
-(c) The same comparison for code uses the frozen code exponent in black and includes nonpositive responses in the fits while omitting them from the logarithmic axes.
-(d) Math and code amplitudes are plotted against pretraining tokens per non-embedding parameter with a separate log-log regression line for each capability.
