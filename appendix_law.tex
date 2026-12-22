@@ -12,7 +12,9 @@ At one position, the expected loss of a model $q$ on text drawn from $\pi$ is $-
 \end{equation}
 where the first factor is $\sqrt{\chi^2(\pi\,\|\,p)}$. Averaging over positions preserves the equality for $\pi=p$. \hfill$\square$
 
-The correction for distillation uses the second-order expansion $K\approx\mathrm{Var}_p(d)/2$. We checked it on all cells measured before the second round. For students on mathematics and code, the ratio of the two sides has a median between 0.93 and 1.22 up to a divergence of 0.5 nats, and about 2.4 above it. The expansion therefore supports the form of Eq.~\ref{eq:kappa} for small changes only. That $\kappa_c$ is shared by the students of one starting model and teacher does not follow from the derivation. It is the empirical claim tested in Table~\ref{tab:law-tests}.
+The correction in Eq.~\ref{eq:law} uses the second-order expansion $K\approx\mathrm{Var}_p(d)/2$. We checked it on all cells measured before the second round. For students on mathematics and code, the ratio of the two sides has a median between 0.93 and 1.22 up to a divergence of 0.5 nats, and about 2.4 above it. The expansion therefore supports the form of Eq.~\ref{eq:law} for small changes only. That $\kappa_c$ is shared by the students of one starting model and teacher does not follow from the derivation. It is the empirical claim tested in Table~\ref{tab:law-tests}.
+
+The measured constants agree with this reading. We compute $\kappa_c=(K_c-\Delta L_c)/\sqrt{2K_c}$ for every cell of the two test rounds with a divergence between 0.02 and 3 nats. Without training, its median lies between $-0.004$ and 0.014 on mathematics and between 0.014 and 0.071 on code for each method and round. It is thus close to zero, with a small positive offset on code, where the law slightly overestimates the loss. For students, the sign depends on the capability. The constant is positive in 145 of 157 cells on mathematics, where training moves the students towards the reference solutions, and negative in 111 of 147 cells on code, where it moves them away from the reference programs.
 
 \subsection{Models and rules of the tests}
 \label{sec:app_law_rules}
@@ -23,7 +25,7 @@ Table~\ref{tab:law-models} lists the 16 starting models. Every model is measured
 
 The rules were written down before each round. A cell is dropped only if its run fails or yields a non-finite value, and no cell was dropped. A test compares average errors with every starting model weighted equally. One law for all methods required all ten tests of a round. The first round passed nine, which its rules call partial support, and the second passed all ten. We fixed one more test in each round, the relation between the calibration gap and $\kappa_c$ of Section~\ref{sec:law_gap}. It asked for a rank correlation of at least 0.6 and for $|\kappa_c|<0.2$ in every model-text pair with a gap below 0.35 nats, and it passed both times. The value of $\kappa_c$ for a pair is the median of $|K_c-\Delta L_c|/\sqrt{2K_c}$ over the settings with a divergence between 0.02 and 3 nats.
 
-Above 3 nats, the compressed models are no longer useful and the law was not tested. On question answering, the law without a correction does not hold, and the correction for students has an average error of 0.519 nats in the second round, too large for a useful prediction. We therefore claim the law for mathematics and code only.
+Above 3 nats, the compressed models are no longer useful and the law was not tested. On question answering, the constant is not zero for compression without training, and for students the law has an average error of 0.519 nats in the second round, too large for a useful prediction. We therefore claim the law for mathematics and code only.
 
 \subsection{Text sampled from the dense model}
 \label{sec:app_owntext}

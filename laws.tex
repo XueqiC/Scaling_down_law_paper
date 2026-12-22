@@ -4,12 +4,14 @@
 \subsection{The Law}
 \label{sec:law_main}
 
-For compression without training, the law has no constant:
+All methods follow one form:
 \begin{equation}
-\widehat{\Delta L}_c=K_c .
+\widehat{\Delta L}_c=K_c-\kappa_c\sqrt{2K_c}.
 \label{eq:law}
 \end{equation}
-The reason lies in how loss and divergence are averaged. At one token position, let $p$ be the next-token distribution of the dense model, $q$ that of the compressed model, and $\pi$ the distribution from which the text is drawn. With $d(y)=\log q(y)-\log p(y)$, the expected loss change is $-\mathbb E_{\pi}[d]$ and the divergence is $-\mathbb E_{p}[d]$. Their difference is
+The loss changes by the divergence $K_c$ and a correction with one constant $\kappa_c$. The constant measures how far compression moves the model towards the text of a capability. It is zero if the change of the model is unrelated to this text, positive if the model moves towards the text, and negative if it moves away.
+
+The form follows from how loss and divergence are averaged. At one token position, let $p$ be the next-token distribution of the dense model, $q$ that of the compressed model, and $\pi$ the distribution from which the text is drawn. With $d(y)=\log q(y)-\log p(y)$, the expected loss change is $-\mathbb E_{\pi}[d]$ and the divergence is $-\mathbb E_{p}[d]$. Their difference is
 \begin{equation}
 a=K-\Delta L=\sum_{y}\big(\pi(y)-p(y)\big)\,d(y).
 \label{eq:split}
@@ -20,19 +22,16 @@ a=K-\Delta L=\sum_{y}\big(\pi(y)-p(y)\big)\,d(y).
 If the text follows the dense model, $\pi=p$, then the expected loss change equals the divergence for every compressed model $q$. For any text, $|a|\le\sqrt{\chi^2(\pi\,\|\,p)}\,\sqrt{\mathrm{Var}_p(d)}$ at every position.
 \end{proposition}
 
-The first statement holds for any method and any size of change, because $q$ enters only through $d$. It explains why one line serves methods that share nothing in weight space. The bound follows from the Cauchy-Schwarz inequality (Appendix~\ref{sec:app_law}). Its first factor belongs to the text and the dense model alone, and its second factor to the compression. Real text never follows a model exactly, so Eq.~\ref{eq:law} remains an empirical claim on real text. A weaker condition is enough for it: the error of the dense model, $\pi-p$, must be uncorrelated with the change $d$ on average. Damage that ignores the data has no reason to correlate with this error.
+The first statement means $\kappa_c=0$ for any method and any size of change, because $q$ enters only through $d$. It explains why one line serves methods that share nothing in weight space. The second statement gives the form of the correction. For small changes $K\approx\mathrm{Var}_p(d)/2$, so the bound grows with $\sqrt{2K}$, and $\kappa_c=a/\sqrt{2K}$ is at most $\sqrt{\chi^2(\pi\,\|\,p)}$ in size. This limit belongs to the text and the dense model alone (Appendix~\ref{sec:app_law}).
 
-\noindent\textbf{A check before compression.} The bound suggests testing the text on the dense model first. We use the \emph{calibration gap}, the loss of the dense model on the text minus the entropy of its own predictions. It is zero in expectation if the text follows the model, and it needs no compressed model. We expect the law where the gap is small.
-
-\subsection{Correction for Distillation}
+\subsection{The Constant}
 \label{sec:law_kappa}
 
-Training a student moves $q$ towards the text, so $d$ correlates with $\pi-p$ and the loss rises less than the divergence. For small changes $K\approx\mathrm{Var}_p(d)/2$, and the bound of Proposition~\ref{prop:own_text} becomes proportional to $\sqrt{2K}$. We therefore write the gain as a share of this bound:
-\begin{equation}
-\widehat{\Delta L}_c=K_c-\kappa_c\sqrt{2K_c}.
-\label{eq:kappa}
-\end{equation}
-The constant $\kappa_c$ is the only fitted number of the law. We assume that students of the same starting model and teacher share it, which the derivation does not imply and Section~\ref{sec:law_tests} tests. A new student then takes $\kappa_c$ from students that were trained on a different amount of data. Compression without training is the case $\kappa_c=0$.
+\noindent\textbf{Compression without training.} We set $\kappa_c=0$ for pruning, quantization and low-rank truncation, so nothing is fitted and the predicted loss change is the divergence itself. On real text, which never follows a model exactly, this is an empirical claim. A weaker condition than $\pi=p$ is enough for it: the error of the dense model, $\pi-p$, must be uncorrelated with the change $d$ on average. The versions of these methods that we study choose the change from the weights alone, so it has no reason to correlate with this error.
+
+\noindent\textbf{Distillation.} Training moves the student towards the completions of the teacher, and it can thereby approach the text of a capability or leave it. The constant is then nonzero and can take either sign. We assume that students of the same starting model and teacher share it, which the derivation does not imply and Section~\ref{sec:law_tests} tests. A new student takes $\kappa_c$ from students that were trained on a different amount of data.
+
+\noindent\textbf{A check before compression.} The proposition suggests testing the text on the dense model first. We use the \emph{calibration gap}, the loss of the dense model on the text minus the entropy of its own predictions. It is zero in expectation if the text follows the model, and it needs no compressed model. We expect $\kappa_c=0$ for compression without training where the gap is small.
 
 \subsection{Reaching the Divergence}
 \label{sec:law_methods}
