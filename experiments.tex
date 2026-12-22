@@ -1,7 +1,7 @@
 \section{Experiments}
 \label{sec:general}
 
-We test the law of Section~\ref{sec:laws} on models that were not used to find it. The experiments answer four questions. \textbf{RQ1:} Does one law cover pruning, quantization, low-rank truncation and distillation on new models? \textbf{RQ2:} Does the calibration gap tell in advance where the law holds? \textbf{RQ3:} How much of a method's curve does one run predict? \textbf{RQ4:} When does a capability-level prediction change the choice of compression method?
+We test the law of Section~\ref{sec:laws} on models that were not used to find it. The experiments answer four questions. \textbf{RQ1:} Does one law cover pruning, quantization, low-rank truncation and distillation on new models? \textbf{RQ2:} Does the law hold beyond these tasks, and does the calibration gap tell where? \textbf{RQ3:} How much of a method's curve does one run predict? \textbf{RQ4:} When does a capability-level prediction change the choice of compression method?
 
 \inputwidetable{tables/law_tests}
 
@@ -24,7 +24,9 @@ To answer RQ1, we compare the law with the baselines for every method on mathema
 \subsection{Where the Law Holds}
 \label{sec:law_gap}
 
-To answer RQ2, we measure the calibration gap of every starting model on six probe texts, the three of Section~\ref{sec:setup} and three further benchmarks, GSM8K, HumanEval and HotpotQA. We compare the gap with the size of $\kappa_c$ that compression without training shows on the same text, which the law sets to zero. The gap is known before any compression. We have the following observations. (1) The gap orders the texts. Measured in standard deviations of the model's own log-probabilities, it has a rank correlation with the size of $\kappa_c$ of 0.78 over the 36 model-text pairs of the first round and 0.89 over the 60 pairs of the second. (2) A small gap is a reliable sign. In all 58 pairs with a gap below 0.35 nats, $|\kappa_c|$ stays below 0.13, whereas its median is above 0.5 where the gap exceeds 1 nat, as it does on question answering. (3) The gap also finds the exceptions on mathematics. The two Danube models have a gap of 0.71 and 0.77 nats there, against at most 0.21 for the other eight models of the second round, and they are the two models with a large error, 0.54 and 0.62 nats against at most 0.074 for the others.
+\input{tables/law_texts}
+
+To answer RQ2, we measure the law and the calibration gap on six benchmarks, two for each capability: MATH-500 and GSM8K, MBPP and HumanEval, 2WikiMultihopQA and HotpotQA. The gap is known before any compression. We compare it with the size of $\kappa_c$ that compression without training shows on the same text, which the law sets to zero. We have the following observations. (1) The law is not tied to one benchmark (Table~\ref{tab:law-texts}). On GSM8K and HumanEval, which played no part in finding it, the law beats both baselines on all 16 models, with errors of 0.105 and 0.029 nats against 0.635 and 0.624. On the two question-answering sets, whose gap exceeds 3 nats, it does not. (2) The gap orders the texts. Measured in standard deviations of the model's own log-probabilities, it has a rank correlation with the size of $\kappa_c$ of 0.78 over the 36 model-text pairs of the first round and 0.89 over the 60 pairs of the second. (3) A small gap is a reliable sign. In all 58 pairs with a gap below 0.35 nats, $|\kappa_c|$ stays below 0.13, whereas its median is above 0.5 where the gap exceeds 1 nat, as it does on question answering. (4) The gap also finds the exceptions on mathematics. The two Danube models have a gap of 0.71 and 0.77 nats there, against at most 0.21 for the other eight models of the second round, and they are the two models with a large error, 0.54 and 0.62 nats against at most 0.074 for the others.
 
 \subsection{Prediction From One Run}
 \label{sec:efficiency_main}\label{sec:transfer}

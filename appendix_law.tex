@@ -25,7 +25,7 @@ Table~\ref{tab:law-models} lists the 16 starting models. Every model is measured
 
 The rules were written down before each round. A cell is dropped only if its run fails or yields a non-finite value, and no cell was dropped. A test compares average errors with every starting model weighted equally. One law for all methods required all ten tests of a round. The first round passed nine, which its rules call partial support, and the second passed all ten. We fixed one more test in each round, the relation between the calibration gap and $\kappa_c$ of Section~\ref{sec:law_gap}. It asked for a rank correlation of at least 0.6 and for $|\kappa_c|<0.2$ in every model-text pair with a gap below 0.35 nats, and it passed both times. The value of $\kappa_c$ for a pair is the median of $|K_c-\Delta L_c|/\sqrt{2K_c}$ over the settings with a divergence between 0.02 and 3 nats.
 
-Above 3 nats, the compressed models are no longer useful and the law was not tested. On question answering, the constant is not zero for compression without training, and for students the law has an average error of 0.519 nats in the second round, too large for a useful prediction. We therefore claim the law for mathematics and code only.
+Above 3 nats, the compressed models are no longer useful and the law was not tested. On question answering, the constant is not zero for compression without training, and for students the law has an average error of 0.519 nats in the second round, too large for a useful prediction. The registered tests therefore cover mathematics and code, and Table~\ref{tab:law-texts} shows how the law behaves on further benchmarks.
 
 \subsection{Text sampled from the dense model}
 \label{sec:app_owntext}
