@@ -1,25 +1,27 @@
 \begin{table}[tb]
 \centering\small
 \setlength{\tabcolsep}{3pt}
-\caption{The law holds on eight new kinds of tasks and breaks where the calibration gap is large. Compression without training, $\kappa_c=0$, errors in nats per token. Gap: median over the dense models. Top: tests fixed in advance, twelve models of the third round; the baseline is the best of no change, the median of other models and the loss change of the same model on mathematics or on code. Bottom: compared after the tests on the 16 models of the first two rounds, with the first two baselines. Models: number on which the law beats every baseline.}
+\caption{The law holds on eight new kinds of tasks, with and without training, and loses its accuracy where the calibration gap is large. Errors in nats per token against the best baseline. Gap: median over the dense models. Top: tests fixed in advance, twelve models without training and 44 students. All 16 pass. Bottom: compared after the first two rounds, on their models.}
 \label{tab:law-texts}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccc@{}}
 \toprule
-Task or benchmark & Gap & Law & Baseline & Models \\
+ & & \multicolumn{2}{c}{Without training} & \multicolumn{2}{c}{Distillation} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Task & Gap & Law & Baseline & Law & Baseline \\
 \midrule
-Translation & $-$0.06 & 0.065 & 0.232 & 10/11 \\
-News summaries & $-$0.03 & 0.043 & 0.124 & 10/12 \\
-Medicine & 0.24 & 0.051 & 0.123 & 10/11 \\
-Legal summaries & 0.01 & 0.022 & 0.151 & 11/12 \\
-Commonsense & $-$0.01 & 0.064 & 0.156 & 11/12 \\
-Dialogue & $-$0.23 & 0.054 & 0.141 & 9/10 \\
-Encyclopedia & 0.01 & 0.019 & 0.174 & 11/11 \\
-SQL & $-$0.25 & 0.082 & 0.146 & 8/8 \\
+Translation & $-$0.06 & 0.065 & 0.232 & 0.027 & 0.036 \\
+News summaries & $-$0.03 & 0.043 & 0.124 & 0.038 & 0.090 \\
+Medicine & 0.24 & 0.051 & 0.123 & 0.018 & 0.038 \\
+Legal summaries & 0.01 & 0.022 & 0.151 & 0.008 & 0.017 \\
+Commonsense & $-$0.01 & 0.064 & 0.156 & 0.040 & 0.078 \\
+Dialogue & $-$0.23 & 0.054 & 0.141 & 0.013 & 0.027 \\
+Encyclopedia & 0.01 & 0.019 & 0.174 & 0.013 & 0.026 \\
+SQL & $-$0.25 & 0.082 & 0.146 & 0.015 & 0.038 \\
 \midrule
-GSM8K & 0.09 & 0.105 & 0.635 & 16/16 \\
-HumanEval & 0.07 & 0.029 & 0.624 & 16/16 \\
-2WikiMultihopQA & 3.16 & 0.733 & 0.333 & 1/16 \\
-HotpotQA & 3.59 & 0.854 & 0.264 & 0/16 \\
+GSM8K & 0.09 & 0.105 & 0.635 & 0.038 & 0.069 \\
+HumanEval & 0.07 & 0.029 & 0.624 & 0.010 & 0.013 \\
+2WikiMultihopQA & 3.16 & 0.733 & 0.333 & 0.365 & 0.448 \\
+HotpotQA & 3.59 & 0.854 & 0.264 & 0.414 & 0.526 \\
 \bottomrule
 \end{tabular*}
 \end{table}

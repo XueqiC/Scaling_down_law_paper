@@ -1,0 +1,22 @@
+\begin{table}[tb]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\caption{Distillation on the eight new kinds of tasks, fourth round. Errors are mean absolute errors of the loss change in nats per token. Law: $\kappa_c$ from students of the same starting model and teacher that were trained on another amount of data. Baselines: the divergence alone ($\kappa_c=0$), no change, the median loss change of the students that $\kappa_c$ is read from, and the loss change of the same student on mathematics and on code. The last columns count the starting models with a gap below 0.35 nats on which the law beats the last four baselines and all five. Gap: median size over the eleven starting models. $\kappa_c$: median over the checkpoints. Both tests were registered, and both pass on all eight tasks.}
+\label{tab:law-students}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccccccc@{}}
+\toprule
+ & & & & \multicolumn{5}{c}{Baselines} & \multicolumn{2}{c}{Law is best} \\
+\cmidrule(lr){5-9}\cmidrule(l){10-11}
+Task & Gap & $\kappa_c$ & Law & $\kappa_c=0$ & No change & Students & Mathematics & Code & Of four & Of five \\
+\midrule
+Translation & 0.22 & 0.065 & 0.027 & 0.036 & 0.113 & 0.053 & 0.116 & 0.092 & 10/11 & 6/11 \\
+News summaries & 0.13 & 0.126 & 0.038 & 0.090 & 0.191 & 0.131 & 0.169 & 0.116 & 10/10 & 10/10 \\
+Medicine & 0.24 & 0.103 & 0.018 & 0.059 & 0.129 & 0.091 & 0.055 & 0.038 & 7/9 & 7/9 \\
+Legal summaries & 0.04 & 0.022 & 0.008 & 0.017 & 0.105 & 0.050 & 0.095 & 0.056 & 11/11 & 11/11 \\
+Commonsense & 0.29 & 0.146 & 0.040 & 0.090 & 0.153 & 0.131 & 0.089 & 0.078 & 5/7 & 5/7 \\
+Dialogue & 0.13 & 0.021 & 0.013 & 0.027 & 0.085 & 0.043 & 0.107 & 0.068 & 9/11 & 6/11 \\
+Encyclopedia & 0.03 & 0.000 & 0.013 & 0.026 & 0.272 & 0.140 & 0.227 & 0.176 & 10/10 & 9/10 \\
+SQL & 0.29 & 0.058 & 0.015 & 0.041 & 0.081 & 0.038 & 0.116 & 0.059 & 7/8 & 7/8 \\
+\bottomrule
+\end{tabular*}
+\end{table}
