@@ -1,0 +1,20 @@
+\begin{table}[tb]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\caption{The sensitivity map predicts the loss change without a compressed run (exploratory). The prediction is $\tfrac12\|\Delta w\|_{F_c}^2$ without the terms between weight matrices, computed from the dense model alone. Errors are in nats per token, averaged over models. The baseline is the better of no change and the median loss change of other model families. Models: number on which the prediction beats both baselines. Rank: rank correlation of the prediction with the measured divergence over all settings.}
+\label{tab:law-map}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llcccc@{}}
+\toprule
+Method & Capability & Map & Baseline & Models & Rank \\
+\midrule
+Pruning & Mathematics & 0.516 & 0.555 & 15/31 & 0.91 \\
+ & Code & 0.354 & 0.494 & 16/31 & 0.91 \\
+Per-channel quantization & Mathematics & 0.258 & 0.427 & 23/31 & 0.94 \\
+ & Code & 0.152 & 0.347 & 25/31 & 0.96 \\
+Grouped quantization & Mathematics & 0.326 & 0.359 & 18/31 & 0.97 \\
+ & Code & 0.251 & 0.433 & 19/31 & 0.97 \\
+Low-rank truncation & Mathematics & 0.545 & 0.759 & 11/16 & 0.87 \\
+ & Code & 0.597 & 0.772 & 10/16 & 0.87 \\
+\bottomrule
+\end{tabular*}
+\end{table}

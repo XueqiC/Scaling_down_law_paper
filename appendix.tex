@@ -72,7 +72,7 @@ checkpoints \citep{ruan2024observational,polo2024tinybenchmarks}.
 \subsection{Compression protocols}
 \label{sec:app_compress}
 
-The three operations are fixed by protocol. Pruning is global magnitude pruning over every weight matrix of the language model, the attention and MLP projections together with the embedding and output-head matrices, which removes the smallest weights under one threshold to a target retained density $\dens$; biases and norms are untouched, and the prune scope recorded for each model is its full matrix parameter count. The global threshold is estimated from a seeded sample of
+Each compression method has many variants. Pruning can remove single weights or whole structures \citep{han2015deep,frankle2019lottery,ashkboos2024slicegpt,men2024shortgpt}, quantization can rotate or rescale weights before rounding \citep{chee2023quip,shao2023omniquant,dettmers2023qlora}, and distillation can train on teacher outputs or teacher-written data \citep{sanh2019distilbert,mukherjee2023orca,xu2024survey}. We use the simplest form of each operation and fix it by protocol. Pruning is global magnitude pruning over every weight matrix of the language model, the attention and MLP projections together with the embedding and output-head matrices, which removes the smallest weights under one threshold to a target retained density $\dens$; biases and norms are untouched, and the prune scope recorded for each model is its full matrix parameter count. The global threshold is estimated from a seeded sample of
 absolute weights, which lets the same procedure scale to 30B-parameter models, and each density is
 applied to the same dense reference weights, so the densities are nested, and each pruned set contains the previous one.
 
@@ -1031,7 +1031,10 @@ Prospective tests follow one order: forms, development set, standardization and 
 \toprule
 Symbol or term & Meaning \\
 \midrule
-$c$; $m$ & Capability (mathematics, code, question answering); compression method (pruning, quantization, distillation) \\
+$c$; $m$ & Capability (mathematics, code, question answering); compression method (pruning, quantization, low-rank truncation, distillation) \\
+$F_c$; $g_c$ & Sensitivity map of capability $c$, the Fisher information of the dense model on its contexts (Eq.~\ref{eq:map}); gradient of its capability loss at the dense weights \\
+$\Delta w$; $\|\Delta w\|_{F_c}$ & Step of the weights under compression; its length on the sensitivity map, $\sqrt{\Delta w^{\top}F_c\,\Delta w}$ \\
+$K_c$; $\kappa_c$ & Divergence of the compressed from the dense model on capability $c$ (Eq.~\ref{eq:kl}); constant of the law (Eq.~\ref{eq:law}) \\
 $\probeset{c}$; $L_c(w)$ & Fixed probe set of capability $c$ (64 items); its capability loss, the token-weighted teacher-forced cross-entropy of the reference completions (Eq.~\ref{eq:taskloss}) \\
 $M_0$; $S_0$, $S_{\mathrm{KD}}$ & Reference model before compression; initial and distilled student \\
 Loss change $\Delta L_c$; $\delta_c$ & $L_c(\text{compressed})-L_c(M_0)$ for pruning and quantization; $L_c(S_{\mathrm{KD}})-L_c(S_0)$ for distillation. Negative values mean a more probable reference \\

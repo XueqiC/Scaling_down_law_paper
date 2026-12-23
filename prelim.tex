@@ -1,26 +1,28 @@
 \section{Preliminaries}
 \label{sec:setup}\label{sec:loss}\label{sec:models}\label{sec:eval}
 
-\noindent\textbf{Capability loss.} We define a capability $c$ by a distribution of text, that is, by prompts and their reference completions. Any task with such a distribution can take this role. As examples we study mathematical reasoning (Math), code generation (Code) and multi-hop question answering (QA). Each has a fixed probe set $\probeset{c}$ of 64 prompts with reference completions, drawn once from held-out splits of MATH-500 \citep{hendrycks2021math,lightman2023verify}, MBPP \citep{austin2021program} and 2WikiMultihopQA \citep{ho2020constructing}. The capability loss of a model with weights $w$ is the cross-entropy of the reference completions given their prompts, averaged over completion tokens:
+\noindent\textbf{Capability.} We define a capability in the parameter space of the model, by how strongly the predictions that it involves respond to a change of the weights in each direction. Let $p_w(\cdot\mid h)$ be the next-token distribution of a model with weights $w$ after a context $h$, and let $w_0$ be the weights of the dense model $M_0$. The \emph{sensitivity map} of a capability $c$ is the Fisher information
+\begin{equation}
+F_c=\mathbb E_{h\sim c}\,\mathbb E_{y\sim p_{w_0}(\cdot\mid h)}\big[s_h(y)\,s_h(y)^{\top}\big],
+\label{eq:map}
+\end{equation}
+where $h$ runs over the contexts in which the capability is used and $s_h(y)=\nabla_{w}\log p_{w_0}(y\mid h)$. The token $y$ is drawn from the model itself, so the map belongs to the model and needs no reference answer. It gives every weight change $\Delta w$ a length $\|\Delta w\|_{F_c}=\sqrt{\Delta w^{\top}F_c\,\Delta w}$ \citep{amari1998natural}, which is large along the directions on which the capability depends and near zero along the others. The maps of all capabilities cover the same parameters and may overlap. A benchmark is only a probe that supplies contexts to estimate a map (Appendix~\ref{sec:app_map}). As examples we study mathematical reasoning (Math), code generation (Code) and multi-hop question answering (QA), probed by MATH-500 \citep{hendrycks2021math,lightman2023verify}, MBPP \citep{austin2021program} and 2WikiMultihopQA \citep{ho2020constructing}.
+
+\noindent\textbf{Capability loss.} We read the state of a capability from a fixed probe set $\probeset{c}$ of 64 prompts with reference completions, drawn once from a held-out split of its benchmark. The capability loss is the cross-entropy of the completions given their prompts, averaged over completion tokens:
 \begin{equation}
 \Lc{c}(w)=\frac{1}{T_c}\sum_{(x,y)\in\probeset{c}}\sum_{t=1}^{|y|}-\log p_w\!\left(y_t\mid x,y_{<t}\right),
 \label{eq:taskloss}
 \end{equation}
-where $T_c$ is the number of completion tokens in $\probeset{c}$. The loss is computed by teacher forcing, so no answer is generated or parsed. We use it as the prediction target because it changes smoothly where the accuracy of small models is near zero. Appendix~\ref{sec:app_accuracy} repeats the main test with accuracy as the target. Defining a capability by its evaluation distribution follows model reports and compression studies \citep{qwen2025qwen3,guo2025deepseek,liu2025quantization}.
+where $T_c$ is the number of completion tokens in $\probeset{c}$. The loss is computed by teacher forcing, so no answer is generated or parsed. We use it as the prediction target because it changes smoothly where the accuracy of small models is near zero. Appendix~\ref{sec:app_accuracy} repeats the main test with accuracy as the target.
 
-\noindent\textbf{Loss change.} Compression turns a dense model $M_0$ into a compressed model $M$. The loss change of capability $c$ is
-\begin{equation}
-\Delta L_c=\Lc{c}(M)-\Lc{c}(M_0),
-\label{eq:deltaloss}
-\end{equation}
-in nats per token of the model's own tokenizer, so losses of different tokenizers are never compared. A positive $\Delta L_c$ means that the capability degrades. A negative $\Delta L_c$ means that the reference completion has become more probable. For distillation, the loss change $\delta_c=\Lc{c}(S_{\mathrm{KD}})-\Lc{c}(S_0)$ compares a trained student $S_{\mathrm{KD}}$ with the initial student $S_0$ it started from. We call $\Delta L_c$ the \emph{response} of capability $c$ to compression.
+\noindent\textbf{Loss change.} Compression turns the dense model $M_0$ into a compressed model $M$. The loss change, or \emph{response}, of capability $c$ is $\Delta L_c=\Lc{c}(M)-\Lc{c}(M_0)$, in nats per token of the model's own tokenizer, so losses of different tokenizers are never compared. A positive $\Delta L_c$ means that the capability degrades, and a negative one that the reference completion has become more probable. For distillation, the loss change $\delta_c=\Lc{c}(S_{\mathrm{KD}})-\Lc{c}(S_0)$ compares a trained student $S_{\mathrm{KD}}$ with the initial student $S_0$ it started from.
 
 \noindent\textbf{Output divergence.} We compare the outputs of the two models on the same texts. The divergence of capability $c$ is the KL divergence of the compressed model $q$ from the dense model $p$, averaged over the same completion tokens as the loss:
 \begin{equation}
 K_c=\frac{1}{T_c}\sum_{(x,y)\in\probeset{c}}\sum_{t=1}^{|y|}\mathrm{KL}\big(p(\cdot\mid x,y_{<t})\,\|\,q(\cdot\mid x,y_{<t})\big).
 \label{eq:kl}
 \end{equation}
-It uses the full next-token distributions and never asks which token is correct. For distillation, $p$ is the initial student $S_0$.
+For distillation, $p$ is the initial student $S_0$.
 
 \noindent\textbf{Notation.} A checkpoint is a model at a given size and training stage. We describe it by $\mathbf x=(N_0,D_0,L_{0,c})$: the non-embedding parameter count $N_0$, the pretraining token count $D_0$, and the dense capability loss $L_{0,c}=\Lc{c}(M_0)$, measured once. Pruning keeps a fraction $d$ of the weights, the \emph{density}, so $1-d$ is the deleted fraction. Quantization stores weights at $b$ bits with one scale per output channel, or one scale per group of $g$ weights. Low-rank truncation keeps the leading singular directions of every hidden linear layer, a fraction $r$ of its full rank. Distillation trains a student for $T$ supervised tokens drawn from a pool of $D_U$ unique tokens, and the \emph{reuse ratio} $E=T/D_U$ is the average number of passes over the pool. Appendix Table~\ref{tab:notation} lists every symbol.
 
