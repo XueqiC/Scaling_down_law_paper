@@ -50,7 +50,7 @@ The law needs the divergence, and measuring it takes one pass of the compressed 
 \end{equation}
 where the profile $h_c$ comes from models that were measured earlier and excludes the family of the target. For a student, we measure the checkpoint at 25\% of its training, take $\kappa_c$ from it, and scale its divergence by the square root of the median later growth in earlier families.
 
-The sensitivity map can even replace this run. Without training, the step $\Delta w$ is known from the weights, so $\widehat K_c=\tfrac12\|\Delta w\|_{F_c}^2$ needs only the dense model. In an exploratory analysis of all 31 checkpoints, it errs by 0.12 nats on average where the divergence is below 1 nat, half the error of the best baseline (Appendix~\ref{sec:app_map}).
+Without training, the step $\Delta w$ is known from the weights, so the sensitivity map gives $\widehat K_c=\tfrac12\|\Delta w\|_{F_c}^2$ without any run. This holds for small steps only. On new models it passed five of eight tests, so the measured run remains the reliable way (Appendix~\ref{sec:app_map}).
 
 The loss change can also be predicted from the setting alone. Appendix~\ref{sec:app_methods} builds one such law per method on the patterns of Section~\ref{sec:reach}. Every prediction is added to the measured dense loss,
 \begin{equation}

@@ -1,17 +1,23 @@
 \begin{table}[tb]
 \centering\small
 \setlength{\tabcolsep}{3pt}
-\caption{The law is not tied to one task. Compression without training on six benchmarks, all 16 starting models, with $\kappa_c=0$. Gap: median calibration gap of the dense models. Errors are in nats per token. The baseline is the better of no change and the median loss change of other models. The last column counts the models on which the law beats both. The comparisons on GSM8K, HumanEval and the question-answering sets were made after the tests.}
+\caption{The law holds on eight new kinds of tasks and breaks where the calibration gap is large. Compression without training, $\kappa_c=0$, errors in nats per token. Gap: median over the dense models. Top: tests fixed in advance, twelve models of the third round; the baseline is the best of no change, the median of other models and the loss change of the same model on mathematics or on code. Bottom: compared after the tests on the 16 models of the first two rounds, with the first two baselines. Models: number on which the law beats every baseline.}
 \label{tab:law-texts}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}
 \toprule
-Benchmark & Gap & Law & Baseline & Models \\
+Task or benchmark & Gap & Law & Baseline & Models \\
 \midrule
-MATH-500 & 0.02 & 0.090 & 0.674 & 15/16 \\
+Translation & $-$0.06 & 0.065 & 0.232 & 10/11 \\
+News summaries & $-$0.03 & 0.043 & 0.124 & 10/12 \\
+Medicine & 0.24 & 0.051 & 0.123 & 10/11 \\
+Legal summaries & 0.01 & 0.022 & 0.151 & 11/12 \\
+Commonsense & $-$0.01 & 0.064 & 0.156 & 11/12 \\
+Dialogue & $-$0.23 & 0.054 & 0.141 & 9/10 \\
+Encyclopedia & 0.01 & 0.019 & 0.174 & 11/11 \\
+SQL & $-$0.25 & 0.082 & 0.146 & 8/8 \\
+\midrule
 GSM8K & 0.09 & 0.105 & 0.635 & 16/16 \\
-MBPP & 0.24 & 0.052 & 0.645 & 16/16 \\
 HumanEval & 0.07 & 0.029 & 0.624 & 16/16 \\
-\midrule
 2WikiMultihopQA & 3.16 & 0.733 & 0.333 & 1/16 \\
 HotpotQA & 3.59 & 0.854 & 0.264 & 0/16 \\
 \bottomrule

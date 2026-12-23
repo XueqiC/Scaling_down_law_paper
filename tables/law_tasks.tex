@@ -1,0 +1,22 @@
+\begin{table}[tb]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\caption{Eight new kinds of tasks in the third round. Gap: median calibration gap over the twelve models. The tests use the models with a gap below 0.35 nats. Law: $\Delta L_c=K_c$ with the measured divergence, settings below 3 nats. Map: $\tfrac12\|\Delta w\|_{F_c}^2$ from the dense model alone, settings below 1 nat. No run: the better of no change and the median loss change of the other new models. One run: the loss change of the same compressed model on mathematics or on code, whichever is better. Errors are in nats per token. Models: number on which the prediction beats every baseline of its test. $\times$ marks a failed test. The test of the law and the test of the map against all baselines were registered; the comparison of the map with the baselines that need no run was registered as a report.}
+\label{tab:law-tasks}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llccccccccc@{}}
+\toprule
+ & & & \multicolumn{3}{c}{Law, divergence measured} & \multicolumn{5}{c}{Map, no compressed run} \\
+\cmidrule(lr){4-6}\cmidrule(l){7-11}
+Task & Benchmark & Gap & Error & Baseline & Models & Error & No run & Models & One run & Models \\
+\midrule
+Translation & WMT19 German to English & $-$0.06 & 0.065 & 0.232 & 10/11 & 0.150 & 0.166 & 9/11 & 0.089 & 4/11$^{\times}$ \\
+News summaries & CNN/DailyMail & $-$0.03 & 0.043 & 0.124 & 10/12 & 0.081 & 0.150 & 10/12 & 0.060 & 2/12$^{\times}$ \\
+Medicine & MedMCQA, with explanation & 0.24 & 0.051 & 0.123 & 10/11 & 0.075 & 0.140 & 10/11 & 0.063 & 4/11$^{\times}$ \\
+Legal summaries & BillSum & 0.01 & 0.022 & 0.151 & 11/12 & 0.082 & 0.146 & 10/12 & 0.066 & 3/12$^{\times}$ \\
+Commonsense & ECQA, with explanation & $-$0.01 & 0.064 & 0.156 & 11/12 & 0.079 & 0.141 & 10/12 & 0.072 & 4/12$^{\times}$ \\
+Dialogue & SODA & $-$0.23 & 0.054 & 0.141 & 9/10 & 0.092 & 0.145 & 8/10 & 0.067 & 1/10$^{\times}$ \\
+Encyclopedia & WikiText-103 & 0.01 & 0.019 & 0.174 & 11/11 & 0.064 & 0.163 & 9/11 & 0.071 & 5/11$^{\times}$ \\
+SQL & SQL-Create-Context & $-$0.25 & 0.082 & 0.146 & 8/8 & 0.142 & 0.183 & 7/8 & 0.082 & 0/8$^{\times}$ \\
+\bottomrule
+\end{tabular*}
+\end{table}

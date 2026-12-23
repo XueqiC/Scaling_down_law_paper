@@ -1,22 +1,22 @@
 \begin{table}[tb]
 \centering\small
 \setlength{\tabcolsep}{3pt}
-\caption{The sensitivity map predicts the loss change without a compressed run (exploratory). The prediction is $\tfrac12\|\Delta w\|_{F_c}^2$ without the terms between weight matrices, computed from the dense model alone, on the models whose calibration gap is below 0.35 nats. Errors are in nats per token, averaged over models, for settings with a measured divergence below 1 nat and below 3 nats. The baseline is the better of no change and the median loss change of other model families. Models: number on which the prediction beats both baselines.}
+\caption{The sensitivity map predicts the loss change without a compressed run. The prediction is $\tfrac12\|\Delta w\|_{F_c}^2$ without the terms between weight matrices, computed from the dense model alone, on the models whose calibration gap is below 0.35 nats. The first two blocks use the 31 checkpoints measured before the third round and are exploratory. The last block is the registered test on twelve new models. Errors are in nats per token, averaged over models, for settings with a measured divergence below 1 or 3 nats. The baseline is the better of no change and the median loss change of other model families. Models: number on which the prediction beats both baselines. $\times$ marks a failed registered test.}
 \label{tab:law-map}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llcccccc@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llccccccccc@{}}
 \toprule
- & & \multicolumn{3}{c}{Divergence below 1 nat} & \multicolumn{3}{c}{Divergence below 3 nats} \\
-\cmidrule(lr){3-5}\cmidrule(l){6-8}
-Method & Capability & Map & Baseline & Models & Map & Baseline & Models \\
+ & & \multicolumn{3}{c}{31 checkpoints, below 1 nat} & \multicolumn{3}{c}{31 checkpoints, below 3 nats} & \multicolumn{3}{c}{Twelve new models, below 1 nat} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(l){9-11}
+Method & Capability & Map & Baseline & Models & Map & Baseline & Models & Map & Baseline & Models \\
 \midrule
-Pruning & Mathematics & 0.149 & 0.232 & 17/29 & 0.458 & 0.587 & 15/29 \\
- & Code & 0.142 & 0.250 & 17/31 & 0.354 & 0.494 & 16/31 \\
-Per-channel quantization & Mathematics & 0.097 & 0.253 & 22/29 & 0.219 & 0.444 & 22/29 \\
- & Code & 0.078 & 0.192 & 25/31 & 0.152 & 0.347 & 25/31 \\
-Grouped quantization & Mathematics & 0.095 & 0.226 & 24/29 & 0.277 & 0.370 & 18/29 \\
- & Code & 0.064 & 0.199 & 26/31 & 0.251 & 0.433 & 19/31 \\
-Low-rank truncation & Mathematics & 0.138 & 0.259 & 9/12 & 0.590 & 0.673 & 8/14 \\
- & Code & 0.192 & 0.341 & 9/14 & 0.597 & 0.772 & 10/16 \\
+Pruning & Mathematics & 0.149 & 0.232 & 17/29 & 0.458 & 0.587 & 15/29 & 0.069 & 0.177 & 11/12 \\
+ & Code & 0.142 & 0.250 & 17/31 & 0.354 & 0.494 & 16/31 & 1.077 & 0.206 & 8/11$^{\times}$ \\
+Per-channel quantization & Mathematics & 0.097 & 0.253 & 22/29 & 0.219 & 0.444 & 22/29 & 0.090 & 0.101 & 8/12 \\
+ & Code & 0.078 & 0.192 & 25/31 & 0.152 & 0.347 & 25/31 & 0.205 & 0.090 & 7/11$^{\times}$ \\
+Grouped quantization & Mathematics & 0.095 & 0.226 & 24/29 & 0.277 & 0.370 & 18/29 & 0.062 & 0.182 & 11/12 \\
+ & Code & 0.064 & 0.199 & 26/31 & 0.251 & 0.433 & 19/31 & 0.089 & 0.128 & 8/11 \\
+Low-rank truncation & Mathematics & 0.138 & 0.259 & 9/12 & 0.590 & 0.673 & 8/14 & 0.157 & 0.255 & 6/10 \\
+ & Code & 0.192 & 0.341 & 9/14 & 0.597 & 0.772 & 10/16 & 0.218 & 0.217 & 7/9$^{\times}$ \\
 \bottomrule
 \end{tabular*}
 \end{table}
