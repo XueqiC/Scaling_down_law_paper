@@ -1,0 +1,19 @@
+\begin{table}[tb]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\caption{Two benchmarks of one capability give similar sensitivity maps (exploratory). Overlap: $\sum_i\sqrt{F_iF'_i}\,/\sqrt{\sum_iF_i\sum_iF'_i}$ over the diagonal entries of two maps. Pattern: correlation of the log-sensitivities after the mean over the six benchmarks is removed. Both are corrected for sampling noise and given as the range over four models and, in the last two rows, over the pairs of benchmarks. Divergence: median factor between the divergences of one compressed model on the two benchmarks, 16 models.}
+\label{tab:law-agreement}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+Benchmarks & Overlap & Pattern & Divergence \\
+\midrule
+MATH-500 and GSM8K & 0.93 to 0.99 & 0.23 to 0.30 & 1.23 \\
+\quad without their format & 0.91 to 0.98 & 0.30 to 0.54 & \\
+MBPP and HumanEval & 0.96 to 0.98 & 0.76 to 0.81 & 1.21 \\
+2WikiMultihopQA and HotpotQA & 0.97 to 1.00 & 0.92 to 0.96 & 1.10 \\
+\midrule
+Mathematics and code & 0.84 to 0.98 & $-$0.28 to 0.13 & 1.27 \\
+Mathematics or code and QA & 0.80 to 0.97 & $-$0.77 to $-$0.30 & 1.83 \\
+\bottomrule
+\end{tabular*}
+\end{table}
