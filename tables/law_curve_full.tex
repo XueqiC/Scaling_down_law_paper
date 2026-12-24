@@ -1,0 +1,36 @@
+\begin{table}[tb]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\caption{Forecasts of the fifth round against every baseline. Errors as in Table~\ref{tab:law-curve}, families weighted equally. Members: mean loss change of the smaller models of the family. Nearest: loss change of the largest of them, or of the first checkpoint. Median: median loss change of other families at the same setting, from the 43 earlier models. Interval: 90\% interval of the difference to the best baseline, families resampled. The registered rule asked the forecast from the dense model to have the lowest error and to be the best on more than half of the models, and the other two to have the lowest error.}
+\label{tab:law-curve-full}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllccccccc@{}}
+\toprule
+Forecast from & Capability & Method & Forecast & Members & Nearest & Median & No change & Models & Interval \\
+\midrule
+Dense model & Mathematics & All & 0.265 & -- & -- & 0.495 & 0.804 & 34/41 & $-$0.307 to $-$0.153 \\
+ &  & Pruning & 0.278 & -- & -- & 0.570 & 0.812 & 26/41 &  \\
+ &  & Per-channel quantization & 0.235 & -- & -- & 0.347 & 1.154 & 22/41 &  \\
+ &  & Grouped quantization & 0.218 & -- & -- & 0.549 & 0.667 & 29/41 &  \\
+ &  & Low-rank truncation & 0.315 & -- & -- & 0.507 & 0.545 & 30/41 &  \\
+ & Code & All & 0.235 & -- & -- & 0.515 & 0.836 & 25/29 & $-$0.375 to $-$0.182 \\
+ &  & Pruning & 0.257 & -- & -- & 0.569 & 0.851 & 19/29 &  \\
+ &  & Per-channel quantization & 0.235 & -- & -- & 0.419 & 1.255 & 17/29 &  \\
+ &  & Grouped quantization & 0.159 & -- & -- & 0.592 & 0.704 & 23/29 &  \\
+ &  & Low-rank truncation & 0.265 & -- & -- & 0.485 & 0.499 & 19/29 &  \\
+\midrule
+Smaller models & Mathematics & All & 0.313 & 0.468 & 0.363 & 0.474 & 0.733 & 14/29 & $-$0.116 to 0.012 \\
+ &  & Pruning & 0.334 & 0.455 & 0.422 & 0.583 & 0.729 & 11/29 &  \\
+ &  & Per-channel quantization & 0.287 & 0.368 & 0.302 & 0.307 & 1.132 & 13/29 &  \\
+ &  & Grouped quantization & 0.291 & 0.628 & 0.346 & 0.495 & 0.487 & 14/29 &  \\
+ &  & Low-rank truncation & 0.328 & 0.471 & 0.373 & 0.499 & 0.511 & 11/29 &  \\
+ & Code & All & 0.295 & 0.467 & 0.384 & 0.508 & 0.732 & 12/20 & $-$0.146 to $-$0.032 \\
+ &  & Pruning & 0.329 & 0.483 & 0.424 & 0.639 & 0.725 & 8/20 &  \\
+ &  & Per-channel quantization & 0.388 & 0.411 & 0.455 & 0.418 & 1.305 & 4/20 &  \\
+ &  & Grouped quantization & 0.228 & 0.648 & 0.404 & 0.551 & 0.494 & 13/20 &  \\
+ &  & Low-rank truncation & 0.211 & 0.387 & 0.267 & 0.416 & 0.355 & 5/20 &  \\
+\midrule
+First checkpoint & Mathematics & All & 0.297 & -- & 0.374 & 0.485 & 0.878 & 3/8 &  \\
+ & Code & All & 0.299 & -- & 0.361 & 0.478 & 0.870 & 4/8 &  \\
+\bottomrule
+\end{tabular*}
+\end{table}
