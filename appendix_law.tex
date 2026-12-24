@@ -61,6 +61,15 @@ Above 3 nats, the compressed models are no longer useful and the law was not tes
 
 \input{tables/law_curve_full}
 
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{figs/fig_law_legend.pdf}\\[1pt]
+\begin{subfigure}[t]{0.32\textwidth}\centering\includegraphics[width=\linewidth]{figs/fig_law_e.pdf}\caption{Step length to divergence}\end{subfigure}\hspace{0.06\textwidth}
+\begin{subfigure}[t]{0.32\textwidth}\centering\includegraphics[width=\linewidth]{figs/fig_law_f.pdf}\caption{Divergence to loss change}\end{subfigure}
+\caption{The two steps of the law on code, for the models whose calibration gap on code is below 0.35 nats. The curve in (a) has the same constants as on mathematics (Fig.~\ref{fig:law}b).}
+\label{fig:law-code}
+\end{figure}
+
 \noindent\textbf{The curve.} We chose the form and the constants of Eq.~\ref{eq:curve_form} on the 43 models and checkpoints measured before the round, and registered them before any new model was evaluated. The form has three regimes: the divergence equals the length for short steps, grows as the power $1+q$ of the length beyond $a$, and levels off at $M$. More flexible versions did not lower the error on model families left out of the fit, among them one constant per method, one per model, a separate profile per weight matrix and terms between matrices. The length of a step is estimated as in Appendix~\ref{sec:app_map}, on the half of the probes that does not measure the loss. All 59 forecasts and the calibration gaps were stored and hashed before the first compressed model of the round was measured.
 
 \noindent\textbf{Models.} The round has 47 new starting models from 17 families with several sizes and twelve training checkpoints of four runs (Table~\ref{tab:law-curve-models}). Within a family, 18 small models are measured and 29 large ones are forecast. Thirteen families also use a model of an earlier round as a small member, and no such model is ever a target. The forecast from the dense model covers the 41 new models below 8.5 billion weights. Every model is measured at 16 settings, the twelve of Appendix~\ref{sec:app_law_rules} with densities 0.9 and 0.5, 6 bits per channel and 5 bits in groups of 128, which gives 944 cells on mathematics and code. None is missing or dropped. A model counts for a capability if its calibration gap is below 0.35 nats, which leaves out twelve of the 41 models on code and none on mathematics.
