@@ -619,7 +619,8 @@ coefficients do not transfer without refitting.
 \paragraph{A second pruning criterion.} Both confirmations above prune by global magnitude, so a
 pre-registered replication repeats the Pythia design with the pruning criterion changed to Wanda
 \citep{sun2023simple}: every weight of the block linears is scored by its magnitude times the norm of
-its input activation over 128 calibration documents of 512 tokens from the C4 validation split, and
+its input activation over 128 calibration documents of 512 tokens from the C4 validation split
+\citep{raffel2020exploring}, and
 the scoring is applied per output row at the target density. The nine development checkpoints and the four
 test states, the four development densities and the six test densities, the grids, the six predictors,
 the estimator rule and the freeze are those of the two earlier confirmations; the activation norms
