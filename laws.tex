@@ -23,13 +23,6 @@ The first part turns the length of the step, measured on the map, into the diver
 \end{equation}
 which equals $x$ for $x\ll a$ and tends to $M$ for large $x$. Its constants $a=0.19$, $q=0.70$ and $M=11$ nats were chosen on 43 models and checkpoints of the first three rounds and then fixed. They are the same for all methods, capabilities and models.
 
-\noindent\textbf{From small models to large ones.} The length can also be predicted from smaller models of the same family, so that the large model need not even be loaded. At a fixed setting, it grows with the pretraining tokens per parameter,
-\begin{equation}
-x_c\;\propto\;(D_0/N_0)^{\gamma},\qquad \gamma=0.4,
-\label{eq:size}
-\end{equation}
-so a model that has packed more training data into each weight is moved further by the same compression. We compress the small members, read their lengths from Eq.~\ref{eq:curve_form}, and scale them by Eq.~\ref{eq:size}. The same rule carries the first checkpoint of a training run to the later ones, where only $D_0$ changes.
-
 \subsection{From the Divergence to the Loss}
 \label{sec:law_kappa}
 
