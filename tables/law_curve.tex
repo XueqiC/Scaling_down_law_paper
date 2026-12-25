@@ -1,7 +1,7 @@
 \begin{table}[tb]
 \centering\small
 \setlength{\tabcolsep}{3pt}
-\caption{The loss change is forecast before any compressed model is run. Mean absolute error in nats per token on models that played no part in choosing the curve, with forecast and measurement both limited at 3 nats, against the best baseline. Top: Eq.~\ref{eq:curve} with the step length read from the dense model, one curve for all four methods. Middle: the length read from smaller models of the family or from the first checkpoint of the training run, scaled by Eq.~\ref{eq:size}. Bottom: the same curve for the four methods that use calibration data, where it fails ($\times$). Models: number on which the forecast beats every baseline.}
+\caption{The loss change is forecast before any compressed model is run. Mean absolute error in nats per token on models that played no part in choosing the curve, with forecast and measurement both limited at 3 nats, against the best baseline. Top: Eq.~\ref{eq:curve} with the step length read from the dense model, one curve for all four methods. Bottom: the same curve for the four methods that use calibration data, where it fails ($\times$). Models: number on which the forecast beats every baseline.}
 \label{tab:law-curve}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llcccccc@{}}
 \toprule
@@ -14,9 +14,6 @@ The dense model & Pruning & 0.278 & 0.570 & 26/41 & 0.257 & 0.562 & 19/29 \\
  & Grouped quantization & 0.218 & 0.549 & 29/41 & 0.159 & 0.573 & 23/29 \\
  & Low-rank truncation & 0.315 & 0.502 & 30/41 & 0.265 & 0.485 & 19/29 \\
  & All four & 0.265 & 0.495 & 34/41 & 0.235 & 0.513 & 25/29 \\
-\midrule
-Smaller models & All four & 0.313 & 0.363 & 14/29 & 0.295 & 0.384 & 12/20 \\
-First checkpoint & All four & 0.297 & 0.374 & 3/8 & 0.299 & 0.361 & 4/8 \\
 \midrule
 The dense model & GPTQ, AWQ, Wanda, SparseGPT & 0.210 & 0.144 & 3/12$^{\times}$ & 0.334 & 0.234 & 3/9$^{\times}$ \\
 \bottomrule
