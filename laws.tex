@@ -4,26 +4,34 @@
 \subsection{The Law in Two Steps}
 \label{sec:law_main}
 
-Compression moves the weights of the dense model by a step $\Delta w$. The method decides the step, and the capability decides what it costs, through its sensitivity map $F_c$. The law leads from the step to the loss change in two parts:
+Compression moves the weights of the dense model by a step $\Delta w$. The law first forecasts how far this step moves the outputs and then what the change costs:
 \begin{align}
-\widehat K_c&=\curve(x_c),\qquad x_c=\tfrac12\,\|\Delta w\|_{F_c}^{2},\label{eq:curve}\\
-\widehat{\Delta L}_c&=K_c-\kappa_c\sqrt{2K_c}.\label{eq:law}
+\widehat K_c&=C\,k\,x_c &&\text{without training},\label{eq:forecast}\\
+\sqrt{\widehat K_c}&=\sqrt{K_c^{\mathrm{start}}}+\delta &&\text{with training},\label{eq:forecast_training}\\
+\widehat{\Delta L}_c&=K_c-\kappa_c\sqrt{2K_c} &&\text{for both}.\label{eq:law}
 \end{align}
-The first part turns the length of the step, measured on the map, into the divergence $K_c$ of the outputs. Everything in it is known before compression. The second part turns the divergence into the loss change, up to a correction with one constant $\kappa_c$. Methods and capabilities enter only through $\Delta w$, $F_c$ and $\kappa_c$, so a new method or a new capability changes the inputs of the law and not its form. We first explain how to reach the divergence from the setting and then why the divergence decides the loss.
+The divergence $K_c$ of Eq.~\ref{eq:kl} joins the two parts. The first part reads it from the dense model or, for a student, from the start of its training. The second part turns it into the loss change, up to a correction with one constant $\kappa_c$ that is zero without training. Methods and capabilities enter only through these quantities, so a new method or a new capability changes the inputs of the law and keeps its form. We first explain how to reach the divergence from the setting and then why the divergence decides the loss.
 
 \subsection{From the Setting to the Divergence}
 \label{sec:law_methods}\label{sec:law_curve}
 
-\noindent\textbf{Length of the step.} A setting fixes the compressed weights, so $\Delta w$ is known without running the compressed model. We estimate $x_c$ on the dense model with one backward pass per text and add the matrices of the network one by one (Appendix~\ref{sec:app_map}). For small steps the length is the divergence itself, $K_c\approx x_c$, because the Fisher information is the curvature of the KL divergence.
-
-\noindent\textbf{One curve.} For larger steps the outputs move faster than the length says, since errors build up through the layers, until the compressed model has lost what the dense model knew and the divergence levels off. We describe both ends by one curve,
+\noindent\textbf{Length of the step.} Without training, a setting fixes the compressed weights, so $\Delta w$ is known before the compressed model is run. We measure the step on the sensitivity map of the dense model, one weight matrix $\ell$ at a time:
 \begin{equation}
-\curve(x)=\Big[\Big(x+a\,(x/a)^{1+q}\Big)^{-1}+M^{-1}\Big]^{-1},
-\label{eq:curve_form}
+x_c=\tfrac12\sum_{\ell}\|\Delta w_{\ell}\|_{F_c}^{2}.
+\label{eq:length}
 \end{equation}
-which equals $x$ for $x\ll a$ and tends to $M$ for large $x$. Its constants $a=0.19$, $q=0.70$ and $M=11$ nats were chosen on 43 models and checkpoints of the first three rounds and then fixed. They are the same for all methods, capabilities and models.
+For small steps this length is the divergence itself, because the Fisher information is the curvature of the KL divergence. The estimate takes one backward pass of the dense model per text (Appendix~\ref{sec:app_map}). The same passes serve all methods and settings, since only the step changes.
 
-\subsection{From the Divergence to the Loss}
+\noindent\textbf{One constant for all methods.} Two effects separate the length from the divergence. The errors of different matrices can add up or cancel, which we measure on the dense model as the ratio of the length of the whole step to the sum in Eq.~\ref{eq:length}. One such ratio is noisy, so $k$ is its geometric mean over the strengths of a method and over the capabilities. Large steps also move the outputs faster than their length says, since errors build up through the layers. The constant $C$ accounts for this growth. It is the median of $K_c/(k\,x_c)$ over other model families, \seven{1.24 to 1.27, depending on the family left out}, and it is the same for all methods, settings and capabilities. The forecast therefore needs no measurement of the setting on other models and applies to a method that has not been tested before.
+
+\noindent\textbf{Distances add during training.} Training chooses its step from data, so $\Delta w$ is unknown in advance, but a short run shows how far the student has moved. For small steps, $\sqrt{2K_c}$ is the length of the way from the initial student. A run that continues in a similar direction adds to this length, and we take the added distance from other models:
+\begin{equation}
+\delta=\max\!\big(0,\sqrt{S^{\mathrm{end}}}-\sqrt{S^{\mathrm{start}}}\big),
+\label{eq:distance}
+\end{equation}
+where $S$ is the typical divergence at a checkpoint, the median over students of other model families that were trained in the same way. The start describes the model, and the added distance describes the training. The start can be any early checkpoint, and one short run serves other amounts of data and other teachers \seven{E, G, H}. \seven{R: The divergence at the end of a run is proportional to the learning rate, so a run at another rate multiplies the forecast by the ratio of the two rates.}
+
+\subsection{From the Divergence to the Loss and the Score}
 \label{sec:law_kappa}
 
 \noindent\textbf{Geometry.} With the gradient $g_c=\nabla\Lc{c}(w_0)$ of the capability loss, small steps give
@@ -51,3 +59,10 @@ Statement (ii) means $\kappa_c=0$ for any method and any step, because $q$ enter
 \noindent\textbf{The constant of a student.} Training moves the student down the loss on the completions of the teacher, and this step can go down or up the loss of a capability. The constant is then nonzero and can take either sign. We assume that students of the same starting model and teacher share it, which the derivation does not imply and Section~\ref{sec:law_tests} tests. A new student takes $\kappa_c$ from students that were trained on a different amount of data.
 
 \noindent\textbf{A check before compression.} The proposition suggests testing the references on the dense model first. We use the \emph{calibration gap}, the loss of the dense model on the references minus the entropy of its own predictions. Like $g_c$, it is zero in expectation if the references follow the model, and it needs no compressed model. For compression without training, we expect $\kappa_c=0$ on every task with a small gap. Where the gap is large, the constant is no longer zero.
+
+\noindent\textbf{From the divergence to a benchmark score.} Users often care about a score. Without training, the share of the dense score that a compressed model keeps follows one curve in the divergence $K$ on the contexts of the benchmark,
+\begin{equation}
+\frac{\mathrm{score}(M)}{\mathrm{score}(M_0)}=\frac{1}{1+(K/K_{50})^{b}},
+\label{eq:score}
+\end{equation}
+with one exponent $b$ for all benchmarks and one constant $K_{50}$ per benchmark, the divergence at which half of the score is left. With the forecast of Eq.~\ref{eq:forecast} on the same contexts, the score can be estimated without generating a single answer with the compressed model. \seven{P, Q}
