@@ -1,0 +1,48 @@
+\begin{table}[tb]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\caption{All registered tests of forecasts made before the compressed model is run, in the rounds before the last. For each capability, the forecast (F) and the best baseline (B), as mean absolute error of the loss change in nats, as typical factor of error of the divergence, or as the share of forecasts within a factor of two. 13 of 23 tests passed. Rows in italics repeat a test after an error was removed that we found after its scoring; they are not registered results (Appendix~\ref{sec:app_errors}).}
+\label{tab:all-tests}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllccccl@{}}
+\toprule
+ & & & \multicolumn{2}{c}{Mathematics} & \multicolumn{2}{c}{Code} & \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Round & Forecast & Unit & F & B & F & B & Outcome \\
+\midrule
+3 & Half the squared length, no curve, four methods & pairs & \multicolumn{4}{c}{5 of 8 pairs of method and capability} & \textbf{Failed} \\
+3 & The same on eight new kinds of tasks & tasks & \multicolumn{4}{c}{0 of 8 tasks} & \textbf{Failed} \\
+\addlinespace
+5 & One curve in the length, four methods & nats & 0.265 & 0.495 & 0.235 & 0.513 & Passed \\
+5 & \quad below 0.3 nats within a factor of 2 & \% & 89 & 36 & 90 & 31 & Passed \\
+5 & The curve on GPTQ, AWQ, Wanda, SparseGPT & nats & 0.210 & 0.144 & 0.334 & 0.234 & \textbf{Failed} \\
+5 & Large models from small ones, Eq.~\ref{eq:size} & nats & 0.313 & 0.363 & 0.295 & 0.384 & Passed \\
+5 & Later checkpoints from the first & nats & 0.297 & 0.374 & 0.299 & 0.361 & Passed \\
+5 & Exponent of $D/N$ above zero &  & \multicolumn{4}{c}{0.38 (90\% interval 0.25 to 0.53)} & Passed \\
+\addlinespace
+6 & The curve with the typical divergence, four methods & nats & 0.272 & 0.409 & 0.277 & 0.461 & Passed \\
+6 & \quad below 0.3 nats within a factor of 2 & \% & 83 & 46 & 75 & 43 & \textbf{Failed} \\
+6 & Large models, with small members of the family & nats & 0.197 & 0.304 & 0.211 & 0.347 & Passed \\
+6 & Large models from small ones, Eq.~\ref{eq:size} & nats & 0.354 & 0.313 & 0.381 & 0.364 & \textbf{Failed} \\
+6 & Exponent of $D/N$ above zero &  & \multicolumn{4}{c}{0.08 (90\% interval $-0.08$ to 0.25)} & \textbf{Failed} \\
+6 & Students from the untrained model, loss change & nats & 0.042 & 0.053 & 0.052 & 0.074 & Passed \\
+ & \quad \textit{family names corrected} & nats & 0.043 & 0.055 & 0.052 & 0.075 & \\
+6 & Students from the untrained model, divergence & factor & 1.65 & 2.42 & 1.94 & 3.08 & Passed \\
+ & \quad \textit{family names corrected} & factor & 1.67 & 2.44 & 1.95 & 3.10 & \\
+6 & Length times one constant per setting, against the curve & nats & 0.266 & 0.272 & 0.268 & 0.277 & Passed \\
+6 & \quad slope of the divergence on the length, 1 against the curve &  & \multicolumn{4}{c}{0.86 and 0.94, curve 1.19 and 1.18} & Passed \\
+\addlinespace
+7 & Length times one constant per setting, eight methods & factor & 2.05 & 2.24 & 2.44 & 2.68 & Passed \\
+ & \quad \textit{after correction, not registered} & factor & 1.54 & 2.01 & 1.73 & 2.44 & \textit{would pass} \\
+7 & \quad GPTQ, AWQ, Wanda, SparseGPT alone & factor & 2.02 & 1.95 & 2.39 & 2.27 & \textbf{Failed} \\
+ & \quad \textit{after correction, not registered} & factor & 1.49 & 1.63 & 1.68 & 1.88 & \textit{would pass} \\
+7 & \quad below 0.3 nats within a factor of 2 & \% & 95 & 56 & 82 & 52 & Passed \\
+ & \quad \textit{after correction, not registered} & \% & 96 & 59 & 80 & 52 & \textit{would fail} \\
+7 & \quad loss change & nats & 0.411 & 0.293 & 0.459 & 0.335 & \textbf{Failed} \\
+ & \quad \textit{after correction, not registered} & nats & 0.238 & 0.233 & 0.236 & 0.285 & \textit{would fail} \\
+7 & Students from the untrained model, divergence & factor & 2.07 & 1.78 & 2.19 & 2.24 & \textbf{Failed} \\
+ & \quad \textit{after correction, not registered} & factor & 2.08 & 1.78 & 2.19 & 2.24 & \textit{would fail} \\
+7 & \quad loss change & nats & 0.085 & 0.060 & 0.104 & 0.108 & \textbf{Failed} \\
+ & \quad \textit{after correction, not registered} & nats & 0.086 & 0.060 & 0.104 & 0.108 & \textit{would fail} \\
+\bottomrule
+\end{tabular*}
+\end{table}

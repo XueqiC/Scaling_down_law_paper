@@ -987,7 +987,7 @@ terminated. Which target a selector optimises still decides which model it recom
 
 Development and confirmation rounds ended by 11 September 2026; the corner design of
 Appendix~\ref{sec:app_selbound} was specified on 14 September, and the measurement-efficiency confirmation of
-Appendix~\ref{sec:efficiency} on 16 September, each before its models were trained or pruned. The five rounds that test the law were fixed on 18, 21, 22, 23 and 23 December 2026, the first three and the fifth before their first compressed model was measured and the fourth before any student was measured on its tasks. In the fifth round every forecast was stored before the model that it concerns was compressed. In the third round the predictions from the sensitivity map were stored as well. No measurement taken after a prediction
+Appendix~\ref{sec:efficiency} on 16 September, each before its models were trained or pruned. The eight rounds that test the law were fixed on 18, 21, 22, 23, 23, 24, 25 and 27 December 2026, all before their first compressed model was measured, except the fourth, which was fixed before any student was measured on its tasks. From the fifth round on, every forecast was stored with its hash before the measurement that it concerns, and each round was scored once. In the third round the predictions from the sensitivity map were stored as well. No measurement taken after a prediction
 was fixed enters it or its baseline.
 \label{sec:app_register}
 \begin{table}[H]
@@ -1009,6 +1009,30 @@ Oracle diagnostic & Rescaling on measured target outcomes & None; measures form 
 \end{table}
 
 Prospective tests follow one order: forms, development set, standardization and coefficients are fixed; the reference losses of a new source are measured; each candidate's predictions are recorded with their hash; only then is the outcome measured.
+
+\subsection{All tests of the forecast}
+\label{sec:app_all_tests}
+
+\input{tables/all_tests}
+
+The two steps of the law have different histories. The second step, from the divergence to the loss, was fixed in the first round and has not changed since. The first step, from the setting to the divergence, has the form of Eqs.~\ref{eq:forecast} and~\ref{eq:forecast_training} only since the last round. Table~\ref{tab:all-tests} lists every test of its earlier forms, and Table~\ref{tab:forecast-tests} those of the present form. The failures shaped the law. The length alone, without a factor for its growth, failed in the third round. A curve fixed the growth for methods that read only the weights and failed for methods with calibration data. A rule for large models from the size $N$ and the pretraining tokens $D$ of small ones passed once and failed on new families, so the law has no such rule. The seventh round claimed one form for eight methods and for students before training. It did not reach this claim, because the forecast for students failed, and this failure led to the short training run in Eq.~\ref{eq:forecast_training}.
+
+\subsection{Errors found after scoring}
+\label{sec:app_errors}
+
+We found three errors after a round had been scored. The registered results stand as they were scored, and Table~\ref{tab:all-tests} gives the corrected numbers next to them.
+
+\noindent\textbf{Gradients of one attention kernel.} In the seventh round, the length of the steps of Phi-2 came out 20 to 80 times too large. On the CPU in single precision, the fused attention kernel of our deep learning library returns wrong gradients for this model, although its outputs are right. The plain implementation of attention and double precision agree with finite differences. Divergences and losses need no gradients and are not affected. Of 109 earlier models that use this kernel, four have lengths that are off by more than 1\%, by a factor of at most 1.25, and they no longer enter the constants. Since then, all gradients use the plain implementation and are compared with the divergence at small steps before a forecast is written.
+
+\noindent\textbf{Inputs of the calibrated methods.} Our implementation of GPTQ, AWQ, Wanda and SparseGPT shares the statistics of an input that several matrices read. It recognized such an input by its address in memory, which can be given to another tensor later, so some matrices were compressed with the statistics of the wrong input. Of 22 models, ten were not exposed, eight in at most 4\% of their matrices, and four in 11 to 25\%. We repeated all runs of these methods with a corrected program. The second step of the law is not affected, since divergence and loss are measured on the same weights, and on the repeated runs of the fifth round it errs by 0.013 to 0.041 nats, against 0.103 to 0.330 for the best baseline. The first step is affected, because the compressed models were worse than they should have been.
+
+\noindent\textbf{Names of model families.} In the sixth round, the forecasts for students leave out the family of the target. Three of the twelve models had an older relative under another name, which stayed in. With the names corrected, both tests pass with nearly the same numbers.
+
+\noindent\textbf{A check that stopped too early.} In the last round, a model is measured only if its length agrees with the divergence at small steps within a factor of 1.5. AFM 4.5B missed this limit with 0.64 in the part with pruning, quantization and low-rank truncation, so these 16 settings were not measured before the score. A second computation without gradients showed that the length was right and that the check itself is noisy, with a chance of 5\% to stop this model. We had fixed the rule for this case before we knew its cause: \seven{the registered score lists the part as missing, the part is then measured with the forecast that follows from the stored map, and test A counts as passed only if it passes with and without it}.
+
+\noindent\textbf{Repeated compression.} Methods with calibration data are sensitive to rounding. When we repeat GPTQ on a small model with another number of threads, the weights differ from the first run by 0.79 of the whole change, while the divergence and the length differ by at most 4\%. Two very different steps of equal length thus move the outputs by the same amount, as the law says.
+
+\waiting{tables/forecast_tests}
 
 \section{Further Analyses}
 \label{sec:app_revision}
