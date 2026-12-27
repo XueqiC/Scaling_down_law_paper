@@ -1,0 +1,20 @@
+\begin{table}[tb]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\caption{How far can this model be compressed? Mean error of the strongest setting that keeps the divergence below 0.1 nats per token, in units of the setting: density, bits, or share of the rank. Law: read from the forecast of Eq.~\ref{eq:forecast}, own family left out. One limit: the same limit for every model, from the typical divergence of the setting. Models: number whose measured limit lies inside the range of settings. }
+\label{tab:limit}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llcccccc@{}}
+\toprule
+ & & \multicolumn{3}{c}{Mathematics} & \multicolumn{3}{c}{Code} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Method & Unit & Law & One limit & Models & Law & One limit & Models \\
+\midrule
+Pruning & density & 0.024 & 0.050 & 80 & 0.025 & 0.065 & 57 \\
+Per-channel quantization & bits & 0.22 & 0.41 & 77 & 0.20 & 0.46 & 55 \\
+Grouped quantization & bits & 0.16 & 0.37 & 71 & 0.17 & 0.48 & 51 \\
+Low-rank truncation & rank & 0.012 & 0.031 & 25 & 0.025 & 0.032 & 15 \\
+Wanda & density & 0.032 & 0.040 & 20 & 0.044 & 0.027 & 14 \\
+SparseGPT & density & 0.016 & 0.039 & 20 & 0.022 & 0.036 & 16 \\
+\bottomrule
+\end{tabular*}
+\end{table}

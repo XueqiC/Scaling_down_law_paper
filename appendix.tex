@@ -29,15 +29,6 @@ This section holds the panels that the main text cites but does not show: the qu
 \label{fig:responses_v2_app}
 \end{figure*}
 
-\begin{figure*}[h]
-\centering
-\includegraphics[width=\textwidth]{figs/s3_validation_legend.pdf}\\[1pt]
-\begin{subfigure}[t]{2.4in}\centering\includegraphics[width=\linewidth]{figs/s3_validation_a.pdf}\subcaption{Mathematics}\end{subfigure}\hspace{0.3in}
-\begin{subfigure}[t]{2.4in}\centering\includegraphics[width=\linewidth]{figs/s3_validation_b.pdf}\subcaption{Code}\end{subfigure}
-\caption{Mathematics and code panels of Fig.~\ref{fig:rule_main}: opportunity over the best quantization candidate and regret of the selection rule and of quantization only, on the four reference models R1 to R4 (Table~\ref{tab:s3-identity}), means in nats per token over the sixteen paired budgets.}
-\label{fig:rule_main_app}
-\end{figure*}
-
 \section{Experimental Details}
 \label{sec:app_details}
 
@@ -369,7 +360,7 @@ descriptor-carrying forms were compared retrospectively; the delivered forms wer
 re-selected on all 25 trajectories by a pre-specified
 leave-one-trajectory-out rule and pre-specified for six new pools of
 $U{=}200$ at three new budgets. A linear form in the student state, fit on nine Pythia states, serves only as the math predictor for the distillation candidates of the selection rule in
-Section~\ref{sec:selection}, and enters no other relation.
+Section~\ref{sec:app_budget}, and enters no other relation.
 
 Two pre-specified checks bound the joint distillation response. A form with separate logarithmic pool
 and budget terms implies a pool-change effect flat in budget, yet for code on the 1B student that
@@ -850,7 +841,7 @@ None of the tests met its criterion, which asked for a lower error than the deve
 \subsection{Independent cross-method validation}
 \label{sec:app_s3}
 
-The confirmation of Section~\ref{sec:selection} used four references, none of which supplied a
+The confirmation of Section~\ref{sec:app_budget} used four references, none of which supplied a
 measurement to the final rule. Table~\ref{tab:s3-identity} gives the exact releases, revisions and prior use, and
 separates a new checkpoint from a new intervention on familiar weights. Each reference carried
 four pruning densities, six quantization settings, the dense model and one student distilled in
@@ -916,7 +907,7 @@ and initials that the rule now handles; the remaining student errors are wrong a
 readouts disagree by up to 0.14 in exact match on the same models, so generation accuracy is
 sensitive to the protocol, and its ordering of the candidates does not follow the loss ordering
 on every reference. Reference-answer likelihood and generation correctness are different targets, and which of them a selector optimises decides which model it recommends; the rule of
-Section~\ref{sec:selection} optimises the former, and a deployment that needs a particular answer
+Section~\ref{sec:app_budget} optimises the former, and a deployment that needs a particular answer
 format or accuracy enters that target as its own objective.
 \input{tables/p1_behaviour}
 
@@ -1066,6 +1057,29 @@ Opportunity; regret & Loss of the best feasible quantization candidate minus tha
 \rev{To test whether the state dependence of the pruning amplitude is a normalization by the dense loss, we refit Eq.~\ref{eq:power} on the three measurement-efficiency confirmations with the amplitude restricted to a constant (shape only), to the dense loss $L_{0,c}$, to parameters and tokens, or given all inputs, with the estimator, exponent grid and development grids of each confirmation unchanged (Table~\ref{tab:r1-ablation}). The dense loss alone does not reproduce the delivered accuracy on any panel, and on the Pythia half grid it is less accurate than the shape alone for mathematics and code; parameters and pretraining tokens carry most of the gain on OLMo-2 and under Wanda; and the delivered combination is the most accurate or within 0.003 nats of the most accurate for mathematics and code on every half grid. The state information goes beyond a rescaling by the baseline loss, and every input it uses is known before compression.}
 
 \revfloat{\input{tables/r1-input-ablation}}
+
+\subsection{Choosing the method under a storage budget}
+\label{sec:app_budget}
+
+\begin{figure*}[h]
+\centering
+\includegraphics[width=\textwidth]{figs/s3_validation_legend.pdf}\\[1pt]
+\begin{subfigure}[t]{1.6in}\centering\includegraphics[width=\linewidth]{figs/s3_validation_a.pdf}\subcaption{Mathematics}\end{subfigure}\hfill
+\begin{subfigure}[t]{1.6in}\centering\includegraphics[width=\linewidth]{figs/s3_validation_b.pdf}\subcaption{Code}\end{subfigure}\hfill
+\begin{subfigure}[t]{1.6in}\centering\includegraphics[width=\linewidth]{figs/s3_validation_c.pdf}\subcaption{Question answering}\end{subfigure}\hfill
+\begin{subfigure}[t]{1.6in}\centering\includegraphics[width=\linewidth]{figs/s3_validation_d.pdf}\subcaption{Largest increase}\end{subfigure}
+\caption{Choosing the method per capability removes the question-answering regret of quantization-only selection. Opportunity over the best quantization candidate and regret of the selection rule and of quantization only, on four reference models R1 to R4 (Table~\ref{tab:s3-identity}) whose outcomes the rule never used, means in nats per token over sixteen paired budgets.}
+\label{fig:rule_main}
+\end{figure*}
+
+We let predictions choose among pruning, quantization and distillation candidates under a storage budget $B$. The predictions come from the setting alone (Appendix~\ref{sec:app_methods}), so no candidate has to be built. For a reference model and a capability, the rule picks
+\begin{equation}
+(m^{*},\boldsymbol\theta_m^{*})=\arg\min_{m,\;\boldsymbol\theta_m\in\mathcal F_m(B)}\widehat L_{m,c}(\mathbf x,\boldsymbol\theta_m),
+\label{eq:selection}
+\end{equation}
+where $\mathcal F_m(B)$ holds the settings of method $m$ whose stored matrix parameters fit within $B$, and $\widehat L_{m,c}$ is the measured dense loss plus the predicted loss change. We validate the rule on four reference models whose outcomes it never used, each with twelve candidates at seventeen budgets (Appendix Table~\ref{tab:s3-identity}).
+
+We have the following observations (Fig.~\ref{fig:rule_main}). (1) Choosing per capability pays for question answering. The rule selects the distilled student in 63 of 64 cells and has a regret of 0.000 nats on three references and 0.027 on the fourth, against 0.41 to 1.84 for quantization only. (2) The gain rests on a stable difference between methods. A fixed method priority learned from development win rates reaches the same question-answering regret, 0.014 nats on the Pythia pair and 0.000 on the Gemma pair, against 0.58 and 1.12 for quantization only (Appendix Table~\ref{tab:s3-ablation}). (3) Numerical prediction pays where the best method differs from that priority (retrospective; Section~\ref{sec:app_selvalue}). The \emph{regret} of a choice is its loss minus the loss of the best candidate.
 
 \subsection{\texorpdfstring{\rev{When numerical prediction changes a selection}}{When numerical prediction changes a selection}}
 \label{sec:app_selvalue}

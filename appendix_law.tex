@@ -56,8 +56,17 @@ The rules were written down before each round. A cell is dropped only if its run
 
 Above 3 nats, the compressed models are no longer useful and the law was not tested. On question answering, the constant is not zero for compression without training, and for students the law has an average error of 0.519 nats in the second round, too large for a useful prediction. The registered tests of the first two rounds therefore cover mathematics and code. The third and fourth rounds add the tasks of Appendix~\ref{sec:app_tasks}.
 
+\subsection{One constant for all methods}
+\label{sec:app_constant}
+
+\input{tables/constant}
+
+The constant $C$ of Eq.~\ref{eq:forecast} comes from the models that we measured before the last round. Table~\ref{tab:constant} gives it by method and by strength. The methods differ little, and the strength matters more. For settings that typically cost less than 0.03 nats, the divergence nearly equals the length of the step, as the theory of small steps demands. For settings that cost 0.3 to 1 nat, it is 1.3 to 1.9 times the length. One constant is therefore right in the middle of the range, too high for mild settings and too low for strong ones. We tried to remove this error in two ways, with a form that has no constant at all and with a factor that grows with the length of the model's own step. Neither met the rule that we had fixed before computing it, so the law keeps one constant.
+
 \subsection{Forecasts of the fifth round}
 \label{sec:app_curve}
+
+\input{tables/law_curve}
 
 \input{tables/law_curve_full}
 
@@ -134,7 +143,7 @@ This form has no fitted constant and applies to question answering, where both t
 Before the fifth round, we asked how much of a method's curve one run predicts. For compression without training, we measure one setting $s_0$ and scale it by the growth of the divergence in other model families,
 \begin{equation}
 \widehat K_c(s)=K_c(s_0)\,\frac{h_c(s)}{h_c(s_0)},
-\label{eq:forecast}
+\label{eq:one_run}
 \end{equation}
 where the profile $h_c$ comes from models that were measured earlier and excludes the family of the target. For a student, we measure the checkpoint at 25\% of its training, take $\kappa_c$ from it, and scale its divergence by the square root of the median later growth in earlier families. We test this on the ten models of the second round (Table~\ref{tab:law-forecast}).
 The measured setting is density 0.7, 4 bits per channel, 4 bits in groups of 128, or 97\% of the full rank. The targets are densities 0.9, 0.8, 0.6 and 0.5, per-channel rounding at 6, 5 and 3 bits, grouped rounding at 5 and 3 bits, and ranks of 99\%, 95\% and 90\%. The rules asked for all eight tests without training and both tests for students. For students, the square root of the growth was chosen because it had the lowest error on earlier students. The students pass both tests. Without training, pruning passes both tests, per-channel rounding and low-rank truncation pass on mathematics, and grouped rounding fails on both capabilities, so one run per method does not forecast all methods. The cause is the step from setting to divergence and not the law. The law itself holds on the same models (Table~\ref{tab:law-tests}), but the growth of the divergence between two settings differs between models by more than a factor of ten under grouped rounding.
