@@ -1051,6 +1051,9 @@ $c$; $m$ & Capability (mathematics, code, question answering); compression metho
 $F_c$; $g_c$ & Sensitivity map of capability $c$, the Fisher information of the dense model on its contexts (Eq.~\ref{eq:map}); gradient of its capability loss at the dense weights \\
 $\Delta w$; $\|\Delta w\|_{F_c}$ & Step of the weights under compression; its length on the sensitivity map, $\sqrt{\Delta w^{\top}F_c\,\Delta w}$ \\
 $K_c$; $\kappa_c$ & Divergence of the compressed from the dense model on capability $c$ (Eq.~\ref{eq:kl}); constant of the law (Eq.~\ref{eq:law}) \\
+$x_c$; $k$; $C$ & Length of the step, half its squared length on the map summed over weight matrices (Eq.~\ref{eq:length}); ratio of the length of the whole step to this sum, averaged over the strengths of a method; the one constant of the forecast (Eq.~\ref{eq:forecast}) \\
+$S$; $\delta$ & Typical divergence of a setting or checkpoint, median over other model families; distance that training adds after the measured start (Eq.~\ref{eq:distance}) \\
+$K_{50}$; $b$ in Eq.~\ref{eq:score} & Divergence at which half of a benchmark score is left; exponent shared by all benchmarks \\
 $\probeset{c}$; $L_c(w)$ & Fixed probe set of capability $c$ (64 items); its capability loss, the token-weighted teacher-forced cross-entropy of the reference completions (Eq.~\ref{eq:taskloss}) \\
 $M_0$; $S_0$, $S_{\mathrm{KD}}$ & Reference model before compression; initial and distilled student \\
 Loss change $\Delta L_c$; $\delta_c$ & $L_c(\text{compressed})-L_c(M_0)$ for pruning and quantization; $L_c(S_{\mathrm{KD}})-L_c(S_0)$ for distillation. Negative values mean a more probable reference \\
