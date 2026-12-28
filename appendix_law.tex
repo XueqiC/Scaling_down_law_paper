@@ -103,9 +103,10 @@ The code release contains a small program that applies the law to any causal lan
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.8\textwidth]{figs/fig_law_legend.pdf}\\[1pt]
-\begin{subfigure}[t]{0.32\textwidth}\centering\includegraphics[width=\linewidth]{figs/fig_law_e.pdf}\caption{Step length to divergence}\end{subfigure}\hspace{0.06\textwidth}
-\begin{subfigure}[t]{0.32\textwidth}\centering\includegraphics[width=\linewidth]{figs/fig_law_f.pdf}\caption{Divergence to loss change}\end{subfigure}
-\caption{The two steps of the law on code, for the models whose calibration gap on code is below 0.35 nats. The curve in (a) has the same constants as on mathematics (Fig.~\ref{fig:law}b).}
+\begin{subfigure}[t]{0.3\textwidth}\centering\includegraphics[width=\linewidth]{figs/fig_law_e.pdf}\caption{Step length to divergence, code}\end{subfigure}\hfill
+\begin{subfigure}[t]{0.3\textwidth}\centering\includegraphics[width=\linewidth]{figs/fig_law_f.pdf}\caption{Divergence to loss change, code}\end{subfigure}\hfill
+\begin{subfigure}[t]{0.3\textwidth}\centering\includegraphics[width=\linewidth]{figs/fig_law_d.pdf}\caption{Distillation}\end{subfigure}
+\caption{The two parts of the law beyond Fig.~\ref{fig:law}. (a, b) Code, for the models whose calibration gap on code is below 0.35 nats. The line in (a) is the curve of the rounds up to the sixth, with the same constants as on mathematics. (c) The loss change of 44 students at four checkpoints each follows the same law with a nonzero constant, read from students trained on another amount of data (filled: mathematics, open: code). The column of points at the left comes from students of the two Danube models. Panels (b, c) show divergences below 3 nats, the range fixed for the tests.}
 \label{fig:law-code}
 \end{figure}
 
