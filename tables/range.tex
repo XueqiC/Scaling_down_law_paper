@@ -1,0 +1,19 @@
+\begin{table}[tb]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\caption{How far a forecast can be trusted follows from its size. Measured divergence divided by the forecast on the models measured before the last round, all families with equal weight, and share of the settings of the eight new models, in \%, between the 10\% and the 90\% quantile of the other families.}
+\label{tab:range}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Earlier models} & \multicolumn{2}{c}{New models, inside} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-6}
+Forecast in nats & 10\% & Median & 90\% & Mathematics & Code \\
+\midrule
+0.003 to 0.03 & 0.68 & 0.88 & 1.33 & 94 & 83 \\
+0.03 to 0.1 & 0.69 & 0.91 & 1.39 & 77 & 72 \\
+0.1 to 0.3 & 0.62 & 1.04 & 2.55 & 86 & 90 \\
+0.3 to 1 & 0.57 & 1.42 & 6.88 & 87 & 82 \\
+1 to 3 & 0.41 & 2.37 & 6.67 & 87 & 78 \\
+\bottomrule
+\end{tabular*}
+\end{table}

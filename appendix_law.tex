@@ -63,6 +63,24 @@ Above 3 nats, the compressed models are no longer useful and the law was not tes
 
 The constant $C$ of Eq.~\ref{eq:forecast} comes from the models that we measured before the last round. Table~\ref{tab:constant} gives it by method and by strength. The methods differ little, and the strength matters more. For settings that typically cost less than 0.03 nats, the divergence nearly equals the length of the step, as the theory of small steps demands. For settings that cost 0.3 to 1 nat, it is 1.3 to 1.9 times the length. One constant is therefore right in the middle of the range, too high for mild settings and too low for strong ones. We tried to remove this error in two ways, with a form that has no constant at all and with a factor that grows with the length of the model's own step. Neither met the rule that we had fixed before computing it, so the law keeps one constant.
 
+\subsection{How far the map reaches}
+\label{sec:app_walk}
+
+\input{tables/walk}
+
+\input{tables/range}
+
+\noindent\textbf{Walking the step.} To see where the divergence leaves the map, we apply only a part of the weight change, from 0.05 to 1, for pruning, per-channel and grouped quantization and low-rank truncation of four new models. This analysis was made after the last round. At a part of 0.05, the divergence divided by the square of the part agrees with the length $k\,x_c$ within a typical factor of 1.21 on Llama 3.2 1B, Granite 4.1 3B and Ministral 3 3B and of 1.25 on Gemma 4 12B, although the length comes from gradients of the dense model alone. The map is therefore right about small steps. Table~\ref{tab:walk} shows what follows. Up to a part of one half, the median divergence of settings with a forecast below 0.3 nats stays within 1.17 times what the map predicts. In the second half it grows faster, to 1.5 times for forecasts below 0.3 nats and to four times above. Gemma 4 12B leaves the map late and then steeply, so that keeping 99\% of the rank costs it 0.6 to 1.1 nats at forecasts below 0.3. We looked for a second quantity of the dense model that announces this growth, such as the relative change of the weights or of the outputs of each matrix, or the share of the largest hidden channel. None improved the forecast by the margin that we had fixed. On the three smaller models, keeping at most 0.3\% of the weights, those around the strongest channels, removes a median of 77\% of the divergence of low-rank truncation and strong pruning, but a step shortened to the same length by other means removes 66\%, so most of the effect is again the length.
+
+\noindent\textbf{Range of a forecast.} What remains is the size of the forecast itself. Table~\ref{tab:range} gives the range of the measured divergence around a forecast on 36 earlier families. It is narrow for mild settings and opens upwards for strong ones, with the same pattern in the median as in the walk. On the eight new models, the range of the other families holds \num{rangeMath}\% of the settings on mathematics and \num{rangeCode}\% on code, close to its nominal 80\%.
+
+\subsection{Text tokens and control tokens}
+\label{sec:app_text}
+
+\input{tables/text_tokens}
+
+Vocabularies contain entries that never stand for text, such as markers for images, tools or roles. The definition in Section~\ref{sec:setup} leaves them out for every model. In seven of the eight models of the last round, they carry at most 0.2\% of the probability on average, and leaving them out changes the divergence of compressed models by at most 1.3\% on the three models where we compared both. Gemma 4 12B is the exception. On mathematics, it gives them 4\% on average and nearly everything at some positions, mostly to the marker of an image, although only text can follow. The first steps of any fine-tuning on text remove this mass. The divergence over the full vocabulary then reads about 2 nats, while the loss of the reference answers hardly moves, and the two sides of Eq.~\ref{eq:law} seem to disagree. Over text tokens they agree again (Table~\ref{tab:text-tokens}). We found this after the last round, so all registered scores use the full vocabulary. It is the reason why the test of the loss change of students failed on mathematics in that round (Appendix~\ref{sec:app_all_tests}).
+
 \subsection{Why the forecast needs the map}
 \label{sec:app_trivial}
 
@@ -137,6 +155,8 @@ The round also tests GPTQ, AWQ, Wanda and SparseGPT on twelve models of at most 
 
 \subsection{New kinds of tasks}
 \label{sec:app_tasks}
+
+\input{tables/law_texts}
 
 \input{tables/law_tasks}
 

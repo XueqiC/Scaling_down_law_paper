@@ -1,0 +1,16 @@
+\begin{table}[tb]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\caption{The map describes small steps, and the damage of large steps grows faster. Divergence at a part of the compression step, divided by the square of this part and by the same ratio at 0.05, median over cases. A value of 1 means that the divergence still follows the map.}
+\label{tab:walk}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccccc@{}}
+\toprule
+Part of the step & 0.05 & 0.1 & 0.25 & 0.5 & 0.75 & 1 & Cases \\
+\midrule
+Forecast below 0.1 nats & 1.00 & 1.00 & 1.00 & 1.07 & 1.24 & 1.45 & 7 \\
+0.1 to 0.3 nats & 1.00 & 1.01 & 1.06 & 1.17 & 1.30 & 1.57 & 12 \\
+Above 0.3 nats & 1.00 & 1.03 & 1.16 & 1.56 & 2.29 & 4.04 & 17 \\
+Gemma 4 12B, all & 1.00 & -- & -- & 1.14 & -- & 4.40 & 12 \\
+\bottomrule
+\end{tabular*}
+\end{table}
