@@ -1,0 +1,27 @@
+\begin{table}[tb]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\caption{Distances add during training. Typical factor between the forecast and the measured divergence of a student at the end of its training, forecast from its first checkpoints. Typical values are medians over the other model families.}
+\label{tab:training}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Mathematics} & \multicolumn{3}{c}{Code} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Share of the training that is known & 1/8 & 1/4 & 1/2 & 1/8 & 1/4 & 1/2 \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{Typical values from the same training}} \\
+Typical divergence at the end & 1.76 & 1.76 & 1.76 & 2.03 & 2.03 & 2.03 \\
+Start, unchanged & 5.44 & 2.05 & 1.25 & 7.11 & 2.21 & 1.23 \\
+Start plus typical added divergence & 1.47 & 1.37 & 1.18 & 1.66 & 1.43 & 1.21 \\
+Start times typical growth & 2.31 & 1.32 & 1.07 & 2.28 & 1.40 & 1.08 \\
+Start plus typical added distance (law) & 1.46 & 1.32 & 1.12 & 1.43 & 1.35 & 1.13 \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{Typical values from the other teacher}} \\
+Typical divergence at the end & 1.97 & 1.97 & 1.97 & 2.35 & 2.35 & 2.35 \\
+Start, unchanged & 5.44 & 2.05 & 1.25 & 7.11 & 2.21 & 1.23 \\
+Start plus typical added divergence & 1.60 & 1.40 & 1.19 & 1.87 & 1.58 & 1.26 \\
+Start times typical growth & 2.31 & 1.32 & 1.07 & 2.27 & 1.46 & 1.10 \\
+Start plus typical added distance (law) & 1.51 & 1.32 & 1.12 & 1.58 & 1.47 & 1.16 \\
+\bottomrule
+\end{tabular*}
+\end{table}

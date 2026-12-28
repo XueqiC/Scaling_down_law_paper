@@ -1,0 +1,27 @@
+\begin{table}[tb]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\caption{One curve links the divergence to the score, for all methods without training. Mean absolute error of the predicted score, own model left out, from the measured divergence. In the second column, the constants are also fitted without the method that is predicted.}
+\label{tab:score-link}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llcccc@{}}
+\toprule
+Method & Benchmark & Law & Method left out & Setting alone & Unchanged \\
+\midrule
+Pruning & GSM8K & 0.041 & 0.045 & 0.098 & 0.208 \\
+ & MBPP & 0.044 & 0.043 & 0.083 & 0.225 \\
+ & TriviaQA & 0.043 & 0.043 & 0.101 & 0.226 \\
+\midrule
+Quantization & GSM8K & 0.045 & 0.045 & 0.102 & 0.246 \\
+ & MBPP & 0.038 & 0.039 & 0.116 & 0.232 \\
+ & TriviaQA & 0.040 & 0.039 & 0.106 & 0.233 \\
+\midrule
+Low-rank truncation & GSM8K & 0.038 & 0.038 & 0.173 & 0.329 \\
+ & MBPP & 0.036 & 0.035 & 0.170 & 0.323 \\
+ & TriviaQA & 0.043 & 0.043 & 0.162 & 0.336 \\
+\midrule
+All methods & GSM8K & 0.042 & 0.043 & 0.116 & 0.252 \\
+ & MBPP & 0.040 & 0.039 & 0.117 & 0.250 \\
+ & TriviaQA & 0.041 & 0.041 & 0.117 & 0.254 \\
+\bottomrule
+\end{tabular*}
+\end{table}

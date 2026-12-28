@@ -63,6 +63,36 @@ Above 3 nats, the compressed models are no longer useful and the law was not tes
 
 The constant $C$ of Eq.~\ref{eq:forecast} comes from the models that we measured before the last round. Table~\ref{tab:constant} gives it by method and by strength. The methods differ little, and the strength matters more. For settings that typically cost less than 0.03 nats, the divergence nearly equals the length of the step, as the theory of small steps demands. For settings that cost 0.3 to 1 nat, it is 1.3 to 1.9 times the length. One constant is therefore right in the middle of the range, too high for mild settings and too low for strong ones. We tried to remove this error in two ways, with a form that has no constant at all and with a factor that grows with the length of the model's own step. Neither met the rule that we had fixed before computing it, so the law keeps one constant.
 
+\subsection{Why the forecast needs the map}
+\label{sec:app_trivial}
+
+\input{tables/trivial}
+
+\noindent\textbf{Simpler quantities.} A forecast could also use quantities of the weights that need no gradient. Table~\ref{tab:trivial} compares them with the length on the sensitivity map, on the 47 earlier models for which we stored the size of the weight change, 340 forecasts on mathematics and 284 on code. All forecasts have the same form and use the same models. The setting alone misses the divergence by a factor of about 3, and neither the number of parameters nor the size of the weight change improves on this by more than a tenth. With the length on the map, the factor falls to 1.48 and 1.66. Models thus differ less in how far their weights move than in how strongly their outputs respond, and the map measures this response.
+
+\input{tables/twins}
+
+\noindent\textbf{Twins with the same function.} An intervention supports this reading. Multiplying the rows of one matrix and dividing the matching columns of the next by the same factors leaves every output of a model unchanged, a symmetry that quantization methods use to equalize weights \citep{nagel2019data}. We built three such twins for each of 16 models, two with random factors and one with equalized norms, and compressed them with five settings. A twin has the behavior, the size and the training of the original, so a forecast from any of these predicts the same damage. The measured divergence of the twin is between 0.25 and 54 times that of the original on mathematics and between 0.22 and 64 times on code. The length on the map follows this change with a correlation of 0.94 and 0.91 (Table~\ref{tab:twins}). The relative change of the twin's own weights does not reveal it and does worse than a forecast of no change. It becomes informative only when the rescaling is known and undone, and it then stays behind the map on both capabilities. How much a compression costs is therefore a property of the way in which a function is written into the weights, and two models with equal behavior can differ in it widely.
+
+\subsection{Ways to continue a training run}
+\label{sec:app_distances}
+
+\input{tables/training}
+
+Eq.~\ref{eq:forecast_training} is one of several rules that forecast the end of a training run from its start. Table~\ref{tab:training} compares them on the students of 31 models from 19 families, each trained with two teachers and two amounts of data. The typical divergence at the end ignores the run and misses by a factor of 1.8 to 2.0. After an eighth of the training, the start is much smaller than the end. Multiplying it by the typical growth amplifies everything that is unusual about the start and gives a factor of 2.3. Adding the typical distance gives 1.46 and 1.43, and 1.51 and 1.58 when the typical values come from the other teacher, whose students were trained on different completions. Adding divergences instead of distances is nearly as good on mathematics and less accurate on code. From half of the training on, little distance is left, and every rule that uses the start stays within a factor of 1.3. Multiplication is then slightly more accurate than addition. The law adds distances because this one rule serves every start and has no fitted constant.
+
+\subsection{From the divergence to a benchmark score}
+\label{sec:app_score_link}
+
+\input{tables/score_link}
+
+The constants of Eq.~\ref{eq:score} come from ten earlier models with nine settings of pruning, quantization and low-rank truncation, each scored on 128 items per benchmark. The exponent is $b=1.73$, and half of the score is left at a divergence $K_{50}$ of 0.23 nats on GSM8K, 0.34 on MBPP and 0.95 on TriviaQA. Table~\ref{tab:score-link} predicts the score of each model with constants from the other nine. The average error is 0.04 on all three benchmarks, of which the sampling noise of 128 items alone accounts for about 0.02. The error does not grow when the predicted method is left out of the fit as well, so a curve measured under pruning also serves quantization. The curve is not meant for students. Training on the completions of a teacher can raise a score, as it did for about a quarter of our students on GSM8K and MBPP, and there the assumption of an unchanged score is more accurate than the curve.
+
+\subsection{A tool for the forecast}
+\label{sec:app_tool}
+
+The code release contains a small program that applies the law to any causal language model. It needs the uncompressed model, a file with prompts and reference completions of the task, and either the name and strengths of a method or the compressed weights themselves. It reads none of our measurements except the constants of the law. For every setting it reports the length $x_c$, the factor $k$ and the forecast divergence with its typical error, which without training is also the forecast loss change. A second command turns a divergence into a score on the three benchmarks of Appendix~\ref{sec:app_score_link}, and a third continues a training run from the divergence at one of its checkpoints and the typical divergences at both ends, which the user supplies. Because gradients can be wrong without any visible sign, a fourth command compares the length with the exact divergence at a small fraction of the step. The forecast costs one backward pass per text for all settings of a method, as long as their weight changes fit in memory together. A user with a single candidate should compress and measure it directly. The forecast pays off when many settings, mixtures of tasks or a storage limit have to be compared.
+
 \subsection{Forecasts of the fifth round}
 \label{sec:app_curve}
 
