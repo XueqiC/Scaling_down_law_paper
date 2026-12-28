@@ -6,16 +6,16 @@
 F_c=\mathbb E_{h\sim c}\,\mathbb E_{y\sim p_{w_0}(\cdot\mid h)}\big[s_h(y)\,s_h(y)^{\top}\big],
 \label{eq:map}
 \end{equation}
-where $s_h(y)=\nabla_{w}\log p_{w_0}(y\mid h)$. The token $y$ is drawn from the model itself, so the map belongs to the model and needs no reference answer. It gives every weight change $\Delta w$ a length $\|\Delta w\|_{F_c}=\sqrt{\Delta w^{\top}F_c\,\Delta w}$ \citep{amari1998natural}, which is large along the directions to which the behavior is sensitive and near zero along the others. The maps of different capabilities cover the same parameters and overlap. A benchmark is only a probe that supplies contexts (Appendix~\ref{sec:app_map}), and we use one fixed prompt format per benchmark. As examples we study mathematical reasoning (Math), code generation (Code) and multi-hop question answering (QA), probed by MATH-500 \citep{hendrycks2021math,lightman2023verify}, MBPP \citep{austin2021program} and 2WikiMultihopQA \citep{ho2020constructing}.
+where $s_h(y)=\nabla_{w}\log p_{w_0}(y\mid h)$. The token $y$ is drawn from the model itself, so the map belongs to the model and needs no reference answer. It gives every weight change $\Delta w$ a length $\|\Delta w\|_{F_c}=\sqrt{\Delta w^{\top}F_c\,\Delta w}$ \citep{amari1998natural}, which is large along the directions to which the behavior is sensitive and near zero along the others. A benchmark is only a probe that supplies contexts (Appendix~\ref{sec:app_map}), and we use one fixed prompt format per benchmark. As examples we study mathematical reasoning (Math), code generation (Code) and multi-hop question answering (QA), probed by MATH-500 \citep{hendrycks2021math,lightman2023verify}, MBPP \citep{austin2021program} and 2WikiMultihopQA \citep{ho2020constructing}.
 
 \noindent\textbf{Capability loss.} We read the state of a capability from a fixed probe set $\probeset{c}$ of 64 prompts with reference completions, drawn once from a held-out split of its benchmark. The capability loss is the cross-entropy of the completions given their prompts, averaged over completion tokens:
 \begin{equation}
 \Lc{c}(w)=\frac{1}{T_c}\sum_{(x,y)\in\probeset{c}}\sum_{t=1}^{|y|}-\log p_w\!\left(y_t\mid x,y_{<t}\right),
 \label{eq:taskloss}
 \end{equation}
-where $T_c$ is the number of completion tokens in $\probeset{c}$. We use the loss as the target because it changes smoothly where the accuracy of small models is near zero (Appendix~\ref{sec:app_accuracy} repeats the main test with accuracy).
+where $T_c$ is the number of completion tokens in $\probeset{c}$. The loss changes smoothly where the accuracy of small models is near zero (Appendix~\ref{sec:app_accuracy} repeats the main test with accuracy).
 
-\noindent\textbf{Loss change.} Compression turns the dense model $M_0$ into a compressed model $M$. The loss change, or \emph{response}, of capability $c$ is $\Delta L_c=\Lc{c}(M)-\Lc{c}(M_0)$, in nats per token of the model's own tokenizer, so losses of different tokenizers are never compared. A positive $\Delta L_c$ means that the capability degrades, and a negative one that the reference completion has become more probable. For distillation, the loss change $\delta_c=\Lc{c}(S_{\mathrm{KD}})-\Lc{c}(S_0)$ compares a trained student $S_{\mathrm{KD}}$ with the initial student $S_0$ it started from.
+\noindent\textbf{Loss change.} Compression turns the dense model $M_0$ into a compressed model $M$. The loss change, or \emph{response}, of capability $c$ is $\Delta L_c=\Lc{c}(M)-\Lc{c}(M_0)$, in nats per token of the model's own tokenizer, so losses of different tokenizers are never compared. For distillation, the loss change $\delta_c=\Lc{c}(S_{\mathrm{KD}})-\Lc{c}(S_0)$ compares a trained student $S_{\mathrm{KD}}$ with the initial student $S_0$ it started from.
 
 \noindent\textbf{Output divergence.} We compare the outputs of the two models on the same texts. The divergence of capability $c$ is the KL divergence of the compressed model $q$ from the dense model $p$, averaged over the same completion tokens as the loss:
 \begin{equation}
@@ -24,8 +24,8 @@ K_c=\frac{1}{T_c}\sum_{(x,y)\in\probeset{c}}\sum_{t=1}^{|y|}\mathrm{KL}\big(p(\c
 \end{equation}
 For distillation, $p$ is the initial student $S_0$. A capability is what the model does on text, so losses, divergences and maps are taken over text tokens: vocabulary entries that the tokenizer reserves for control, such as image or role markers, are left out and the rest is renormalized. For most models these entries carry almost no probability, but training can remove a large mass from them without any change in the text (Appendix~\ref{sec:app_text}).
 
-\noindent\textbf{Notation.} We describe a checkpoint by its non-embedding parameter count $N_0$, its pretraining token count $D_0$ and its dense loss $L_{0,c}=\Lc{c}(M_0)$, written together as $\mathbf x$. Pruning keeps a fraction $d$ of the weights, the \emph{density}. Quantization stores weights at $b$ bits with one scale per output channel or per group of $g$ weights. Low-rank truncation keeps a fraction $r$ of the singular directions of every hidden linear layer. Distillation trains a student for $T$ supervised tokens. Appendix Table~\ref{tab:notation} lists every symbol.
+\noindent\textbf{Notation.} Pruning keeps a fraction $d$ of the weights, the \emph{density}. Quantization stores weights at $b$ bits with one scale per output channel or per group of $g$ weights. Low-rank truncation keeps a fraction $r$ of the singular directions of every hidden linear layer. Distillation trains a student for $T$ supervised tokens. Appendix Table~\ref{tab:notation} lists every symbol.
 
 \begin{problem}[Capability scaling-down prediction]
-Given a checkpoint $\mathbf x$, a compression method $m$ with setting $\boldsymbol\theta_m$ and a capability $c$, our goal is to predict the loss change $\Delta L_c$ before the compressed model is run.
+Given a dense model $M_0$, a compression method with its setting and a capability $c$, our goal is to predict the loss change $\Delta L_c$ before the compressed model is run.
 \end{problem}

@@ -102,6 +102,8 @@ Eq.~\ref{eq:forecast_training} is one of several rules that forecast the end of 
 \subsection{From the divergence to a benchmark score}
 \label{sec:app_score_link}
 
+\input{tables/forecast_scores}
+
 \input{tables/score_link}
 
 The constants of Eq.~\ref{eq:score} come from ten earlier models with nine settings of pruning, quantization and low-rank truncation, each scored on 128 items per benchmark. The exponent is $b=1.73$, and half of the score is left at a divergence $K_{50}$ of 0.23 nats on GSM8K, 0.34 on MBPP and 0.95 on TriviaQA. Table~\ref{tab:score-link} predicts the score of each model with constants from the other nine. The average error is 0.04 on all three benchmarks, of which the sampling noise of 128 items alone accounts for about 0.02. The error does not grow when the predicted method is left out of the fit as well, so a curve measured under pruning also serves quantization. The curve is not meant for students. Training on the completions of a teacher can raise a score, as it did for about a quarter of our students on GSM8K and MBPP, and there the assumption of an unchanged score is more accurate than the curve.

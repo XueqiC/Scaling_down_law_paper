@@ -1,20 +1,20 @@
 \begin{table}[tb]
 \centering\small
 \setlength{\tabcolsep}{3pt}
-\caption{How far can this model be compressed? Mean error of the strongest setting that keeps the divergence below 0.1 nats per token, in units of the setting: density, bits, or share of the rank. Law: read from the forecast of Eq.~\ref{eq:forecast}, own family left out. One limit: the same limit for every model, from the typical divergence of the setting. A model enters if its measured limit lies inside the range of settings, 14 to 80 earlier models and 2 to 8 of the eight new ones per method, fewest for low-rank truncation.}
+\caption{How far can this model be compressed? Mean error of the strongest setting that keeps the divergence below 0.1 nats per token, in units of density, bits or share of the rank, on the eight new models. Law: read from the forecast of Eq.~\ref{eq:forecast}. One: the same limit for every model. Per method, 2 to 8 models have their limit inside the range of settings, fewest for low-rank truncation.}
 \label{tab:limit}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llcccccccc@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}
 \toprule
- &  & \multicolumn{2}{c}{Mathematics, earlier models} & \multicolumn{2}{c}{Code, earlier models} & \multicolumn{2}{c}{Mathematics, new models} & \multicolumn{2}{c}{Code, new models} \\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(l){9-10}
-Method & Unit & Law & One limit & Law & One limit & Law & One limit & Law & One limit \\
+ & \multicolumn{2}{c}{Mathematics} & \multicolumn{2}{c}{Code} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Method & Law & One & Law & One \\
 \midrule
-Pruning & density & 0.024 & 0.050 & 0.025 & 0.065 & 0.019 & 0.044 & 0.021 & 0.035 \\
-Per-channel quantization & bits & 0.22 & 0.41 & 0.20 & 0.46 & 0.14 & 0.41 & 0.09 & 0.27 \\
-Grouped quantization & bits & 0.16 & 0.37 & 0.17 & 0.48 & 0.11 & 0.27 & 0.10 & 0.20 \\
-Low-rank truncation & rank & 0.012 & 0.031 & 0.025 & 0.032 & 0.019 & 0.027 & 0.026 & 0.016 \\
-Wanda & density & 0.032 & 0.040 & 0.044 & 0.027 & 0.035 & 0.035 & 0.025 & 0.038 \\
-SparseGPT & density & 0.016 & 0.039 & 0.022 & 0.036 & 0.034 & 0.033 & 0.029 & 0.024 \\
+Pruning & 0.019 & 0.044 & 0.021 & 0.035 \\
+Per-channel quantization & 0.14 & 0.41 & 0.09 & 0.27 \\
+Grouped quantization & 0.11 & 0.27 & 0.10 & 0.20 \\
+Low-rank truncation & 0.019 & 0.027 & 0.026 & 0.016 \\
+Wanda & 0.035 & 0.035 & 0.025 & 0.038 \\
+SparseGPT & 0.034 & 0.033 & 0.029 & 0.024 \\
 \bottomrule
 \end{tabular*}
 \end{table}
