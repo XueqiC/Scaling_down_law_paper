@@ -57,7 +57,7 @@ Each law rests on an observation about its own method: the collapse for pruning 
 \[
 \widehat L_{m,c}=L_{0,c}+\widehat{\Delta}_{m,c}(\mathbf x,\boldsymbol\theta_m).
 \]
-The setting $\boldsymbol\theta_m$ is the density $d$ for pruning, the bit width $b$ and group size $g$ for quantization, and the budget $T$ and pool $D_U$ for distillation. A law reads the checkpoint inputs $\mathbf x$ only where they lowered the development error, and it uses the setting alone elsewhere.
+The setting $\boldsymbol\theta_m$ is the density $d$ for pruning, the bit width $b$ and group size $g$ for quantization, and the budget $T$ and pool $D_U$ for distillation. The checkpoint is described by $\mathbf x=(N_0,D_0,L_{0,c})$, its number of parameters, its number of pretraining tokens and its dense loss on the capability. A law reads these inputs only where they lowered the development error, and it uses the setting alone elsewhere.
 
 \subsection{Pruning law}
 \label{sec:law_prune}
