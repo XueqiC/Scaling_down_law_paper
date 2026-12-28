@@ -1,0 +1,36 @@
+\begin{table}[tb]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\caption{The divergence is known before compression, for new models and new methods. Error: typical factor between the forecast and the measured divergence, 1 for a perfect forecast. Setting: the same for the typical divergence of the setting on other model families, for a new method that of the nearest setting measured so far. Within 2: share of forecasts, in \%, that lie within a factor of two. Models: number on which the law beats the setting. All rows use the same constant. Settings: number of settings that typically cost between 0.003 and 1 nat. The rows with a test letter were fixed in advance as tests, and $\times$ marks a failed one (Appendix~\ref{sec:app_registration}).}
+\label{tab:forecast}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccccccc@{}}
+\toprule
+ & & \multicolumn{4}{c}{Mathematics} & \multicolumn{4}{c}{Code} \\
+\cmidrule(lr){3-6}\cmidrule(l){7-10}
+Method & Settings & Error & Setting & Within 2 & Models & Error & Setting & Within 2 & Models \\
+\midrule
+\multicolumn{10}{l}{\textit{Without training, from the dense model}} \\
+Pruning & 4 & 1.79 & 4.88 & 71 & 5/7 & 1.93 & 4.34 & 71 & 6/7 \\
+Per-channel quantization & 3 & 1.33 & 2.72 & 95 & 6/7 & 1.31 & 2.52 & 95 & 5/7 \\
+Grouped quantization & 3 & 1.31 & 2.55 & 93 & 6/7 & 1.18 & 2.15 & 100 & 6/7 \\
+Low-rank truncation & 4 & 2.40 & 7.42 & 39 & 6/7 & 2.89 & 7.10 & 32 & 5/7 \\
+GPTQ & 2 & 1.32 & 2.17 & 94 & 8/8 & 1.49 & 1.80 & 94 & 4/8 \\
+AWQ & 2 & 1.35 & 1.87 & 94 & 7/8 & 1.24 & 1.49 & 94 & 5/8 \\
+Wanda & 4 & 1.32 & 1.69 & 97 & 4/8 & 1.38 & 1.99 & 92 & 6/8 \\
+SparseGPT & 4 & 1.35 & 1.45 & 87 & 4/8 & 1.32 & 1.49 & 96 & 3/8 \\
+All eight (A) & 26 & 1.48 & 2.63 & 82 & 7/8 & 1.59 & 2.65 & 81 & 7/8 \\
+\midrule
+\multicolumn{10}{l}{\textit{Methods never measured before, from the dense model}} \\
+NF4 and FP4 number formats & 2 & 1.29 & 2.14 & 100 & 6/8 & 1.20 & 2.79 & 100 & 8/8 \\
+One of four weights removed & 1 & 1.41 & 4.04 & 88 & 7/8 & 1.32 & 3.20 & 100 & 7/8 \\
+Pruning, then quantization & 2 & 1.81 & 4.60 & 75 & 6/8 & 1.65 & 3.99 & 88 & 7/8 \\
+All new methods (N) & 5 & 1.50 & 3.30 & 88 & 8/8 & 1.39 & 3.31 & 95 & 8/8 \\
+\midrule
+\multicolumn{10}{l}{\textit{Distillation, from the start of training}} \\
+Start of another run (E) & 15 & 1.37 & 2.45 & 95 & 6/8 & 1.30 & 2.26 & 98 & 6/8 \\
+Start of the same run (G) & 12 & 1.32 & 2.32 & 96 & 8/8 & 1.29 & 2.09 & 97 & 7/8 \\
+Same run, new teacher (H) & 12 & 1.33 & 2.67 & 92 & 8/8 & 1.36 & 2.29 & 95 & 8/8 \\
+Another learning rate (R) & 2 & 1.35 & 1.68 & 88 & 7/8 & 1.39 & 1.60 & 94 & 6/8 \\
+\bottomrule
+\end{tabular*}
+\end{table}
