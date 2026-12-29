@@ -1,6 +1,6 @@
 \section{Conclusion}
 \label{sec:learned}
 
-One quantity decides what pruning, quantization, low-rank truncation and distillation cost: how far they move the outputs of the model on the texts of a task. Without training, this divergence is the length of the step on the sensitivity map of the dense model, times one constant for all methods. With training, distances add, so the start of a run tells its end. The divergence then gives the loss of the capability and the benchmark score. The cost of compression can therefore be read from the dense model, also for new methods. The law also has limits. Forecasts beyond 0.3 nats tend to be too low, the second part is established below 3 nats and for tasks with a small calibration gap, and the score curve does not cover students.
+One quantity decides what compression costs, whatever the method: how far it moves the outputs of the model on the texts of a task. Without training, this divergence is the length of the step on the map of the dense model, times one constant. With training, distances add. The divergence then gives the capability loss and the benchmark score. The law also has limits. Forecasts beyond 0.3 nats tend to be too low, the second part needs a small calibration gap and a divergence below 3 nats, a training run is measured after its student has moved, and the score curve leaves out students.
 
 \phantomsection\label{sec:learned_end}
