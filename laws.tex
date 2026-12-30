@@ -28,10 +28,10 @@ For small steps this length is the divergence itself, because the Fisher informa
 
 \noindent\textbf{Distances add during training.} Training chooses its step from data, so $\Delta w$ is unknown in advance, but a short run shows how far the student has moved. For small steps, $\sqrt{2K_c}$ is the length of the way from the initial student. A run that continues in a similar direction adds to this length, and we take the added distance from other models:
 \begin{equation}
-\delta=\max\!\big(0,\sqrt{S^{\mathrm{end}}}-\sqrt{S^{\mathrm{start}}}\big),
+\delta=p\,\max\!\big(0,\sqrt{S^{\mathrm{end}}}-\sqrt{S^{\mathrm{start}}}\big),
 \label{eq:distance}
 \end{equation}
-where $S$ is the typical divergence at a checkpoint, the median over students of other model families that were trained in the same way. Other rules are less reliable at an early start (Appendix~\ref{sec:app_distances}). The start can be any checkpoint at which the student has moved, with a divergence of at least a third of the typical one. A run with a smaller start is measured again at its half. One short run also serves other amounts of data and other teachers. A higher learning rate multiplies the final divergence by the ratio of the rates.
+where $S$ is the typical divergence at a checkpoint, the median over students of other model families that were trained in the same way. An early start does not show the pace $p$ of a run yet, so $p=1$. From half of the run on, $p^2=K_c^{\mathrm{start}}/S^{\mathrm{start}}$ (Appendix~\ref{sec:app_distances}). The start must have moved, with a divergence of at least a third of the typical one. A run with a smaller start is measured again at its half. One short run also serves other amounts of data and other teachers. A higher learning rate multiplies the final divergence by the ratio of the rates.
 
 \subsection{From the Divergence to the Loss and the Score}
 \label{sec:law_kappa}
@@ -41,7 +41,7 @@ where $S$ is the typical divergence at a checkpoint, the median over students of
 K_c\approx\tfrac12\,\|\Delta w\|_{F_c}^{2},\qquad \kappa_c\approx-\,\frac{g_c^{\top}\Delta w}{\|\Delta w\|_{F_c}}.
 \label{eq:geometry}
 \end{equation}
-So $\sqrt{2K_c}$ in Eq.~\ref{eq:law} is the length of the step, and the constant tells how steeply the step descends the capability loss. It is zero if the step is unrelated to the gradient. It depends on the direction of the step and not on its length, so one constant can serve several settings.
+So $\sqrt{2K_c}$ in Eq.~\ref{eq:law} is the length of the step, and the constant tells how steeply the step descends the capability loss. It is zero if the step is unrelated to the gradient. It depends on the direction of the step and not on its length, so it can serve several settings.
 
 \noindent\textbf{Steps of any size.} The relation between divergence and loss does not need small steps. At one token position, let $p$ be the next-token distribution of the dense model, $q$ that of the compressed model, and $\pi$ the distribution from which the reference is drawn. With $d(y)=\log q(y)-\log p(y)$, the expected loss change is $-\mathbb E_{\pi}[d]$ and the divergence is $-\mathbb E_{p}[d]$. Their difference is
 \begin{equation}
@@ -56,7 +56,7 @@ a_\pi=K-\Delta L=\sum_{y}\big(\pi(y)-p(y)\big)\,d(y).
 
 Statement (ii) means $\kappa_c=0$ for any method and any step, because $q$ enters only through $d$. This is why one line serves methods whose steps have nothing in common. Statement (iii) limits the constant. For small steps $K\approx\mathrm{Var}_p(d)/2$, so $\kappa_c=a_\pi/\sqrt{2K}$ is at most $\sqrt{\chi^2(\pi\,\|\,p)}$ in size, a limit that belongs to the references and the dense model alone (Appendix~\ref{sec:app_law}).
 
-\noindent\textbf{The constant without training.} We set $\kappa_c=0$ for pruning, quantization and low-rank truncation, so nothing is fitted and the predicted loss change is the divergence itself. Real references never follow a model exactly, so this is an empirical claim. A weaker condition is enough for it: the step must be unrelated to the loss gradient $g_c$ on average. These methods choose the step from the weights or from activations on general text, which have no reason to follow this gradient.
+\noindent\textbf{The constant without training.} We set $\kappa_c=0$ for pruning, quantization and low-rank truncation, so nothing is fitted and the predicted loss change is the divergence itself. Real references never follow a model exactly, so this is an empirical claim. A weaker condition is enough for it: the step must be unrelated to the loss gradient $g_c$ on average. These methods choose the step from the weights or from activations on general text, which have no reason to follow it.
 
 \noindent\textbf{The constant of a student.} Training moves the student down the loss on the completions of the teacher, which can go down or up the loss of a capability. The constant is then nonzero and takes either sign. We assume that students of the same starting model and teacher share it, so a new student takes $\kappa_c$ from students that were trained on a different amount of data. The derivation does not imply this, and Section~\ref{sec:law_tests} tests it. From half of a run on, its own checkpoint gives $\kappa_c$ more precisely.
 

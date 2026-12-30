@@ -19,7 +19,7 @@ The output of the model provides one. We compare each compressed model with its 
 \label{fig:own_text}
 \end{figure}
 
-Question answering does not follow the line. Its loss often rises much less than the divergence, and in many cases it falls (Fig.~\ref{fig:own_text}a). We trace the break to the reference answers rather than to the method. When we replace the reference answers by answers that the dense model itself generates, the same compressed models return to the line, and the mean distance from it shrinks from 1.05 to 0.02 nats (Fig.~\ref{fig:own_text}b). The dense models give the reference answers of our question-answering probes a loss of about 5 nats per token, about 3 nats above the entropy of their own predictions. On mathematics and code, the median difference is at most 0.3 nats. Section~\ref{sec:law_main} explains why this agreement decides whether the law holds.
+Question answering does not follow the line. Its loss often rises much less than the divergence, and in many cases it falls (Fig.~\ref{fig:own_text}a). We trace the break to the reference answers rather than to the method. When we replace the reference answers by answers that the dense model itself generates, the same compressed models return to the line, and the mean distance from it shrinks from 1.05 to 0.02 nats (Fig.~\ref{fig:own_text}b). The dense models give the reference answers of our question-answering probes a loss of about 5 nats per token, about 3 nats above the entropy of their own predictions. On mathematics and code, the median difference is at most 0.3 nats. Section~\ref{sec:law_kappa} explains why this agreement decides.
 
 \subsection{From Setting to Divergence}
 \label{sec:reach}
