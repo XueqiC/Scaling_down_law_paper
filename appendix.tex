@@ -6,12 +6,12 @@ This section derives the two parts of the cost (Eq.~\ref{eq:split}), the law (Eq
 \subsection{The Two Parts of the Cost}
 \label{sec:app_proof}
 
-Let $h\sim c$ be a context, $A\sim p(\cdot\mid h)$ an action of the original model, and $z$ the last hidden state of the compressed model, which is a function of $h$. The compressed model reads its action $q(\cdot\mid z)$ from this state. We write $p(\cdot\mid z)=\mathbb E[p(\cdot\mid h)\mid z]$ for the mean action of the original model over the contexts that share the state. Adding and subtracting $\log p(y\mid z)$ gives
+Let $h\sim c$ be a context, $A\sim p(\cdot\mid h)$ an action of the original model, and $z$ the hidden states of the compressed model at some depth, for all positions of the context. They are a function of $h$, and the blocks above compute the action $q(\cdot\mid z)$ of the compressed model from them. We write $p(\cdot\mid z)=\mathbb E[p(\cdot\mid h)\mid z]$ for the mean action of the original model over the contexts that share these states. Adding and subtracting $\log p(y\mid z)$ gives
 \begin{align}
 K_c&=\mathbb E_{h}\sum_y p(y\mid h)\log\frac{p(y\mid h)}{p(y\mid z)}+\mathbb E_{h}\sum_y p(y\mid h)\log\frac{p(y\mid z)}{q(y\mid z)}\nonumber\\
 &=I(A;h\mid z)+\mathbb E_z\,\mathrm{KL}\big(p(\cdot\mid z)\,\|\,q(\cdot\mid z)\big).
 \end{align}
-The first term is a conditional mutual information because $z$ is a function of $h$, so that $p(\cdot\mid h,z)=p(\cdot\mid h)$. In the second term, averaging $p(y\mid h)$ over the contexts that share $z$ gives $p(y\mid z)$. If no two contexts share a state, $z$ determines $h$, the first term is zero, and the cost consists of the second term alone.
+The first term is a conditional mutual information because $z$ is a function of $h$, so that $p(\cdot\mid h,z)=p(\cdot\mid h)$. In the second term, averaging $p(y\mid h)$ over the contexts that share $z$ gives $p(y\mid z)$. If no two contexts share their states, $z$ determines $h$, the first term is zero, and the cost consists of the second term alone. It is enough to check the last state of the last position, because it is a function of the states at every depth. If it differs between two contexts, all states below differ as well.
 
 \subsection{The Law}
 \label{sec:app_second_order}
@@ -27,9 +27,9 @@ The expansion says nothing about its own range. We therefore treat the range as 
 \subsection{Size, Sensitivity and Alignment}
 \label{sec:app_alignment}
 
-\noindent\textbf{Random noise.} Let the entries of $\Delta w_l$ be independent with mean zero and variance $\sigma_l^2=\|\Delta w_l\|^2/n_l$. Then $\mathbb E[\Delta w_l^{\top}F_{c,l}\,\Delta w_l]=\sigma_l^2\,\mathrm{tr}(F_{c,l})$, and different matrices do not interact. Summed over the matrices, this is the reference cost in Eq.~\ref{eq:alignment}, so that $a_c=1$ for noise. The errors of fine rounding behave nearly like independent noise. With $b$ bits, their variance is proportional to the squared step size, $(2^{b-1}-1)^{-2}$, so one bit less multiplies the cost by 4.1 to 4.6 between 6 and 3 bits. The measured factors lie between 4.0 and 4.7.
+\noindent\textbf{Random noise.} Let the entries of $\Delta w_l$ be independent with mean zero and variance $\sigma_l^2=\|\Delta w_l\|^2/n_l$. Then $\mathbb E[\Delta w_l^{\top}F_{c,l}\,\Delta w_l]=\sigma_l^2\,\mathrm{tr}(F_{c,l})$, and different matrices do not interact. Summed over the matrices, this is the reference cost in Eq.~\ref{eq:alignment}, so that $a_c=1$ for noise. The errors of fine rounding behave nearly like independent noise. With $b$ bits, their variance is proportional to the squared step size, $(2^{b-1}-1)^{-2}$, so each bit less multiplies the cost by 4.1 to 4.6 from 8 down to 4 bits. Where the cost stays below 0.1 nats, the measured medians over models lie between 4.0 and 4.7. Coarser rounding leaves the range of the law, and its cost grows faster.
 
-\noindent\textbf{States and gradients.} A weight matrix $W$ reads a state $z$ and writes $u=Wz$. With $s_u=\nabla_u\log p(y\mid h)$, a change $D$ of the matrix changes the log-probability by $s_u^{\top}Dz$, and its quadratic form is $\mathbb E[(s_u^{\top}Dz)^2]$. If $s_u$ and $z$ are treated as independent, this is $\mathrm{tr}(G\,D\,A\,D^{\top})$ with the second moments $A=\mathbb E[zz^{\top}]$ and $G=\mathbb E[s_us_u^{\top}]$, the Kronecker form of the Fisher information \citep{martens2015optimizing}. The cost is high if the rows of $D$ point to strong directions of $A$ or its columns to strong directions of $G$. A gradient of a training loss with respect to $W$ is a sum of products of a back-propagated gradient and a state. Training thus writes its changes along strong directions of both matrices.
+\noindent\textbf{States and gradients.} A weight matrix $W$ reads a state $z_\tau$ and writes $u_\tau=Wz_\tau$ at every position $\tau$ of the context. With $s_{u_\tau}=\nabla_{u_\tau}\log p(y\mid h)$, a change $D$ of the matrix changes the log-probability by $\sum_\tau s_{u_\tau}^{\top}Dz_\tau$. For the picture of reading and writing, we neglect the products between different positions, so that one position contributes $\mathbb E[(s_u^{\top}Dz)^2]$. If $s_u$ and $z$ are treated as independent, this is $\mathrm{tr}(G\,D\,A\,D^{\top})$ with the second moments $A=\mathbb E[zz^{\top}]$ and $G=\mathbb E[s_us_u^{\top}]$, the Kronecker form of the Fisher information \citep{martens2015optimizing}. The cost is high if the rows of $D$ point to strong directions of $A$ or its columns to strong directions of $G$. A gradient of a training loss with respect to $W$ is a sum of products of a back-propagated gradient and a state. Training thus writes its changes along strong directions of both matrices.
 
 \noindent\textbf{Measured factors.} We separate three parts of the alignment on ten models. The first part is the gain from the directions that the change reads. We compare the change with one whose written directions are scrambled by a random rotation. The second part is the gain from the directions that it writes, measured the other way round. The third part is the gain from acting together, which we obtain by giving every matrix a random sign. For students, the medians are \num{dvGainRead}, \num{dvGainWrite} and \num{dvGainTogether}. The product of the three parts gives the whole alignment within a typical factor of \num{dvProduct} over all methods, although the whole ranges from below one to several hundred. The median alignment is \num{dvGainQuant} for rounding, \num{dvGainPrune} for pruning, \num{dvGainRank} for low-rank truncation and \num{dvGainStudent} for distillation (Fig.~\ref{fig:why}a).
 
@@ -38,17 +38,21 @@ The expansion says nothing about its own range. We therefore treat the range as 
 
 For one position, $\sum_y(\pi(y)-p(y))\,\delta(y)=\mathbb E_\pi[\delta]-\mathbb E_p[\delta]$. With $\Delta L_c=-\mathbb E[\mathbb E_\pi[\delta]]$ and $K_c=-\mathbb E[\mathbb E_p[\delta]]$, this gives Eq.~\ref{eq:loss} without any approximation.
 
-\noindent\textbf{Statement (i).} The correction in Eq.~\ref{eq:loss} vanishes if $\pi=p$ at every position. It also vanishes if, over positions and tokens, $\delta$ is uncorrelated with $\pi-p$, because $\pi-p$ sums to zero over the tokens.
+\noindent\textbf{Statement (i).} The correction in Eq.~\ref{eq:loss} vanishes if $\pi=p$ at every position.
 
-\noindent\textbf{Statement (ii).} Inserting the first-order part of $\delta$ gives the correction $\mathbb E\sum_y(\pi(y)-p(y))\,s_h(y)^{\top}\Delta w=-g_c^{\top}\Delta w$, where $g_c$ is the gradient of the expected loss. The second-order part of $\delta$ gives the remainder $R=-\frac12\,\mathbb E\sum_y(\pi(y)-p(y))\,\Delta w^{\top}\nabla^2_w\log p_{w_0}(y\mid h)\,\Delta w$ up to third order, which vanishes for $\pi=p$. Since $2K_c=\Delta w^{\top}F_c\,\Delta w$ to second order, the number
+\noindent\textbf{Statement (ii).} Let $\Delta v$ be the change of the logits $v$. Since $\delta$ and $\Delta v$ differ at each position only by a constant over the tokens, and $\pi-p$ sums to zero, we can replace $\delta$ by $\Delta v$ in Eq.~\ref{eq:loss}. The first-order part of $\Delta v$ is $J_h\Delta w$ with the Jacobian $J_h$ of the logits, and $-\mathbb E\sum_y(\pi(y)-p(y))\,(J_h\Delta w)(y)=g_c^{\top}\Delta w$, because this is the derivative of the expected loss along $\Delta w$. What is left is
+\begin{equation}
+R=-\,\mathbb E\,\textstyle\sum_y\big(\pi(y)-p(y)\big)\big(\Delta v-J_h\Delta w\big)(y).
+\end{equation}
+It is zero for $\pi=p$ and for logits that are linear in $\Delta w$. Otherwise it is of second order, like the cost itself, so it cannot be neglected for small changes. The number
 \begin{equation}
 \kappa_c=-\frac{g_c^{\top}\Delta w}{\sqrt{\Delta w^{\top}F_c\,\Delta w}}
 \end{equation}
-does not change if $\Delta w$ is scaled by a positive factor. For the bound, let $\bar\delta=\mathbb E_p[\delta]$. By the Cauchy-Schwarz inequality,
+does not change if $\Delta w$ is scaled by a positive factor. For the bound, let now $\delta=s_h(\cdot)^{\top}\Delta w$ be the first-order change, with $\bar\delta=\mathbb E_p[\delta]$. By the Cauchy-Schwarz inequality,
 \begin{equation}
 \Big|\sum_y\big(\pi(y)-p(y)\big)\,\delta(y)\Big|=\Big|\sum_y\frac{\pi(y)-p(y)}{\sqrt{p(y)}}\,\sqrt{p(y)}\,\big(\delta(y)-\bar\delta\big)\Big|\le\sqrt{\chi^2(\pi\,\|\,p)}\,\sqrt{\mathrm{Var}_p(\delta)}.
 \end{equation}
-To second order, the mean of $\mathrm{Var}_p(\delta)$ over positions is $2K_c$. Applying the inequality once more to the mean over positions gives $|\kappa_c|\le\sqrt{\mathbb E\,\chi^2(\pi\,\|\,p)}$. \hfill$\square$
+The mean of $\mathrm{Var}_p(\delta)$ over positions is $\Delta w^{\top}F_c\,\Delta w$. Applying the inequality once more to the mean over positions gives $|\kappa_c|\le\sqrt{\mathbb E\,\chi^2(\pi\,\|\,p)}$. \hfill$\square$
 
 \section{Experimental Details}
 \label{sec:app_details}
@@ -98,7 +102,7 @@ For the experiment of Section~\ref{sec:where}, we cut nine models at six depths 
 
 \inputwidetable{tables/derived_tests}
 
-\noindent\textbf{All tests.} Table~\ref{tab:derived-tests} lists every test of the registration. The claim required the tests with the numbers 1, 2 and 4, and all of them passed. Tests 2, 2b and 3 concern a formula for the path of a training run, which continues a run from its first quarter. Test 2 passed by a small margin. Test 2b failed, because an earlier fitted rule was more accurate. An audit after the score also showed that the derivation of this formula does not hold for the runs that we measured (Appendix~\ref{sec:app_training}). We therefore do not use it, and the law of this paper makes no statement on how a change grows during training. Table~\ref{tab:derived-models} gives the results of test 1 for every model.
+\noindent\textbf{All tests.} Table~\ref{tab:derived-tests} lists every test of the registration. The claim required the tests with the numbers 1, 2 and 4, and all of them passed. The registered law had two parts. The first is the law of this paper. The second was a formula for the path of a training run, which continues a run from its first quarter, and tests 2, 2b and 3 concern it. Test 2 passed by a small margin. Test 2b failed, because an earlier fitted rule was more accurate. An audit after the score also showed that the derivation of this formula does not hold for the runs that we measured (Appendix~\ref{sec:app_training}). We therefore withdrew the second part. Test 5 set a limit for rounding only. The same rule gives a factor of \num{dvSizePrune} for pruning and \num{dvSizeRank} for low rank, where it is worse than an unchanged cost. Table~\ref{tab:derived-models} gives the results of test 1 for every model. Most of the scored points are shares of a change. Complete changes are treated in Section~\ref{sec:law_forecast}.
 
 \inputwidetable{tables/derived_models}
 
@@ -135,19 +139,21 @@ The share of a benchmark score that a compressed model keeps follows $1/(1+(K_c/
 \subsection{How a Change Grows in Training}
 \label{sec:app_training}
 
-For distillation, the law gives the cost of a change that is known, and training has to produce this change first. We tried to derive the path as well, from the assumption that the weights approach a target with one speed per model. The measured runs contradict this assumption in three ways. In 104 of 356 runs, the cost grows faster with the summed learning rate than any set of fixed speeds allows. Two optimizers that have trained on the same data to the end differ in their cost by a typical factor of 1.59. And the size of the full change belongs to the student model more than to the teacher.
+For distillation, the law gives the cost of a change that is known, and training has to produce this change first. We tried to derive the path as well, from the assumption that the weights approach a target with one speed per model. The measured runs contradict this assumption in three ways. In 104 of 356 runs, the cost grows faster with the summed learning rate than any set of fixed speeds allows. Two optimizers that have trained on the same data to the end differ in their cost by typical factors of 1.6 and 1.8 on the two data sets that we compared. And the size of the full change belongs to the student model more than to the teacher.
 
 Three regularities remain and may guide a better theory. First, much fresh data saturate. With 594 problems per domain, the second half of a run increases the cost by a median factor of only \num{dvGrowMany}, whereas with 66 repeated problems it still increases it by \num{dvGrowFew}. Second, the additional cost of training on few problems falls roughly in inverse proportion to their number. Third, the constant $\kappa_c$ of the loss stays nearly the same over optimizers and amounts of data, with a standard deviation of \num{dvKappaSpread} within a model, teacher and capability. The third regularity is the one that Section~\ref{sec:law_tests} uses.
 
 \subsection{Changes in a Row}
 \label{sec:app_chains}
 
-The second consequence of the law concerns unrelated changes. We distill five models and then prune, round or truncate the student. The sum of the two costs, each measured from its own starting point, gives the cost of the result within a typical factor of \num{dvChain}. Adding the lengths of the two changes, as for changes in the same direction, misses it by \num{dvChainLengths}. Pruning in several steps, where each step removes more weights, adds within \num{dvSteps}.
+The second consequence of the law concerns unrelated changes. We distill five models and then prune, round or truncate the student. The sum of the two costs, each measured from its own starting point, gives the cost of the result within a typical factor of \num{dvChain}. The larger of the two costs alone misses it by \num{dvChainLarger}, and adding the lengths of the two changes, as for changes in the same direction, by \num{dvChainLengths}. All of these compressed students cost more than \num{dvChainFrom} nats, so the sum holds beyond the range of the law. Pruning in several steps, where each step removes more weights, adds within \num{dvSteps}.
 
 \subsection{Choosing How Far to Compress}
 \label{sec:app_budget}
 
-In Section~\ref{sec:selection}, a rule accepts a compressed version if its forecast, multiplied by a safety margin, stays within the budget on mathematics and on code. The margin of every rule is set on earlier models of other families, so that one in ten of them would break the budget. We count the storage in bits per weight, with one bit per weight for the positions of pruned weights unless a pattern needs less, and with the scales of grouped rounding. Low-rank truncation saves no storage at the ranks that we measured and is left out. We measured neither memory in use nor latency. For one trial, we compress the model to 4 bits in groups, measure it, and rescale the typical costs of all settings by the ratio of the measured to the typical cost.
+\inputwidetable{tables/derived_limits}
+
+In Section~\ref{sec:selection}, a rule accepts a compressed version if its forecast, multiplied by a safety margin, stays within the budget on mathematics and on code. The margin of every rule is set on earlier models of other families, so that one in ten of them would break the budget. Table~\ref{tab:derived-limits} gives the results for three budgets, with and without this margin. Without it, the forecast of the law and the typical cost of a setting lead to about the same storage and to about as many violations, and for 0.2 nats the typical cost is the safer rule. The advantage of the law is that a small margin is enough for the budgets in its range. We count the storage in bits per weight, with one bit per weight for the positions of pruned weights unless a pattern needs less, and with the scales of grouped rounding. Low-rank truncation saves no storage at the ranks that we measured and is left out. We measured neither memory in use nor latency. For one trial, we compress the model to 4 bits in groups, measure it, and rescale the typical costs of all settings by the ratio of the measured to the typical cost.
 
 \section{Reproducibility}
 \label{sec:app_reproducibility}

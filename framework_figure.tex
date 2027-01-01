@@ -9,11 +9,11 @@
   a/.style={box,fill=fwA,draw=fwAe},b/.style={box,fill=fwB,draw=fwBe},c/.style={box,fill=fwC,draw=fwCe},d/.style={box,fill=fwD,draw=fwDe},
   lab/.style={align=center,font=\sffamily\footnotesize},ar/.style={->,line width=.6pt}]
 \node[d,minimum width=1.55cm,minimum height=2.5cm] (q) at (0,0) {Query\\context $h$};
-\node[a,minimum width=2.9cm] (z1) at (3.0,.82) {Understanding\\state $z_0$};
-\node[a,minimum width=2.9cm] (t1) at (6.45,.82) {Thinking\\remaining blocks};
+\node[a,minimum width=2.9cm] (z1) at (3.0,.82) {Representation\\states $z_0$};
+\node[a,minimum width=2.9cm] (t1) at (6.45,.82) {Computation\\upper blocks};
 \node[b,minimum width=1.9cm] (p1) at (9.35,.82) {Action\\$p(\cdot\mid h)$};
-\node[c,minimum width=2.9cm] (z2) at (3.0,-.82) {Understanding\\state $z$};
-\node[c,minimum width=2.9cm] (t2) at (6.45,-.82) {Thinking\\remaining blocks};
+\node[c,minimum width=2.9cm] (z2) at (3.0,-.82) {Representation\\states $z$};
+\node[c,minimum width=2.9cm] (t2) at (6.45,-.82) {Computation\\upper blocks};
 \node[b,minimum width=1.9cm] (p2) at (9.35,-.82) {Action\\$q(\cdot\mid h)$};
 \draw[ar] (q.east|-z1) -- (z1); \draw[ar] (z1) -- (t1); \draw[ar] (t1) -- (p1);
 \draw[ar] (q.east|-z2) -- (z2); \draw[ar] (z2) -- (t2); \draw[ar] (t2) -- (p2);
@@ -26,11 +26,11 @@
 \node[lab,font=\small] at (13.75,.42) {$K=\mathrm{KL}(p\,\|\,q)=\tfrac12\,\Delta w^{\top}F\,\Delta w$};
 \node[lab] at (13.75,-.1) {size $\times$ sensitivity $\times$ alignment};
 \draw[fwBe,line width=.3pt] (11.45,-.4) -- (16.05,-.4);
-\node[lab] at (13.75,-.82) {Loss rises by $K$ if the change\\does not see the answers};
+\node[lab] at (13.75,-.82) {Loss rises with $K$ if the change\\does not see the answers};
 \draw[ar,fwBe] (9.35,0) -- (law.west);
 \foreach \x/\t in {1.27/Pruning: removed weights, 5.62/Quantization: rounding errors, 9.97/Low rank: weak directions, 14.32/Distillation: training updates}
   \node[c,minimum height=.6cm,minimum width=4.1cm,inner xsep=1pt] at (\x,-2.05) {\footnotesize\strut\t};
 \end{tikzpicture}
-\caption{Compression as a cheaper algorithm. A model first turns a query into a state, its understanding, and then computes the action on this state, its thinking. Compression changes the weights that do both (lower row). Whatever the method (bottom), the cost is how far the action moves, and the Fisher information $F$ of the original model gives it from the change $\Delta w$ alone.}
+\caption{Compression as a cheaper algorithm. A model encodes a query into states, its representation, and computes the action from them. Compression changes the weights that do both (lower row). Whatever the method (bottom), the cost is how far the action moves from that of the original model, and the Fisher information $F$ of the original model gives it from the change $\Delta w$ alone. For distillation, the original model is the student before training.}
 \label{fig:framework}
 \end{figure*}
