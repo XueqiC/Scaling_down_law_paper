@@ -1,6 +1,6 @@
 \section{Conclusion}
 \label{sec:learned}
 
-One quantity decides what compression costs, whatever the method: how far it moves the outputs of the model on the texts of a task. Without training, this divergence is the length of the step on the map of the dense model, times one constant. With training, distances add. The divergence then gives the capability loss and the benchmark score. The law also has limits. Forecasts beyond 0.3 nats tend to be too low, the second part needs a small calibration gap and a divergence below 3 nats, a student must have moved before its run is forecast, and the score curve leaves out students.
+Compression replaces an algorithm by a cheaper one that should act in the same way. Seen like this, pruning, quantization, low-rank truncation and distillation obey one law: the cost of a change of the weights is its quadratic form with the Fisher information of the original model. What makes a method cheap or expensive is how well its change is aligned with the directions that the model uses. This suggests a way to better methods, which is to put unavoidable changes where the original model is insensitive. The law also has limits. It holds up to about 0.1 nats per token, and low-rank truncation leaves this range first. For a student, it gives the cost of a change that is known, but how this change grows along a training run remains open. The new models in the registered test have at most 2.2 billion parameters, and the link to benchmark scores is empirical.
 
 \phantomsection\label{sec:learned_end}

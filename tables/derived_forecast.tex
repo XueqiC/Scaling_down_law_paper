@@ -1,0 +1,18 @@
+\begin{table}[tb]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\caption{Forecast from the original model alone, no compressed model run and no constant fitted. Typical factor where the law says 0.003 to 0.1 nats. Setting: the typical divergence of the same setting on other model families. New settings: number formats, patterns and pruning with quantization, which have no earlier measurement to compare with (--). $n$: models.}
+\label{tab:derived-forecast}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{90 earlier models} & \multicolumn{3}{c}{11 recent models} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Method & Law & Setting & $n$ & Law & Setting & $n$ \\
+\midrule
+Pruning & \textbf{1.35} & 2.24 & 89 & \textbf{1.30} & 1.81 & 11 \\
+Quantization & \textbf{1.25} & 2.06 & 84 & \textbf{1.21} & 1.87 & 11 \\
+Low rank & \textbf{1.53} & 4.72 & 45 & \textbf{1.80} & 1.86 & 6 \\
+New settings & -- & -- & -- & \textbf{1.32} & -- & 10 \\
+\bottomrule
+\end{tabular*}
+\end{table}

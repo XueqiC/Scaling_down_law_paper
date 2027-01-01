@@ -1,0 +1,20 @@
+\begin{table*}[tb]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\caption{The law has a range. Typical factor of the law by the size of the cost that it gives, in nats per token, over the six new and the nine earlier models. The registered test covers the three rows above the line.}
+\label{tab:derived-range}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Pruning} & \multicolumn{2}{c}{Quantization} & \multicolumn{2}{c}{Low-rank truncation} & \multicolumn{2}{c}{Distillation} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){8-9}
+Law says & Factor & Models & Factor & Models & Factor & Models & Factor & Models \\
+\midrule
+0.003 to 0.01 & 1.05 & 15 & 1.04 & 15 & 1.07 & 15 & 1.05 & 14 \\
+0.01 to 0.03 & 1.06 & 15 & 1.06 & 14 & 1.11 & 15 & 1.12 & 14 \\
+0.03 to 0.1 & 1.15 & 15 & 1.10 & 15 & 1.33 & 15 & 1.24 & 14 \\
+\midrule
+0.1 to 0.3 & 1.33 & 14 & 1.30 & 11 & 1.74 & 14 & 1.28 & 10 \\
+0.3 to 1 & 1.56 & 8 & 1.12 & 3 & 2.43 & 11 & 1.57 & 5 \\
+\bottomrule
+\end{tabular*}
+\end{table*}

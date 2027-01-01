@@ -1,0 +1,18 @@
+\begin{table*}[tb]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\caption{One matrix gives the cost of all four methods. Typical factor between the divergence of Eq.~\ref{eq:law} and the measured one, where the law says 0.003 to 0.1 nats; 1 is exact. The law has no fitted constant. Own constant: one constant per method, fitted to the very points it is judged on. Linear: a cost proportional to the size of the change. Intervals: 95\% over models. The last columns take whole compressed models only, from both sets; few low-rank models cost this little.}
+\label{tab:derived-main}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccccccccc@{}}
+\toprule
+ & \multicolumn{5}{c}{Registered test, six new models} & \multicolumn{4}{c}{Nine earlier models} & \multicolumn{2}{c}{Whole changes} \\
+\cmidrule(lr){2-6}\cmidrule(lr){7-10}\cmidrule(l){11-12}
+Method & Law & Interval & Own constant & Linear & Points & Law & Own constant & Linear & Points & Law & Models \\
+\midrule
+Pruning & \textbf{1.10} & 1.04 to 1.18 & 1.10 & 2.56 & 81 & \textbf{1.08} & 1.07 & 2.92 & 131 & 1.12 & 15 \\
+Quantization & \textbf{1.10} & 1.03 to 1.18 & 1.09 & 2.73 & 118 & \textbf{1.06} & 1.06 & 2.89 & 187 & 1.09 & 15 \\
+Low-rank truncation & \textbf{1.21} & 1.15 to 1.29 & 1.15 & 3.39 & 90 & \textbf{1.17} & 1.14 & 3.49 & 138 & 1.78 & 4 \\
+Distillation & \textbf{1.13} & 1.09 to 1.16 & 1.12 & 2.96 & 206 & \textbf{1.16} & 1.13 & 3.18 & 85 & 1.30 & 7 \\
+\bottomrule
+\end{tabular*}
+\end{table*}

@@ -1,0 +1,27 @@
+\begin{table*}[tb]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\caption{The loss follows the divergence on further texts where the calibration gap is small, and not on short factual answers. Mean absolute error in nats per token, divergences of 0.003 to 3 nats. Gap: median over the original models, of which those with a gap below 0.35 nats count; on the last two texts there are none, so all models are shown. Without training, the law is $\Delta L_c=K_c$. For students, $\kappa_c$ comes from a run with the same teacher on another amount of data.}
+\label{tab:derived-tasks}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccccc@{}}
+\toprule
+ & & \multicolumn{3}{c}{Without training} & \multicolumn{3}{c}{Distillation} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+Text & Gap & Law & Setting & Models & Law & $\Delta L_c=K_c$ & Models \\
+\midrule
+Translation & $-$0.06 & 0.065 & 0.436 & 11 & 0.027 & 0.036 & 11 \\
+News summaries & $-$0.03 & 0.043 & 0.363 & 12 & 0.038 & 0.090 & 10 \\
+Medicine & 0.24 & 0.051 & 0.388 & 11 & 0.018 & 0.059 & 9 \\
+Legal summaries & 0.01 & 0.022 & 0.355 & 12 & 0.008 & 0.017 & 11 \\
+Commonsense & $-$0.01 & 0.064 & 0.394 & 12 & 0.040 & 0.090 & 7 \\
+Dialogue & $-$0.19 & 0.054 & 0.383 & 10 & 0.013 & 0.027 & 11 \\
+Encyclopedia & 0.00 & 0.019 & 0.399 & 11 & 0.013 & 0.026 & 10 \\
+SQL & $-$0.20 & 0.082 & 0.323 & 8 & 0.015 & 0.041 & 8 \\
+\midrule
+GSM8K & 0.05 & 0.048 & 0.427 & 24 & 0.022 & 0.141 & 8 \\
+HumanEval & 0.07 & 0.029 & 0.570 & 16 & 0.010 & 0.013 & 11 \\
+2WikiMultihopQA & 3.16 & 0.733 & 0.441 & 16 & 0.365 & 1.637 & 11 \\
+HotpotQA & 3.59 & 0.854 & 0.334 & 16 & 0.414 & 1.861 & 11 \\
+\bottomrule
+\end{tabular*}
+\end{table*}

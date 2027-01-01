@@ -1,0 +1,23 @@
+\begin{table}[tb]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\caption{Without training, the loss rises by the divergence. Mean absolute error of $\Delta L_c=K_c$ in nats per token, nothing fitted, divergences of 0.003 to 3 nats, 90 earlier and 11 recent models. Setting: the median loss change of the same setting on other model families; new settings have none (--). $n$: models.}
+\label{tab:derived-loss}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Mathematics} & \multicolumn{3}{c}{Code} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Method & Law & Setting & $n$ & Law & Setting & $n$ \\
+\midrule
+Magnitude pruning & \textbf{0.024} & 0.477 & 96 & \textbf{0.042} & 0.457 & 73 \\
+Wanda & \textbf{0.022} & 0.172 & 30 & \textbf{0.027} & 0.330 & 26 \\
+SparseGPT & \textbf{0.024} & 0.128 & 30 & \textbf{0.033} & 0.190 & 26 \\
+Per-channel rounding & \textbf{0.018} & 0.266 & 95 & \textbf{0.030} & 0.319 & 72 \\
+Grouped rounding & \textbf{0.018} & 0.285 & 95 & \textbf{0.028} & 0.319 & 72 \\
+GPTQ & \textbf{0.017} & 0.237 & 30 & \textbf{0.036} & 0.326 & 26 \\
+AWQ & \textbf{0.016} & 0.137 & 30 & \textbf{0.021} & 0.157 & 26 \\
+Low rank & \textbf{0.025} & 0.525 & 90 & \textbf{0.056} & 0.587 & 69 \\
+New settings & \textbf{0.023} & -- & 11 & \textbf{0.028} & -- & 11 \\
+\bottomrule
+\end{tabular*}
+\end{table}

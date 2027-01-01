@@ -1,1216 +1,155 @@
-\section{Further Figures for the Main Text}
-\label{sec:app_figs}
+\section{Derivations}
+\label{sec:app_law}
 
-This section holds the panels that the main text cites but does not show: the question-answering responses of the collapse study, the Pythia responses to pruning and quantization on which the laws are built, and the mathematics and code panels of the distillation and selection figures.
+This section derives the two parts of the cost (Eq.~\ref{eq:split}), the law (Eq.~\ref{eq:law}), its three factors (Eq.~\ref{eq:alignment}) and the relation between cost and loss (Proposition~\ref{prop:own_text}).
 
-\begin{figure}[h]
-\centering
-\includegraphics[width=0.62\linewidth]{figs/fig_collapse_qa.pdf}
-\caption{Question answering does not collapse. Loss change of the 16 Pythia checkpoints of Fig.~\ref{fig:collapse} against retained density, on a symmetric logarithmic axis that is linear within $\pm0.1$ nats. Responses change sign within a checkpoint, which no rescaling removes. Colours mark model size as in Fig.~\ref{fig:collapse}.}
-\label{fig:collapse_qa}
-\end{figure}
+\subsection{The Two Parts of the Cost}
+\label{sec:app_proof}
 
-\begin{figure*}[h]
-\centering
-\includegraphics[width=\textwidth]{figs/fig4_legend.pdf}\\[1pt]
-\begin{subfigure}[t]{1.8in}\centering\includegraphics[width=\linewidth]{figs/fig4_a.pdf}\caption{Pruning}\end{subfigure}\hfill
-\begin{subfigure}[t]{1.8in}\centering\includegraphics[width=\linewidth]{figs/fig4_b.pdf}\caption{Per-channel quantization}\end{subfigure}\hfill
-\begin{subfigure}[t]{1.8in}\centering\includegraphics[width=\linewidth]{figs/fig4_c.pdf}\caption{Grouped quantization}\end{subfigure}
-\caption{Loss changes of the Pythia development checkpoints under pruning and quantization: thin lines show individual checkpoints and bold lines their median, on a symmetric logarithmic axis that is linear within $\pm0.1$ nats. (a) Loss change against retained density. (b) Loss change against bit width under per-channel round-to-nearest quantization: large at 3 bits, small from 4 bits on. (c) Mathematics loss change against group size at 3, 4 and 5 bits: at 3 bits it grows with the group size.}
-\label{fig:pythia_responses}
-\end{figure*}
+Let $h\sim c$ be a context, $A\sim p(\cdot\mid h)$ an action of the original model, and $z$ the last hidden state of the compressed model, which is a function of $h$. The compressed model reads its action $q(\cdot\mid z)$ from this state. We write $p(\cdot\mid z)=\mathbb E[p(\cdot\mid h)\mid z]$ for the mean action of the original model over the contexts that share the state. Adding and subtracting $\log p(y\mid z)$ gives
+\begin{align}
+K_c&=\mathbb E_{h}\sum_y p(y\mid h)\log\frac{p(y\mid h)}{p(y\mid z)}+\mathbb E_{h}\sum_y p(y\mid h)\log\frac{p(y\mid z)}{q(y\mid z)}\nonumber\\
+&=I(A;h\mid z)+\mathbb E_z\,\mathrm{KL}\big(p(\cdot\mid z)\,\|\,q(\cdot\mid z)\big).
+\end{align}
+The first term is a conditional mutual information because $z$ is a function of $h$, so that $p(\cdot\mid h,z)=p(\cdot\mid h)$. In the second term, averaging $p(y\mid h)$ over the contexts that share $z$ gives $p(y\mid z)$. If no two contexts share a state, $z$ determines $h$, the first term is zero, and the cost consists of the second term alone.
 
-\begin{figure*}[h]
-\centering
-\includegraphics[width=\textwidth]{figs/fig1_legend.pdf}\\[1pt]
-\begin{subfigure}[t]{2.4in}\centering\includegraphics[width=\linewidth]{figs/fig1_a.pdf}\caption{Math}\label{fig:resp_a}\end{subfigure}\hspace{0.3in}
-\begin{subfigure}[t]{2.4in}\centering\includegraphics[width=\linewidth]{figs/fig1_b.pdf}\caption{Code}\label{fig:resp_b}\end{subfigure}
-\caption{Mathematics and code panels of Fig.~\ref{fig:responses_v2}: loss change of each Gemma-3 student from its initial state against the reuse ratio $E=T/D_U$, at the matched budget nearest 200k supervised tokens; dotted 270M, dashed 1B, solid 4B, markers the two pool seeds.}
-\label{fig:responses_v2_app}
-\end{figure*}
+\subsection{The Law}
+\label{sec:app_second_order}
+
+Let the network be smooth in its weights near $w_0$. After a context $h$, the log-probabilities change by
+\begin{equation}
+\delta_h(y)=s_h(y)^{\top}\Delta w+\tfrac12\,\Delta w^{\top}\nabla^2_w\log p_{w_0}(y\mid h)\,\Delta w+O(\|\Delta w\|^3).
+\end{equation}
+Under $y\sim p_{w_0}(\cdot\mid h)$, the score $s_h$ has mean zero and the Hessian $\nabla^2_w\log p_{w_0}$ has mean $-F_h$ with $F_h=\mathbb E_y[s_h(y)s_h(y)^{\top}]$. The divergence is therefore $-\mathbb E_{y}[\delta_h(y)]=\tfrac12\Delta w^{\top}F_h\,\Delta w+O(\|\Delta w\|^3)$, and averaging over the contexts of the capability gives Eq.~\ref{eq:law} \citep{amari1998natural}. If the change is scaled by $t$, the quadratic form is scaled by $t^2$. For two changes, the form of the sum is the sum of the forms plus $\Delta w^{\top}F_c\,\Delta w'$, which vanishes for changes that are unrelated in the metric $F_c$. For a change that consists of independent random parts with mean zero, this holds in expectation.
+
+The expansion says nothing about its own range. We therefore treat the range as a question for measurements (Appendix~\ref{sec:app_range}).
+
+\subsection{Size, Sensitivity and Alignment}
+\label{sec:app_alignment}
+
+\noindent\textbf{Random noise.} Let the entries of $\Delta w_l$ be independent with mean zero and variance $\sigma_l^2=\|\Delta w_l\|^2/n_l$. Then $\mathbb E[\Delta w_l^{\top}F_{c,l}\,\Delta w_l]=\sigma_l^2\,\mathrm{tr}(F_{c,l})$, and different matrices do not interact. Summed over the matrices, this is the reference cost in Eq.~\ref{eq:alignment}, so that $a_c=1$ for noise. The errors of fine rounding behave nearly like independent noise. With $b$ bits, their variance is proportional to the squared step size, $(2^{b-1}-1)^{-2}$, so one bit less multiplies the cost by 4.1 to 4.6 between 6 and 3 bits. The measured factors lie between 4.0 and 4.7.
+
+\noindent\textbf{States and gradients.} A weight matrix $W$ reads a state $z$ and writes $u=Wz$. With $s_u=\nabla_u\log p(y\mid h)$, a change $D$ of the matrix changes the log-probability by $s_u^{\top}Dz$, and its quadratic form is $\mathbb E[(s_u^{\top}Dz)^2]$. If $s_u$ and $z$ are treated as independent, this is $\mathrm{tr}(G\,D\,A\,D^{\top})$ with the second moments $A=\mathbb E[zz^{\top}]$ and $G=\mathbb E[s_us_u^{\top}]$, the Kronecker form of the Fisher information \citep{martens2015optimizing}. The cost is high if the rows of $D$ point to strong directions of $A$ or its columns to strong directions of $G$. A gradient of a training loss with respect to $W$ is a sum of products of a back-propagated gradient and a state. Training thus writes its changes along strong directions of both matrices.
+
+\noindent\textbf{Measured factors.} We separate three parts of the alignment on ten models. The first part is the gain from the directions that the change reads. We compare the change with one whose written directions are scrambled by a random rotation. The second part is the gain from the directions that it writes, measured the other way round. The third part is the gain from acting together, which we obtain by giving every matrix a random sign. For students, the medians are \num{dvGainRead}, \num{dvGainWrite} and \num{dvGainTogether}. The product of the three parts gives the whole alignment within a typical factor of \num{dvProduct} over all methods, although the whole ranges from below one to several hundred. The median alignment is \num{dvGainQuant} for rounding, \num{dvGainPrune} for pruning, \num{dvGainRank} for low-rank truncation and \num{dvGainStudent} for distillation (Fig.~\ref{fig:why}a).
+
+\subsection{Proof of Proposition~\ref{prop:own_text}}
+\label{sec:app_kappa}
+
+For one position, $\sum_y(\pi(y)-p(y))\,\delta(y)=\mathbb E_\pi[\delta]-\mathbb E_p[\delta]$. With $\Delta L_c=-\mathbb E[\mathbb E_\pi[\delta]]$ and $K_c=-\mathbb E[\mathbb E_p[\delta]]$, this gives Eq.~\ref{eq:loss} without any approximation.
+
+\noindent\textbf{Statement (i).} The correction in Eq.~\ref{eq:loss} vanishes if $\pi=p$ at every position. It also vanishes if, over positions and tokens, $\delta$ is uncorrelated with $\pi-p$, because $\pi-p$ sums to zero over the tokens.
+
+\noindent\textbf{Statement (ii).} Inserting the first-order part of $\delta$ gives the correction $\mathbb E\sum_y(\pi(y)-p(y))\,s_h(y)^{\top}\Delta w=-g_c^{\top}\Delta w$, where $g_c$ is the gradient of the expected loss. The second-order part of $\delta$ gives the remainder $R=-\frac12\,\mathbb E\sum_y(\pi(y)-p(y))\,\Delta w^{\top}\nabla^2_w\log p_{w_0}(y\mid h)\,\Delta w$ up to third order, which vanishes for $\pi=p$. Since $2K_c=\Delta w^{\top}F_c\,\Delta w$ to second order, the number
+\begin{equation}
+\kappa_c=-\frac{g_c^{\top}\Delta w}{\sqrt{\Delta w^{\top}F_c\,\Delta w}}
+\end{equation}
+does not change if $\Delta w$ is scaled by a positive factor. For the bound, let $\bar\delta=\mathbb E_p[\delta]$. By the Cauchy-Schwarz inequality,
+\begin{equation}
+\Big|\sum_y\big(\pi(y)-p(y)\big)\,\delta(y)\Big|=\Big|\sum_y\frac{\pi(y)-p(y)}{\sqrt{p(y)}}\,\sqrt{p(y)}\,\big(\delta(y)-\bar\delta\big)\Big|\le\sqrt{\chi^2(\pi\,\|\,p)}\,\sqrt{\mathrm{Var}_p(\delta)}.
+\end{equation}
+To second order, the mean of $\mathrm{Var}_p(\delta)$ over positions is $2K_c$. Applying the inequality once more to the mean over positions gives $|\kappa_c|\le\sqrt{\mathbb E\,\chi^2(\pi\,\|\,p)}$. \hfill$\square$
 
 \section{Experimental Details}
 \label{sec:app_details}
 
-This appendix records the probes, the compression protocols and the controlled panel in the form
-used throughout the paper, so that each later section can be read against them. Table~\ref{tab:notation} in Appendix~\ref{sec:app_revision} collects the symbols and terms of the main text.
+\subsection{Models and Texts}
+\label{sec:app_models}\label{sec:app_probes}
 
+\noindent\textbf{Models.} The registered test uses LFM3 1.7B Base, Olmicro 1.4B Base, Granite 4.0 1B Base, Granite Swash 2B, Kanana 2 1.3B Base and Tri 1.9B Base. None of them had been compressed or trained by us before. Older members of the Granite, OLMo and Kanana series are among the models that we had used. The nine earlier models are listed in Table~\ref{tab:derived-models}, and the models for the forecasts from the original model and for the loss in Table~\ref{tab:derived-panel}. All of them had been measured in earlier rounds of this project, in which we tested fitted formulas that the law of this paper replaces.
 
-\subsection{Probes and loss computation}
-\label{sec:app_probes}
+\input{tables/derived_panel}
 
-Each capability is measured on a fixed probe set of prompt and reference pairs, drawn once with a
-fixed seed from held-out benchmark splits that are disjoint from all training and recovery sources
-used in the paper. The primary benchmarks are MATH-500 \citep{hendrycks2021math,lightman2023verify}
-for mathematical reasoning, MBPP \citep{austin2021program} for code generation, and 2WikiMultihopQA
-\citep{ho2020constructing} for multi-hop question answering. For each capability we draw 128 probes
-and split them by index parity into an estimation half, used only for gradient and Fisher
-statistics, and a measurement half of 64 probes on which each reported loss is computed, so that
-mechanism statistics and evaluations do not share sampling noise. All reported results use the
-64-probe measurement half unless a 512-probe re-measurement is stated.
+\noindent\textbf{Texts.} Every capability has a fixed set of prompts with reference answers, drawn once with a fixed seed. Mathematics and code use MATH-500 and MBPP, from which no training run in this paper takes data, and an audit of all items found no overlap between measured texts and training data. We draw 128 items and split them by the parity of their index. One half is used only for gradients of the original model, the other half of 64 items only for measured costs and losses. The registered test measures costs and losses on 32 of these 64 items. On mathematics it scores every fourth token of the reference answers, and on code every token. Forecasts from the original model use 32 items of the first half. The further texts of Appendix~\ref{sec:app_tasks} are translation \citep{barrault2019findings}, news summaries \citep{see2017get}, medicine \citep{pal2022medmcqa}, legal summaries \citep{kornilova2019billsum}, commonsense \citep{aggarwal2021explanations}, dialogue \citep{kim2023soda}, encyclopedia text \citep{merity2017pointer}, SQL \citep{zhong2017seq2sql,yu2018spider}, GSM8K \citep{cobbe2021gsm8k}, HumanEval \citep{chen2021codex}, 2WikiMultihopQA \citep{ho2020constructing} and HotpotQA \citep{yang2018hotpotqa}.
 
-The secondary benchmarks of the measurement checks (Appendix~\ref{sec:app_measure}) are GSM8K
-\citep{cobbe2021gsm8k}, HumanEval \citep{chen2021codex} and HotpotQA \citep{yang2018hotpotqa} on the
-pruning panel, where no training is involved, and SVAMP \citep{patel2021svamp}, HumanEval and
-TriviaQA \citep{joshi2017triviaqa} where distilled models are scored, chosen so that no benchmark
-from which distillation traces were derived is used to score a distilled model; MuSiQue
-\citep{trivedi2022musique} serves as a second multi-hop distribution. A sample-level audit found no
-overlap between any measurement probe and any training pool. The models are Pythia
-\citep{biderman2023pythia}, Gemma 3 \citep{gemma2025gemma3} and Qwen3 \citep{qwen2025qwen3}, adapted
-with LoRA \citep{hu2022lora}; the size-and-stage panel follows the observational use of released
-checkpoints \citep{ruan2024observational,polo2024tinybenchmarks}.
-
-\subsection{Compression protocols}
+\subsection{Compression Methods}
 \label{sec:app_compress}
 
-Each compression method has many variants. Pruning can remove single weights or whole structures \citep{han2015deep,frankle2019lottery,ashkboos2024slicegpt,men2024shortgpt}, quantization can rotate or rescale weights before rounding \citep{chee2023quip,shao2023omniquant,dettmers2023qlora}, and distillation can train on teacher outputs or teacher-written data \citep{sanh2019distilbert,mukherjee2023orca,xu2024survey}. We use the simplest form of each operation and fix it by protocol. Pruning is global magnitude pruning over every weight matrix of the language model, the attention and MLP projections together with the embedding and output-head matrices, which removes the smallest weights under one threshold to a target retained density $\dens$; biases and norms are untouched, and the prune scope recorded for each model is its full matrix parameter count. The global threshold is estimated from a seeded sample of
-absolute weights, which lets the same procedure scale to 30B-parameter models, and each density is
-applied to the same dense reference weights, so the densities are nested, and each pruned set contains the previous one.
+\noindent\textbf{Without training.} Pruning by magnitude sets the smallest weights to zero under one threshold for the whole model, including the embedding and the output head. Per-channel rounding is symmetric and rounds to the nearest level, with the largest weight of an output channel as the end of the range. Grouped rounding does the same for groups of 128 neighboring weights of a row. Low-rank truncation keeps the leading singular directions of every hidden linear layer. In the registered test, the settings are densities 0.9, 0.8 and 0.7, rounding to 6 and 5 bits per channel and to 5 and 4 bits in groups, and ranks of 0.99, 0.97 and 0.95. The earlier models also include densities 0.6 and 0.5, 3 bits and a rank of 0.90. GPTQ, AWQ, Wanda and SparseGPT use calibration text that contains none of the scored items. The new formats and combinations are two 4-bit floating-point formats, two structured sparsity patterns, and pruning followed by grouped rounding.
 
-Per-channel quantization fake-quantizes the weights per output channel with symmetric
-round-to-nearest at bit-width $\bits$: integers are clamped to $[-q_{\max},q_{\max}]$ with
-$q_{\max}=2^{\bits-1}-1$, the per-channel scale is the maximum absolute weight of the channel divided by
-$q_{\max}$, and activations stay in bfloat16. The dense weights are restored between bit-widths.
-Because the clipping range is fixed, the step size from 4 to 5 bits shrinks by $7/15$ and the
-squared step ratio between adjacent bit-widths is $(q_{\max}(\bits)/q_{\max}(\bits+1))^2$, which differs from a constant $1/4$. A squared step ratio becomes a loss ratio only under assumptions about the
-error distribution and the local response that we do not test, so the $4^{-\bits}$ shape is one candidate among others. Nominal storage ratios are computed from
-bit-widths; no memory or latency was measured.
+\noindent\textbf{Distillation.} Students are trained on answers that commercial language models gave to problems from GSM8K \citep{cobbe2021gsm8k}, HotpotQA \citep{yang2018hotpotqa} and CodeAlpaca. We use LoRA \citep{hu2022lora} with rank 16 and scaling 32 on all linear layers except the output head, a batch of 16 sequences, a warm-up over 3\% of the run and a cosine schedule. Every run processes 678,000 tokens, so 66 problems per domain are repeated about nine times and 594 problems are seen about once. AdamW has a learning rate of $10^{-4}$. The rate of Muon is set by one trial update that has to cost as much as one update of AdamW. The seven runs per model are AdamW on teacher A with 66, 198 and 594 problems, AdamW on teacher B with 66 and 594, Muon on teacher A with 66 and Muon on teacher B with 594.
 
-The grouped variant of the same quantizer (Appendix~\ref{sec:law_quant}) splits each row of a
-weight matrix into contiguous groups of $g$ input weights, pads the last group with zeros, which do
-not affect the group maximum, and applies the same symmetric round-to-nearest with
-$q_{\max}=2^{b-1}-1$ per group; $g$ equal to the row width reproduces the per-channel quantizer
-exactly. The configurations are $b\in\{3,4,5\}$ and $g\in\{64,128,256\}$, with nominal storage
-computed from $b$ and $g$ under the same convention as the per-channel case, so budgets are
-comparable across the two quantizers.
+\subsection{Reading the Quadratic Form}
+\label{sec:app_map}
 
-Distillation, the third operation, fine-tunes students on black-box teacher traces, a frontier API teacher
-answering GSM8K, HotpotQA and CodeAlpaca prompts with 600 traces per domain, under the full-trace
-recipe: LoRA adapters of rank 16 and scaling 32 on the query, key, value, output, gate, up and down
-projections, AdamW at learning rate $10^{-4}$ unless stated, an effective batch of 16 sequences, and
-a cosine schedule with 3\% warmup. The training mode and the trainable parameter count are recorded
-in each run manifest. Token accounting distinguishes processed tokens, which count each input token seen including repetitions, unique pool tokens, and supervised completion tokens. The data pool of $U$
-examples per domain is either the first $U$ rows of the trace file, the historical protocol, or a
-random sample drawn with a pool-sampling seed independent of the training seed; pools are
-identified by the sorted hashes of their samples and pairwise overlaps are reported. The historical
-schedule spanned a fixed number of epochs, so its cosine horizon varied with pool size; the
-controlled matrix of Appendix~\ref{sec:law_distill} uses a schedule defined on the same absolute
-processed-token budget for each pool, and the two protocols are not mixed in any fit or any table of this paper.
+\noindent\textbf{From a small share.} The quadratic form along $\Delta w$ is the second directional derivative of the divergence at the original model. We apply the share $t_0$ of the change, chosen so that it costs about 0.003 nats, and take $\Delta w^{\top}F_c\,\Delta w=2K_c(t_0)/t_0^2$. The law then gives the cost of every other share $t$ as $K_c(t_0)\,(t/t_0)^2$. We measure the cost at the shares for which the law says 0.01, 0.03, 0.1 and 0.3 nats and for the whole change. This reading uses a compressed model at a very small share. It tests the theory and saves no work, because the whole change is as cheap to measure. The forecast that saves work is the next one.
 
-\subsection{The controlled Pythia panel}
-\label{sec:app_pythia}
+\noindent\textbf{From gradients of the original model.} For a known change, $\Delta w^{\top}F_c\,\Delta w$ is the mean of $(s_h(y)^{\top}\Delta w)^2$ over contexts and tokens. For every prompt we sample one token from the original model at each position of the answer, compute the gradient of the summed log-probability by one backward pass, and take its inner product with the change. The tokens are sampled independently given their contexts, so the cross terms between positions vanish in expectation. One set of backward passes serves all methods and settings. Before a forecast is used, we compare the gradients with finite differences of the divergence.
 
-\begin{table}[tb]
-\normalfont
-\centering\footnotesize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.15}
-\caption{Cohorts of models and states, compression interventions, and study roles. Rows distinguish development cohorts, pre-specified prediction tests, and descriptive \mbox{post-hoc} measurements; each cohort is scored with the same 64 probes per capability. Densities and reuse counts are dimensionless, bit widths are in bits, and budgets are in tokens. The 2.8B Pythia checkpoints are excluded because their available revisions loaded identical weights, one state under three names.}
-\label{tab:cohorts}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.176923077\textwidth-1.061538462\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.307692308\textwidth-1.846153846\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.253846154\textwidth-1.523076923\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.261538462\textwidth-1.569230769\tabcolsep\relax}@{}}
-\toprule
-Cohort & Models and states & Interventions & Role in the study \\
-\midrule
-Heterogeneous panel &
-Twelve public checkpoints from \nSeries{} series and \nFamilies{} families: Qwen3 (0.6B, 1.7B, 4B),
-Gemma-3 (270M to 27B), Gemma-4 (31B), Muse (30B), OLMo-3 (7B, 32B); two further Qwen3 checkpoints
-(8B, 14B) measured prospectively at four densities. &
-Global magnitude pruning at ten densities in $[0.3,\allowbreak 0.9]$; per-channel round-to-nearest quantization
-at 8, 6, 5, 4 and 3 bits. &
-Establishes the phenomena and the limits of cross-family transfer; screens the measurement noise. \\
-\addlinespace
-Controlled Pythia panel &
-Development checkpoints: 160M, 410M and 1.4B at steps 16k, 64k and 143k (nine states). Held-out states:
-160M, 410M and 1.4B at step 96k; 1B at steps 32k, 96k and 112k; 6.9B at steps 32k and 112k. &
-Pruning at four development densities (0.9 to 0.6) with tests at 0.75, 0.65 and 0.55; quantization at
-8, 6, 4 and 3 bits with a test at 5 bits. &
-Development set for pruning and quantization; tests along the source axis and the configuration
-axis. \\
-\addlinespace
-Distillation, controlled &
-The nine Pythia development checkpoints as students; one fixed teacher pool of 600 traces per domain;
-Low-rank adaptation adapters under one recipe. &
-A fixed distillation recipe. &
-Tests source transfer of the signed response $\delta_c$. \\
-\addlinespace
-Distillation, pools &
-Gemma-3-1B student; pools of 75 and 600 traces per domain for fitting and 225 for testing; three
-pool seeds and two training seeds. &
-Processed-token budget $T$ and reuse ratio $E=T/D_U$. &
-Tests transfer to an unseen trace pool. \\
-\addlinespace
-Distillation, heterogeneous &
-Gemma-3 students from 270M to 12B, OLMo-3-7B and Qwen3 0.6B to 4B; two teachers accessed through an application programming interface; full traces compared with answer-only traces. &
-Varied distillation recipes. &
-Describes measured responses. \\
-\bottomrule
-\end{tabular*}
-\end{table}
+\subsection{Text Tokens}
+\label{sec:app_text}
 
-The panel uses the public Pythia checkpoints at sizes 160M, 410M and 1.4B and pretraining steps
-16{,}000, 64{,}000 and 143{,}000, which correspond to 33.6B, 134.2B and 299.9B processed tokens at
-the published batch of $1024\times2048$ tokens per step. The size coordinate $N_0$ counts transformer-matrix parameters only, the query, key, value, output and MLP matrices of each layer, computed from the architecture configuration, and the training-token coordinate is
-$D_0=\text{step}\times2{,}097{,}152$. The sources added for the prospective tests, listed in Table~\ref{tab:cohorts}, entered no fit or model selection before their predictions were pre-specified, and they are reported as pre-specified tests.
+Vocabularies contain entries that never stand for text, such as markers for images, tools or roles. We leave them out of all distributions and renormalize the rest. For most models they carry at most 0.3\% of the probability. Gemma 4 12B is the exception. On mathematics it gives them 4\% on average and nearly everything at some positions, mostly to the marker of an image, although only text can follow. The first steps of any training on text remove this mass. The divergence over the full vocabulary then reads about 2 nats, whereas the loss of the reference answers hardly moves. Over text tokens, cost and loss agree again.
 
-Before any of these checkpoints entered a fit, the weight identity of each one was verified.
-SHA-256 hashes of the safetensors blobs of all 23 Pythia revisions used, 30 unique blobs, show that
-each revision with pruning or quantization measurements resolves to a distinct weight set, with one
-exception: the Pythia-2.8B revisions published for steps 16k, 64k and 143k load identical learned
-parameters. Those revisions were excluded from the panel, and the 2.8B repeatability check
-(Appendix~\ref{sec:app_results}) is one state measured twice. The three checkpoints of the pruning confirmation panel have shard hashes that differ
-from all other revisions of the same size, and their dense capability vectors differ from those of the neighbouring stages of the same size.
+\subsection{Do Contexts Share a State?}
+\label{sec:app_states}
 
-The parameter conventions follow from the architectures. All models in
-the heterogeneous panel and the controlled panel are dense
-transformers; no sparsely activated model
-entered any fit, so total and per-token active parameter counts
-coincide throughout, and the reference-model definition of
-Section~\ref{sec:loss} is exercised only on dense architectures. The laws use the transformer-matrix count $N_0$ of the decoder blocks, excluding embeddings, head, biases and norms; the pre-specified
-distillation source term used the metadata parameter count of the student recorded when the predictions were fixed,
-which for Gemma-3-4B includes 0.42B vision and projector parameters
-and counts tied embeddings twice; these pre-specified covariates are reported as recorded when the predictions were fixed.
+Equation~\ref{eq:split} has no first term if different contexts have different last states. For dense models with smooth activations this holds almost surely \citep{nikolaou2025injective}, but the weights of compressed models lie in special sets for which the theorem says nothing. We therefore check SmolLM2 360M, H2O Danube3 0.5B and OLMo 2 1B, each after pruning to half of the weights, rounding to 3 bits and truncation to 90\% of the rank. We take the last state of every distinct context in our texts, at least \num{dvContexts} per model, and search for the closest pair in single precision. No two contexts share a state in any of the \num{dvStates} compressed models. The closest pair is $3.7\times10^{-3}$ of the norm of a state apart, more than a thousand times the rounding error of the arithmetic. This holds for strong compression, where the models have lost most of their capabilities.
 
-\section{Measurement Validity}
-\label{sec:app_measure}
+\subsection{Exchange of Halves}
+\label{sec:app_halves}
 
+For the experiment of Section~\ref{sec:where}, we cut nine models at six depths and compare two students, pruning, rounding and low-rank truncation at about the same cost. The cost of the understanding is the divergence when the original upper blocks run on the states of the compressed lower blocks. The cost of the thinking is the divergence when the compressed upper blocks run on the original states. For the linear map, we fit a ridge regression from the states of the compressed to those of the original model on other texts and repeat the first measurement with the mapped states. The reported shares are medians at the cut in the middle.
 
-The remaining two checks concern the link between loss and behavior and the choice of reference
-condition. Loss-to-accuracy links were fit on
-GSM8K accuracy, MBPP pass@1, and TriviaQA exact match and token F1
-across seven pruned models; all four outcomes are compatible with one
-cross-family sigmoid in the loss, with no resolved family-specific
-term. A lower QA loss does not by itself imply better QA behavior: the
-four pruned OLMo-3-32B cells whose QA loss lies below dense show no
-increase in exact match. This audit covers pruning only and is not repeated for the other two methods, whose public panels
-are smaller.
-
-The reference condition was also varied. For a subset of models the
-direct-answer and given-reasoning-answer conditional distributions were
-measured in addition to the full-solution reference; they differ from
-it for math and QA and coincide for code, where the reference is the
-function body, so the numbers in this paper are specific to the
-full-solution reference and should not be read as evidence of robustness to the reference format.
-
-The loss is the conditional cross-entropy of the reference completion
-given the prompt, summed over completion tokens and divided by the
-number of completion tokens, as in Eq.~\ref{eq:taskloss}. Prompts and
-references are tokenized with the tokenizer of each model and truncated to
-1024 tokens; prompt tokens are masked out of the loss. All within-model
-responses $\Delta L_c$ are differences in native-token nats
-on identical token sequences. Because native-token units differ across
-tokenizers, cross-family comparisons of absolute levels use per-byte
-normalization or are reported separately, and no cross-tokenizer
-quantity is treated as a common numerical scale. Negative responses are
-retained as measured and are not clipped at zero.
-
-\begin{figure}[!t]
-\centering
-\includegraphics[width=5.5in]{figs/measurement_support_legend.pdf}\\[1pt]
-\begin{subfigure}[t]{1.8in}\centering\includegraphics[width=\linewidth]{figs/measurement_support_a.pdf}\subcaption{Math transfer MAE}\end{subfigure}\hfill
-\begin{subfigure}[t]{1.8in}\centering\includegraphics[width=\linewidth]{figs/measurement_support_b.pdf}\subcaption{Code transfer MAE}\end{subfigure}\hfill
-\begin{subfigure}[t]{1.8in}\centering\includegraphics[width=\linewidth]{figs/measurement_support_c.pdf}\subcaption{QA transfer MAE}\end{subfigure}\\[3pt]
-\begin{subfigure}[t]{1.8in}\centering\includegraphics[width=\linewidth]{figs/measurement_support_d.pdf}\subcaption{Math paired gain}\end{subfigure}\hfill
-\begin{subfigure}[t]{1.8in}\centering\includegraphics[width=\linewidth]{figs/measurement_support_e.pdf}\subcaption{Code paired gain}\end{subfigure}\hfill
-\begin{subfigure}[t]{1.8in}\centering\includegraphics[width=\linewidth]{figs/measurement_support_f.pdf}\subcaption{QA paired gain}\end{subfigure}
-
-\caption{Measurement support for capability specificity. (a)--(c) Out-of-fold MAE of predicting the secondary-benchmark response of a capability from the primary-benchmark response of the same capability (diamond) or of another capability, against zero and train-mean controls, on the six-model, five-density pruning panel; protocols 1--3 hold out models, densities, or both, and 4--6 repeat them at $d\ge0.75$. (d)--(f) Paired same-over-cross gain with 95\% model-bootstrap intervals over models.}
-\label{fig:measurement}
-\end{figure}
-
-\section{Heterogeneous-Model Results}
-\label{sec:app_hetero}
-
-This section reports the twelve-model panel that Fig.~\ref{fig:heterogeneity} summarises, first
-under pruning, then under quantization and distillation, and closes with what the loss target
-does and does not establish about the behavior of the compressed models.
-
-\input{tables/panel_prune}
-\input{tables/panel_quant}
-Under pruning, Table~\ref{tab:panel_prune} gives per-capability
-damage at two densities, the density at which math damage first exceeds
-one nat, and how QA ranks before that cliff. Magnitudes differ by two orders across series at the same density: OLMo-3-32B loses 0.01 nats on math at $d=0.7$ where Gemma-3-27B loses 4.0. The ordering of capabilities is
-series-specific: in the Qwen3 sizes and in OLMo-3-32B, QA is the
-least-damaged capability at each pre-cliff density and improves, by up
-to $-0.79$ nats at Qwen3-4B; in each Gemma-3 size, in Gemma-4-31B,
-and in Muse-30B, QA is the most-damaged capability at the mildest densities, by a factor of four on Gemma-4-31B;
-OLMo-3-7B lies in between with differences of at most $0.15$ nats. A
-measurement-noise floor sets the scale: the median $|\Delta L|$ at $d=0.9$ is
-$0.013$ nats, and 29 of the 62 nominal improvement cells across all
-arms exceed twice that median; the rest are treated as zero. Cliffs occur between $d=0.4$ and $0.7$ for Qwen3 and Gemma, at $0.55$ for Muse-30B, $0.35$ for
-OLMo-3-7B and $0.2$ for OLMo-3-32B. Robustness is not monotone in size within a series: Gemma-3-12B is the most robust Gemma-3 size and 27B collapses earlier.
-A predictor has to reproduce this heterogeneity, which no single property of a model family, size or training length included, determines by itself.
-
-\paragraph{A second pruning criterion.} Wanda \citep{sun2023simple} scores each weight by its
-magnitude times the norm of its input activation and prunes each output row of the block linear
-layers, leaving embeddings dense, so its density counts a different scope from the panel's global
-magnitude criterion. Table~\ref{tab:wanda-panel} measures it on Qwen3 4B and Gemma 3 4B at seven
-densities. The criterion moves the amplitude of the response by an order of magnitude: at density
-0.3 Gemma 3 4B loses 20.6 nats on mathematics under magnitude pruning and 2.1 under Wanda, and
-Qwen3 4B 12.3 against 1.7. The shape in density travels better than the amplitude: with the exponent
-of the power form pooled from the magnitude cells and only the scale refit, the Wanda responses are
-matched to 0.15 and 0.08 nats on mathematics and 0.23 and 0.29 on code over the seven densities,
-against 0.18, 0.14, 0.26 and 0.17 with a free exponent. A relation fitted under one criterion transfers its shape, while its scale has to be measured under the new criterion; a
-single calibration at the mildest density does not supply it, for the reason given in
-Appendix~\ref{sec:efficiency}, that the response there lies within measurement noise. Question
-answering keeps its own sign: under Wanda it improves on both models at every density from 0.5
-down, where magnitude pruning improves it only on Qwen3 and only above density 0.5.
-\input{tables/wanda_panel}
-
-Under quantization, Table~\ref{tab:panel_quant} covers
-14 models. Int8 changes each loss by at most $0.06$ nats and int6 by at most $0.17$ nats. Int4 increases the loss of small models by one to two nats and changes large models by a few tenths; a QA
-improvement under int4 recurs in five models and exceeds the measurement-noise floor. Int3 collapses 12 of the 14 models by $4.6$ to $28$ nats;
-OLMo-3-7B loses $2.8$ to $4.7$ and OLMo-3-32B only $0.4$ to $1.2$, so
-the collapse is common although not universal, and OLMo-3 is the robust
-series under both interventions. Within the tested bit-widths a learned
-exponential $q_c e^{-kb}$, with amplitude $q_c$ per capability and rate $k$, fits held-out bits better than the fixed $q_c4^{-b}$ shape, 6.7 against 7.6 nats pooled, which shows only
-that the fixed base does not describe this quantizer; the squared
-step-size ratio between 4 and 5 bits is $(7/15)^2\approx0.22$
-(Appendix~\ref{sec:app_details}), and a loss ratio would follow only under assumptions about the error distribution and the local response that lie outside the scope of this
-study.
-
-\rev{Read across the two interventions, Tables~\ref{tab:panel_prune}--\ref{tab:wanda-panel} show capability-specific structure that an aggregate loss hides. The ordering of mathematics and code reverses within a model: in Gemma-3-4B code loses more under pruning at $d=0.7$, 1.47 against 0.83 nats, and mathematics more under int4, 0.72 against 0.50, and Gemma-4-31B reverses the same way. Equal averages can hide different damage: on Qwen3-4B, magnitude pruning to $d=0.5$ changes mathematics, code and question answering by $+1.31$, $+0.90$ and $-1.48$ nats and int4 by $+0.13$, $+0.19$ and $+0.39$, so the equally weighted means agree at 0.24 nats while the mathematics loss differs tenfold; the two settings have different nominal storage, and the comparison concerns only what the mean conveys.}
-
-Under distillation, black-box traces from two API teachers, 600 per domain, train Gemma-3 students under a full-trace and an
-answer-only recipe in a paired design. The answer-only recipe increases the math loss about twice as much as the full recipe, while QA improves by 0.6 to 1.4 nats under both; because the recipes differ in supervised tokens and update
-counts, this pairing does not isolate reasoning coverage, and the
-controlled comparisons that do isolate it are the ones reported in Appendix~\ref{sec:law_distill} under the controlled recipe.
-
-The loss target supports these comparisons within limits. The same
-heterogeneity appears on independent secondary benchmarks for math and
-QA, where the primary-benchmark response predicts the secondary one
-better than the response of any other capability does, with intervals
-excluding zero in most hold-out protocols; for code the
-cross-capability predictor is as good or better
-(Appendix~\ref{sec:app_measure}, Fig.~\ref{fig:measurement}). A lower
-QA loss does not by itself mean better QA behavior: in the four pruned
-OLMo-3-32B cells whose QA loss lies below dense, exact-match accuracy
-does not rise. In this paper, an improvement in question answering refers to the loss only.
-
-\subsection{Scale and family structure}
-\label{sec:family}
-
-Within a family, robustness is not monotonic in size, and this holds in two families
-independently: Gemma-3 robustness peaks at 12B and 27B collapses far earlier, in line with the earlier
-ability-space observation of a Qwen3 14B peak. A mid-scale robustness peak appears in both families, in the present grid and in the earlier one.
-One candidate predictor of this structure was retired. The
-top-concentration statistic $\kappa_c$ of the capability gradient tracked robustness within the
-Qwen3 ladder and was pre-specified as a predictor. The full grid does not support it: across families the
-ordering inverts, since OLMo, the most robust family, has the lowest concentration, and within
-Gemma-3 the largest size violates the within-family trend, so the statistic was retired.
-At matched scale, on the panel of models near 30B parameters, the
-family coefficient dominates: $\Delta\Lc{\text{math}}$ at $\dens=0.7$
-spans two orders of magnitude, from 0.02 nats on OLMo-3-32B through 0.17 on Muse-30B and 0.68 on Gemma-4-31B to 4.04 on Gemma-3-27B. OLMo-3-32B survives $70\%$ pruning with
-$\le+0.63$ nats on each capability. Family identity is a first-order determinant of prunability on this panel; which training-data or recipe properties carry it was not measured and is left open on this panel.
-
-\section{Fitted Models and Coefficients}
-\label{sec:app_coef}
-
-The delivered pruning form (Eq.~\ref{eq:power}) and its standardization are in
-Table~\ref{tab:round3_coef}. The per-bit
-source regressions, the distillation source and pool forms, and the pre-specified multi-student forms are
-stored with their standardization constants in the development files listed in
-Appendix~\ref{sec:app_registration}.
-\input{tables/round3_coef}
-
-\section{Relation Selection, Boundaries and Calibration}
-\label{sec:app_forms}
-
-This section records how each delivered relation was selected, where its boundary lies, which
-capabilities it serves, and what structure the relations share.
-
-\subsection{Selection and boundary of the delivered relations}
-\label{sec:app_selbound}
-
-The pruning relation was selected on the development panel. Fit on nine states at $d\in\{0.9,0.8,0.7,0.6\}$
-and scored at the unseen 0.65 and 0.55, Eq.~\ref{eq:power} reduces the
-strength-only error by a factor of two to three, and A2 matches it; refit on 17
-states under a pre-specified leave-one-source-out rule, A2 and the power form tie within 0.02 nats, at 0.479 and 0.494, and the rule prefers the continuous form that vanishes at $d=1$; the coefficients are in Appendix~\ref{sec:app_coef}, and the exponent $\gamma_c$ is a fitted constant whose value is supported among the same-complexity alternatives tested in Table~\ref{tab:a14-baselines}: forms with the exponent fixed at one or replaced by a quadratic are worse by 0.04 to 0.20 nats on mathematics and code at both budgets.
-
-Its boundary was then established. Evaluated as a pre-specified candidate on three new checkpoints, the power form reaches the math error of A2 with five parameters against twenty and does not beat the median curve on code or QA; on a 2.8B source the median curve is three to seven times better than either source form (Section~\ref{sec:general}). The compact form trades accuracy for compactness within a tested range; the median curve is the relation for test checkpoints, a rule fixed after these tests and reused without change in Section~\ref{sec:selection} for the selection rule and its confirmation.
-
-For quantization, two parametric candidates were tested first, a
-separable amplitude-times-shape form and a low-order surface in
-$\log_2 q_{\max}$ and $\log_2 g$; the surface beat zero change at the
-unseen $b=4$ and $g=128$ on the two-bit-level development set, but its quadratic term is unidentified there, with design rank 16 of 20. That earlier round contains the only test of a genuinely unseen bit width, and it is reported here, outside Table~\ref{tab:main-prediction-v2}. On the six development checkpoints at
-bit width 4 with group sizes 64 and 256, fitted on 24 development configuration measurements per
-capability, the pre-specified surface reaches 0.19, 0.21 and 0.44 nats on mathematics, code and question
-answering, against 0.55, 0.73 and 0.54 for the development-selected median. The surface is not the
-delivered relation, and the relation that is delivered can show no error of its own on these cells,
-because they were added to the development grid of the round that selected it; the interpolation
-variant scored on them in the earlier round uses different models and boundary rules and does not
-stand in for it. Table~\ref{tab:main-prediction-v2} carries only tasks on which the
-delivered predictor has an independent error. In a confirmation round with all 54
-unblinded cells as development set and 21 cells pre-specified at unseen
-group sizes and on a test checkpoint, the interpolation won the pre-specified cells
-for math and code and the median won the test checkpoint, so the delivered
-rule was fixed after that round and is marked Retrospective in
-Table~\ref{tab:main-prediction-v2} and in the tables of
-Appendix~\ref{sec:app_results}. Table~\ref{tab:main-prediction-candidates} lists the pre-specified
-candidate of each task beside the relation delivered after its test.
-\input{tables/main_prediction_candidates}
-
-The boundary of the quantization relation follows from the same tests: the interpolation holds at unseen group sizes of
-development checkpoints; on the test checkpoint the checkpoint-agnostic median is as good or
-better except for code, so source conditioning adds nothing there,
-and the surface is not delivered, as the tests of Appendix~\ref{sec:unseen_settings} confirm on each
-held-out cell of that panel.
-
-For distillation, eight forms in $T$, $E$, and a source term were
-fixed on twelve development runs and scored on nine unseen-pool
-trajectories with the headline chosen after the test, and two
-descriptor-carrying forms were compared retrospectively; the delivered forms were then
-re-selected on all 25 trajectories by a pre-specified
-leave-one-trajectory-out rule and pre-specified for six new pools of
-$U{=}200$ at three new budgets. A linear form in the student state, fit on nine Pythia states, serves only as the math predictor for the distillation candidates of the selection rule in
-Section~\ref{sec:app_budget}, and enters no other relation.
-
-Two pre-specified checks bound the joint distillation response. A form with separate logarithmic pool
-and budget terms implies a pool-change effect flat in budget, yet for code on the 1B student that
-effect drifts by a factor of twenty (Fig.~\ref{fig:drift}). A four-trajectory rectangle replaying the
-trainer's update boundaries puts the second difference, zero under additivity, inside the
-pre-specified band on question answering for both students (Fig.~\ref{fig:corner_test}), neither
-rejecting nor establishing additivity. The delivered forms rest on the leave-one-run-out
-comparison of Table~\ref{tab:distill_confirm} and claim no additive joint structure.
-
-The boundary of the distillation relation is set by the new-pool test. At the new pool size the
-selected form beats the
-pre-specified strongest baseline for code on both students, where that
-baseline is the same $\log(1+E)$ form with an intercept, so the gain
-supports the zero-budget boundary and the parsimony of the form and does not
-establish a full student-data-training law; QA gains on 270M only, math loses to intercept baselines, no selected form is the post-hoc best of the sixteen pre-specified forms, a minimum selection favours by construction; a student 6.6 times the reference size lies outside the tested range.
-
-\subsection{Applicability across capabilities}
-\label{sec:app_applic}
-
-Where the initial-state inputs help is method- and range-specific:
-they carry math and code at unseen pruning densities of seen sizes
-and at unseen group sizes of development checkpoints, add nothing on new
-quantization states or in distillation beyond the reference anchor,
-and over-predict the QA pruning response on each new checkpoint. What capability conditioning adds is measurable on the pre-specified
-confirmation panels (Appendix~\ref{sec:app_shared}): per-capability
-pruning curves beat a shared response curve with a signed
-per-capability scale by 0.06 nats macro-averaged, largely through QA at 0.17 nats, whose aggregate curve is not proportional to the tested shared curve:
-it changes sign across density, with a loss increase at $d=0.55$ and an improvement from 0.6 to 0.9, so no scale of that curve, including a negative one, represents it, and its direction also varies across sources. For math and
-code a shared curve is as good or better, for grouped quantization the two are indistinguishable, and for distillation the
-comparison is empty because the one-coefficient forms are
-algebraically equivalent. Conditioning matters where the shape of the
-response differs across capabilities.
-\input{tables/cap_conditioning}
-
-Shared structure and parameter ranges complete the picture. One function family across
-methods holds for pruning by construction and fails for quantization
-and distillation; within pruning one exponent shared across
-capabilities costs nothing, whereas quantization coefficients must be
-capability-specific; parameter intervals and 80\% prediction intervals that under-cover are reported in Appendix~\ref{sec:app_shared} together with the one-point calibration and the single measurement that it costs.
-
-\begin{figure}[tb]
-\centering
-\includegraphics[width=5.5in]{figs/final_relations_legend.pdf}\\[1pt]
-\begin{subfigure}[t]{1.8in}\centering\includegraphics[width=\linewidth]{figs/final_relations_a.pdf}\subcaption{Pruning}\end{subfigure}\hfill
-\begin{subfigure}[t]{1.8in}\centering\includegraphics[width=\linewidth]{figs/final_relations_b.pdf}\subcaption{Math, 3 bit}\end{subfigure}\hfill
-\begin{subfigure}[t]{1.8in}\centering\includegraphics[width=\linewidth]{figs/final_relations_c.pdf}\subcaption{Math, 4 bit}\end{subfigure}\\[3pt]
-\begin{subfigure}[t]{1.8in}\centering\includegraphics[width=\linewidth]{figs/final_relations_d.pdf}\subcaption{Math, 5 bit}\end{subfigure}\hfill
-\begin{subfigure}[t]{1.8in}\centering\includegraphics[width=\linewidth]{figs/final_relations_e.pdf}\subcaption{270M}\end{subfigure}\hfill
-\begin{subfigure}[t]{1.8in}\centering\includegraphics[width=\linewidth]{figs/final_relations_f.pdf}\subcaption{1B}\end{subfigure}
-
-\caption{Measured responses and pre-specified relations on native configuration axes. (a) Pythia-1.4B at step 112k: measured densities, the delivered power form (solid, Eq.~\ref{eq:power}) and the pre-specified median development curves (dashed); shading marks the refit range $d\in[0.55,0.9]$. (b)--(d) Math responses to group size at 3, 4 and 5 bits on Pythia-410M at 143k (solid) and 1.4B at 16k (dotted): pre-specified piecewise interpolation, per-configuration medians (dashed), and predictions at the unmeasured $g=32,512$ (hollow) with their later measurements (filled). (e)--(f) Gemma-3 270M and 1B trajectories at $U=200$: measured responses at the recorded reuse ratio, the pre-specified selected forms (capability colours) and the strongest pre-specified baseline (grey), all on the native configuration axes.}
-\label{fig:responses_relations}
-\end{figure}
-
-\subsection{Shared structure, parameter ranges, and one-point calibration}
-\label{sec:app_shared}
-
-Fig.~\ref{fig:responses_relations} plots the measured responses against the delivered relations on
-each method's own configuration axis. One function
-family for all three methods, with method- and capability-specific
-parameters, holds for pruning by construction and fails for the other two arms on
-the same held-out splits. Within pruning one exponent shared across capabilities costs nothing, within 0.02 nats of per-capability exponents, whereas the quantization coefficients must be capability-specific. Three ranges are kept apart: the bootstrap intervals of the pruning coefficients exclude zero for
-the dense-anchor term on math and code and include it on QA; per-source exponents spread widely, from 3.0 to 6.0 for math; and 80\% prediction intervals from leave-one-source residuals cover only 67 to 78 percent of held-out cells at a mean full width near 1.5 nats. One-point calibration of the pruning amplitude at the mildest density
-amplifies noise and offers no saving over the uncalibrated predictor.
-
-Table~\ref{tab:shared_structure} reports the shared-family test, the parameter-sharing tests and
-the spread of exponents fitted separately per source.
-\input{tables/shared_structure}
-
-The value of capability conditioning can be measured on the same confirmation panels. At equal
-development information, Table~\ref{tab:cap_conditioning}
-compares the delivered per-capability checkpoint-agnostic predictors, variant A, with three shared alternatives: one shared response curve times a signed per-capability scale, variant B; the shared curve plus a per-capability offset, variant C; and the shared curve alone, variant D, all fit on development data only and scored on the
-held-out confirmation cells. With the two identical 2.8B labels merged into one state, the gain of A over B is 0.059 nats macro-averaged for pruning, 0.168 for QA, and within noise for math and code; 0.003 for quantization; and zero for distillation, where the single-coefficient forms of A and B coincide, which
-supports no conclusion about conditioning there. The audit of this
-comparison shows that negative scales were allowed
-and none occurred, and that the QA gain arises because the aggregate
-QA curve reverses sign across density, a shape no proportional
-baseline can represent; the direction of QA also varies across
-development sources, which neither checkpoint-agnostic variant captures. The ablation is retrospective and is reported as such.
-
-\section{Pre-specified Prediction Results}
-\label{sec:app_results}
-
-This section collects the pre-specified predictions and their measured outcomes, cell by cell, in the
-order in which the tests were run and the predictions were pre-specified.
-
-\begin{figure}[tb]
-\centering
-\includegraphics[width=\textwidth]{figs/corner_legend.pdf}\\[1pt]
-\begin{subfigure}[t]{2.7in}\centering\includegraphics[width=\linewidth]{figs/corner_test_a.pdf}\caption{QA readout}\end{subfigure}\hfill
-\begin{subfigure}[t]{2.7in}\centering\includegraphics[width=\linewidth]{figs/corner_test_b.pdf}\caption{Math and code readouts}\end{subfigure}
-\caption{The four-corner second difference per student and readout on its own scale: the measured
-value with its pre-specified interval, the additive prediction of zero and the pre-specified interaction prediction. Both predictions lie inside the QA intervals, so the design did not separate the two
-structures; the math and code readouts were specified in advance as underpowered before the trajectories
-were trained.}
-\label{fig:corner_test}
-\end{figure}
-\begin{figure}[tb]
-\centering
-\begin{subfigure}[t]{2.7in}\centering\includegraphics[width=\linewidth]{figs/corner_contrasts_a.pdf}\caption{Prediction minus measurement}\end{subfigure}
-\caption{Corner residuals for the two students and the pre-specified additive corner contrasts on the
-fresh 2Wiki, MuSiQue and TriviaQA distributions, whose pre-specified additive prediction is zero; the
-legend of Fig.~\ref{fig:corner_test} applies to every panel, with the same colours and markers.}
-\label{fig:corner_contrasts}
-\end{figure}
-
-Fig.~\ref{fig:corner_contrasts} gives the corner residuals on the fresh distributions.
-
-\begin{figure}[tb]
-\centering
-\includegraphics[width=\textwidth]{figs/fig3_legend.pdf}\\[1pt]
-\begin{subfigure}[t]{\textwidth}\centering\includegraphics[width=\linewidth]{figs/fig3_a.pdf}\caption{New configurations of checkpoints that entered the fit}\end{subfigure}\\[2pt]
-\begin{subfigure}[t]{\textwidth}\centering\includegraphics[width=\linewidth]{figs/fig3_b.pdf}\caption{Checkpoints that entered no fit}\end{subfigure}
-\caption{Generalization of the pre-specified relations by kind of novelty: each row compares the error of
-the relation, a hollow diamond, with the development-selected baseline, a hollow circle, on the
-same cells, one sub-row per capability; the segment is coloured where the relation is lower.}
-\label{fig:generalization}
-\end{figure}
-
-
-The second confirmation round added seven pruning densities from 0.55 to 0.9, of which 0.55 is an extrapolation, and five bit-widths from 3 to 8 on Pythia-1B at steps 32k and 112k, with protocol A fit
-on the full nine-state development panel and protocol B on states at step 64k
-or below. The 6.9B pair was a size extrapolation of about five times:
-under protocol A at 112k, the source regression reaches 0.23, 0.19 and 0.96 nats on math, code and QA against 0.05, 0.07 and 0.15 for the median curve;
-at $d=0.55$ the checkpoint-agnostic curves win under both protocols, with
-checkpoint-aware errors between 0.55 and 2.2 nats. For quantization under
-protocol A the class-indicator candidate is worst or near worst above 3 bits, an order of magnitude behind the per-bit median, and overshoots
-by about four nats at 3 bits; protocol B compresses the differences above
-3 bits to the 0.02 to 0.05 range and leaves the candidate ahead at 3 bits only for the late stage.
-
-The distillation confirmation round re-selected forms on all 25 trajectories of the uniform protocol under leave-one-trajectory-out folds, with ties within 0.02 nats resolved toward fewer parameters, which gave a reuse form for math and code and the joint form for QA, fixed predictions for six new pools
-of $U{=}200$ at budgets of 50k, 100k, and 200k supervised tokens, and
-fixed the strongest baseline per student and capability from the same development pass, a development-designated baseline; ranked post hoc over all sixteen pre-specified forms, a checkpoint-aware variant has the lowest test error for each student and capability. Table~\ref{tab:distill_confirm} gives the paired differences with pool-cluster intervals over six independent pools. Dense losses
-re-measured on a different GPU drift by at most 0.001 nats from the
-pre-specified descriptor and were tolerated at 0.01; shifting each response
-by the drift of its trajectory in either direction changes no interval sign in any of the 12 comparisons. Per-example losses are
-not stored, so an item-level interval cannot be computed; each
-evaluation scores 64 items per capability, and the pool-cluster intervals cover the sampling of pools only.
-\input{tables/distill_confirm}
-
-\subsection{Measurement efficiency of the compact pruning form}
-\label{sec:app_a11}
-
-Fig.~\ref{fig:efficiency_qa} gives the question-answering counterpart of the main-text figure. A retrospective subsampling study of the nine-state development panel, with twenty fixed replicates at 25, 50 and 100 percent of the measurements that reduce either the number of sources or the number of densities per source, found that across the replicates the five-parameter power form fitted on 18
-measurements attains median errors of 0.20 nats on mathematics and 0.17 on code, against 0.18 and
-0.13 for the per-density regression fitted on all 36, and that the
-median curve is the better predictor for QA at every budget. Table~\ref{tab:a9} gives its error at each budget. A pre-specified confirmation then fixed
-five predictors before four Pythia states in no earlier fit or test, listed in Table~\ref{tab:a11}, were pruned to densities 0.65 to 0.9;
-Table~\ref{tab:a11} gives the outcome. The pre-specified rule, that the reduced-budget power form lies within 0.05 nats of the full-budget regression on math and code, is met.
-
-\begin{figure}[tb]
-\centering
-\includegraphics[width=\textwidth]{figs/eff_qa_legend.pdf}\\[1pt]
-\begin{subfigure}[t]{1.8in}\centering\includegraphics[width=\linewidth]{figs/eff_qa_a.pdf}\caption{Error against budget}\end{subfigure}\hfill
-\begin{subfigure}[t]{1.8in}\centering\includegraphics[width=\linewidth]{figs/eff_qa_b.pdf}\caption{Four new Pythia states}\end{subfigure}\hfill
-\begin{subfigure}[t]{1.8in}\centering\includegraphics[width=\linewidth]{figs/eff_qa_c.pdf}\caption{OLMo-2, half against full grid}\end{subfigure}
-\caption{Measurement efficiency for question answering, the counterpart of
-Fig.~\ref{fig:efficiency}. The median density curve is the better predictor at every development
-budget, and on the four confirmation states the three predictors are within 0.006 nats of each
-other, 0.177 for the per-density regression, 0.179 for the power form and 0.183 for the median
-curve, so nothing here displaces the median curve as the delivered rule for this capability; on
-OLMo-2 the reduced-grid form and the full-grid regression are within 0.002 nats on the probes and
-0.009 apart on the new items, both far below the zero-change baseline of 0.13 and 0.16.}
-\label{fig:efficiency_qa}
-\end{figure}
-
-\begin{table}[tb]
-\centering\footnotesize
-\caption{Pre-specified measurement-efficiency confirmation on four Pythia states outside every fit, 160M at step 80000, 410M at step 112000, 1.4B at step 48000 and 1B at step 48000, with 24 cells per capability: mean absolute error in nats per token of each pre-specified predictor. The
-reduced-budget power form used the densities 0.9 and 0.7 of each development checkpoint, 18 measurements per capability.}
-\label{tab:a11}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrr@{}}
-\toprule
-Predictor (development measurements per capability) & Math & Code & QA \\
-\midrule
-Power form (18) & 0.073 & 0.104 & 0.179 \\
-Power form (36) & 0.062 & 0.109 & 0.223 \\
-Per-density regression (36) & 0.060 & 0.084 & 0.177 \\
-Median density curve (36) & 0.112 & 0.170 & 0.183 \\
-Median density curve (18) & 0.145 & 0.212 & 0.186 \\
-\bottomrule
-\end{tabular*}
-\end{table}
-
-\begin{table}[tb]
-\centering\footnotesize
-\caption{Subsampling study on the nine-state development panel: median mean absolute error in nats
-on the new-state cells over twenty fixed replicates, when the nine-state development panel retains
-9, 18 or all 36 density measurements per capability in total. Where fewer than twenty replicates could be fitted, the count
-is given; a slash means no replicate could be fitted.}
-\label{tab:a9}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}rlrrr@{}}
-\toprule
-Measurements per capability & Predictor & Math & Code & QA \\
-\midrule
-9 & Power form & 0.25 & 0.30 & 0.61 \\
-9 & Per-density regression & / & / & / \\
-9 & Median curve & 0.33 & 0.47 & 0.58 \\
-18 & Power form & 0.20 & 0.17 & 0.52 \\
-18 & Per-density regression & 0.24 (6/20 fits) & 0.28 (6/20 fits) & 0.76 (6/20 fits) \\
-18 & Median curve & 0.21 & 0.21 & 0.33 \\
-36 & Power form & 0.19 & 0.17 & 0.54 \\
-36 & Per-density regression & 0.18 & 0.13 & 0.56 \\
-36 & Median curve & 0.19 & 0.18 & 0.31 \\
-\bottomrule
-\end{tabular*}
-\end{table}
-
-\paragraph{Second family.} The measurement-efficiency result of Appendix~\ref{sec:efficiency}
-rests on Pythia, so a pre-registered replication repeats the reduced-grid comparison on OLMo-2, whose
-stage-1 checkpoints carry their pretraining token counts in their names and differ in weights by
-construction; the shards of every checkpoint were hashed before measurement. Six development checkpoints,
-OLMo-2 1B after 399, 1993 and 3608 billion tokens and 7B after 391, 1947 and 3507 billion, were pruned
-at densities 0.9, 0.8, 0.7 and 0.6, the full grid of 24 configurations; the reduced grid keeps the same
-six states at 0.9 and 0.7, 12 configurations. Four test states, 1B after 1196 and 2811 billion tokens
-and 7B after 1167 and 2727 billion, enter no fit and were pruned at three densities fixed in advance,
-0.85, 0.75 and 0.65, after every predictor had been frozen. The five predictors that share the compact
-form's inputs were refitted on each grid with the same labels, the same exponent and curvature grids
-and one estimator for every linear-in-feature form, ridge on the standardized inputs with the weight
-chosen by leave-one-state-out; this estimator was fixed before any 7B or test state entered a fit,
-after an unregularised dry fit on the three 1B states alone had produced code predictions of tens of
-nats. Losses were measured on the development probes and on 64 new items per capability drawn from no
-earlier probe, sample, teacher trace or few-shot exemplar. Table~\ref{tab:second-family} gives the
-outcome over the four states and twelve cells per capability. Fitted on the reduced grid, the compact
-form errs by 0.017 nats on mathematics and 0.020 on code against 0.019 and 0.027 for the per-density
-regression fitted on the full grid, and by 0.062 against 0.060 on question answering; on the new items
-the pairs are 0.012 against 0.013, 0.029 against 0.036 and 0.045 against 0.036. A paired item
-bootstrap with the four states fixed puts the difference at $-0.002$ [$-0.005$, $+0.001$] on
-mathematics, $-0.007$ [$-0.010$, $-0.004$] on code and $+0.006$ [$+0.000$, $+0.014$] on question
-answering. Per state, the compact form's code error is below the regression's on three of the four
-states and 0.001 above on the fourth, and its mathematics error is below on two and at most 0.004
-above on the other two. Among the five reduced-grid predictors the compact form is the most accurate
-on mathematics and code and within 0.001 nats of the best on question answering. Question answering is
-the noisiest target on this family: in two of the twelve test cells the measured response is smaller
-at the harsher density than at the milder one, and every predictor's error there is two to three
-times its mathematics error. The reduced grid took 59 percent of the full grid's GPU seconds and 60
-percent of its evaluation tokens with dense anchors and model loading included, so half the
-configuration measurements is not half the compute. A zero-change baseline errs by 0.080, 0.091 and 0.132 nats on the probes and by 0.087, 0.108 and
-0.161 on the new items, so the compact form's error is four to five times smaller on mathematics and
-code and half as large on question answering: the panel's responses are not trivial. The Pythia
-coefficients applied to OLMo-2 without refitting err by 0.72, 1.88 and 0.38 nats. The pre-specified reading, the reduced-grid compact form within
-0.020 nats of the full-grid regression on mathematics and code, is met with the form below the
-regression on both: the structure and its measurement saving replicate across families, and the
-coefficients do not transfer without refitting.
-\input{tables/second_family}
-
-\paragraph{A second pruning criterion.} Both confirmations above prune by global magnitude, so a
-pre-registered replication repeats the Pythia design with the pruning criterion changed to Wanda
-\citep{sun2023simple}: every weight of the block linears is scored by its magnitude times the norm of
-its input activation over 128 calibration documents of 512 tokens from the C4 validation split
-\citep{raffel2020exploring}, and
-the scoring is applied per output row at the target density. The nine development checkpoints and the four
-test states, the four development densities and the six test densities, the grids, the six predictors,
-the estimator rule and the freeze are those of the two earlier confirmations; the activation norms
-are computed once per state and reused across its densities, and their time is charged to every grid.
-Table~\ref{tab:wanda-efficiency} gives the outcome. Fitted on the reduced grid of 18 configurations,
-the compact form errs by 0.023 nats on mathematics and 0.026 on code against 0.025 and 0.027 for the
-per-density regression on all 36, and by 0.058 against 0.061 on question answering; a paired item
-bootstrap with the states fixed puts the differences at $-0.001$ [$-0.002$, $-0.001$], $-0.001$
-[$-0.002$, $-0.000$] and $-0.003$ [$-0.009$, $+0.002$], and on the new items at $-0.002$, $-0.001$ and
-$-0.002$. The pre-specified reading, the reduced-grid compact form within 0.020 nats of the full-grid
-regression on mathematics and code, is met. Two features of this panel bound what the result shows.
-Wanda's responses at these densities are a fraction of magnitude pruning's: at density 0.65 the
-mathematics and code losses rise by 0.12 and 0.23 nats on the 160M state and 0.27 and 0.40 on the 410M
-state, by 0.02 to 0.06 on the 1B and 1.4B states, and question answering falls by 0.03 to 0.15 nats
-on three of the four states. A zero-change baseline errs by only 0.043, 0.058 and 0.036 nats,
-so the compact form halves the baseline's error on mathematics and code and has no question-answering
-response to predict; on the two largest test states, where every response stays within 0.06 nats,
-no predictor improves on zero change, and the comparison that carries information is the 160M and
-410M states, where the reduced-grid compact form errs by 0.024 and 0.042 on mathematics and 0.036 and
-0.040 on code against 0.029 and 0.037 and 0.046 and 0.031 for the full-grid regression and 0.044 and
-0.098 and 0.079 and 0.125 for zero change. The magnitude-pruning coefficients applied to the Wanda
-measurements without refitting err by 0.19, 0.20 and 0.27 nats: they predict responses of
-magnitude-pruning size. The reduced grid took 70 percent of the full grid's GPU seconds, more than on
-the larger models because loading, the dense anchor and the calibration pass are a larger share of a
-small model's cost, and 60 percent of its evaluation tokens. The structure and its measurement saving hold under a second pruning criterion where the criterion produces a response; the
-coefficients are specific to the criterion.
-\input{tables/wanda_efficiency}
-
-\paragraph{Same-complexity baselines.} Table~\ref{tab:a14-baselines} refits, on the same development
-rows and with the same estimator as the compact power form, every form that shares its inputs and a
-similar parameter count: the strength relation with the exponent fixed at one, a quadratic strength
-relation, the strength-only curve, the median curve and the per-density regression, and the
-pruning-law relation $L=L_0P_0d^{\alpha}$ of \citet{sengupta2025compression} fitted on capability
-loss with one exponent and one scale per capability. At 18 measurements the compact form is the most accurate on mathematics and code, 0.036 and 0.033
-nats ahead of the per-density regression on the same rows; at 36 that regression leads by 0.002 and
-0.025, the comparison of Appendix~\ref{sec:efficiency}, so the compact form's advantage is the
-measurements it saves. The fixed-exponent and quadratic forms trail it by 0.04 to 0.20 nats and the
-pruning-law form by 0.04 to 0.06 at either budget. Calibrating one number
-on each target's mildest pruned measurement, the power form's amplitude or the pruning law's $P_0$,
-helps neither form on the remaining densities. These forms were fitted after the confirmation.
-\input{tables/a14_baselines}
-
-\paragraph{Prediction of task accuracy.} The pruning law of \citet{sengupta2025compression} has task accuracy as its own target, and
-Table~\ref{tab:accuracy-comparison} meets it there: on Gemma 3 1B and 4B and Qwen3 1.7B and 4B
-pruned to densities 0.8, 0.7 and 0.6, with accuracy measured by the protocol of
-Appendix~\ref{sec:app_probes} on 64 probes per capability, the law's form fitted leave-one-model-out
-predicts accuracy with a mean absolute error of 0.145 without calibration and
-0.119 with one measurement, whereas the loss route, the final rule's development
-median curve followed by a logistic link from loss to accuracy fitted on the other three models, errs by
-0.264 and 0.312. Each relation is the better instrument on its own
-target: on capability loss the law's form trails the compact power form in every column of
-Table~\ref{tab:a14-baselines}, and on accuracy the loss route trails the law, so neither replaces the
-other and the paper's claims stay on loss. Two features of the accuracy target explain the
-ordering. In 17 of the 36 scored cells the measured accuracy is at most 0.03, a floor that a
-collapsing power form in density reaches by construction and that the loss target still resolves,
-Gemma 3 1B moving from 3.4 to 10.1 nats on question answering across the same densities; and the link
-applied to the measured loss itself errs by 0.147, so a large part of the loss
-route's error comes from the coarseness of accuracy at this probe count.
-Where accuracy stays informative the picture reverses in places: Qwen3 4B keeps 0.84 on
-mathematics at density 0.8, which the law puts at 0.24 and the loss route at 0.33.
-\input{tables/accuracy_comparison}
-
-\section{Mechanisms}
-\label{sec:app_mech}
-
-Five analyses develop the collapse of Appendix~\ref{sec:collapse}: the collapse statistics across checkpoints, a pruning
-law in the deleted capability mass, the sign of its first-order term, the geometry of the cliff, and
-the logit-displacement account of the loss change, in that order.
-
-\subsection{Collapse statistics}
-\label{sec:app_collapse}
-
-Table~\ref{tab:collapse} gives the statistics behind Appendix~\ref{sec:collapse}. They are computed by \texttt{analysis/c1\_collapse.py} from the recorded pruning measurements of the Pythia checkpoints, with the four Pythia-160M checkpoints re-measured in float32 (Appendix~\ref{sec:app_fp32}), after every prediction of Section~\ref{sec:general} had been frozen, so they describe the measurements and test no prediction. The fits use the four densities that all 16 checkpoints share, the development exponents of Table~\ref{tab:round3_coef}, which were fitted on 17 Pythia checkpoints that overlap with these 16, and amplitudes fitted by least squares through the origin; the amplitude regressions use every checkpoint with a positive amplitude.
-\input{tables/c1_collapse}
-
-\subsection{Float32 re-measurement of the Pythia-160M checkpoints}
-\label{sec:app_fp32}
-
-The pruning and quantization measurements of the four Pythia-160M checkpoints were first taken with the model loaded in bfloat16. For this small model late in training, bfloat16 inflates the losses. We re-measured all four checkpoints in float32 with the same code, probes and settings (\texttt{analysis/c2\_fp32\_remeasure.py}). Table~\ref{tab:c2-measure} gives the result. Early in training the two precisions agree: at step 16k the dense losses differ by at most 0.002 nats. At step 143k they diverge: the dense mathematics loss falls from 2.167 to 1.756 nats and the code loss from 2.129 to 1.717. The bfloat16 value also depends on the GPU, since a repeat on a second GPU gives a code loss of 2.341. The loss changes move less than the dense losses, because both terms shift: at step 143k the mathematics loss change at $d=0.7$ falls from 2.388 to 2.179 nats. For Pythia-410M at step 143k, the dense losses differ by at most 0.021 nats.
-
-\input{tables/c2_measure}
-
-Table~\ref{tab:c2-fits} shows how the fits change. The collapse is unchanged: with one amplitude per checkpoint, the shared curve explains 99.1\% and 98.7\% of the variance with either input, and the amplitude slopes against tokens per parameter stay at 0.33 to 0.34 and 0.43. The development fit of the pruning law changes more. Refitted with the float32 inputs, its exponents rise from 3.75 and 3.05 to 4.35 and 3.65, and its development error rises from 0.328 to 0.436 nats for mathematics and from 0.355 to 0.435 for code. The development median does not get worse, at 0.395 and 0.436 nats. The reason is the dense loss. In bfloat16, the step-143k checkpoint had both a high dense loss and a large response, so the dense loss appeared to predict the amplitude. In float32 its dense loss lies within the range of the earlier checkpoints and below that of step 16k, while its response remains the largest. The registered predictions of Section~\ref{sec:general} were frozen with the recorded inputs and are reported as registered. The collapse statistics of Appendix~\ref{sec:collapse} use the float32 re-measurements.
-
-\input{tables/c2_fits}
-
-We also re-measured the other Pythia-160M checkpoints that the paper uses (Table~\ref{tab:c2-other}). The dense losses at steps 16k to 80k change by less than 0.05 nats. At step 143k they change by about 0.4 nats, and the loss changes in the item-level panel move by up to 3.0 nats at its strongest compressions.
-
-\input{tables/c2_other}
-
-\subsection{The pruning law}
-\label{sec:law}
-
-The mechanism form below fits the full pre-cliff grid.
-With the measured alignment term subtracted, the curvature residual
-follows a power law in the deleted capability mass $m_c(\dens)$:
-\begin{equation}
-\Delta\Lc{c}(\dens)\;=\;\underbrace{\gbar{c}^{\top}\dw_\dens}_{\text{measured}}
-\;+\;C\,\big[\underbrace{m_c(\dens)}_{\text{measured}}\big]^{\eta},
-\label{eq:fitlaw}
-\end{equation}
-where $\gbar{c}$ is the mean gradient of the capability loss at the dense weights, $\dw_\dens$ the
-weight change from pruning to density $\dens$, $C$ a fitted amplitude and $\eta$ a fitted exponent,
-with in-sample $R^2 = 0.82$--$0.996$ over 24 capability$\times$model fits. The form is tested on the held-out battery with a 1000-resample cell bootstrap: in \emph{leave-one-family-out} transfer the
-shared-$\eta$ mechanism form attains MAE $2.17$ nats versus $10.3$
-for per-capability raw sparsity and $8.2$ for the direct-damage baseline, with both intervals excluding zero, so the deleted-mass coordinate
-transfers across families; it also beats the direct-damage baseline in fit-shallow/predict-deep and raw sparsity in leave-largest-model-out, while its edge over raw
-sparsity within-model does not reach significance; without the first-order term QA is unfittable, and with it QA joins the law. Fig.~\ref{fig:explanation} shows the fitted reuse exponent and the accuracy of the displacement account against the size of the loss change. Two structural results follow. First, in the deleted-mass coordinate the exponent concentrates at
-$\eta\in[1.2,2.2]$ across all families, versus $3.2$--$8.7$ in the
-raw $(1-\dens)$ coordinate, which makes the form portable. Second, \emph{within a model, $\eta$ is shared across capabilities}: capability differences appear to be carried
-by the two measured quantities, and the fitted structure is two
-parameters per model. This mechanism form uses gradient
-information of the dense model and is not a K0 predictor; it
-is reported as an upper comparator for the reduced forms of the main text; it sets no bound on what the initial state can predict.
-
-\subsection{The signed first-order term predicts, in both directions}
-\label{sec:mech}
-
-The alignment term $\gbar{c}^{\top}\dw$ is the family
-coefficient that carries sign. Its sign predicts the presence or absence of the
-capability-selective improvement in each case measured:
-the QA term of Qwen3 is negative and QA improves under pruning, with a predicted $-0.83$ against a measured $-0.79$ at 4B and $\dens=0.7$; the QA term of Gemma is
-positive and no improvement exists at any size; the term for OLMo-3-7B is positive, a mild degradation predicted and measured at $+0.015$ on code at $\dens=0.8$, while the term for OLMo-3-32B is negative, and
-QA improvement under deep pruning appears. At the level of individual model$\times$capability$\times$density
-cells in the mild regime, sign prediction accuracy is $67.6\%$ over 108 cells, above chance with a Wilson interval of 58 to 76 percent, and the family-level pattern of Qwen and OLMo-32B QA improvements, none for Gemma and an OLMo size flip was stated in advance. Beyond the mild regime, first- plus second-order
-predictions fail by orders of magnitude at the cliff in each family:
-the collapse is non-perturbative in loss space, consistent with the
-two-regime structure of \eqref{eq:fitlaw}.
-
-\subsection{The cliff is a geometric threshold crossing}
-\label{sec:orderparam}
-
-Measuring the capability geometry \emph{of the pruned models}
-accounts for the location of the cliff on the three models tested. The capability-region mass retention, the fraction of the capability-exclusive top coordinates of the dense model still prominent after pruning, declines smoothly from the first densities with no cliff in geometry, while loss is still flat;
-the behavioral cliff occurs where retention crosses a critical value.
-The critical value is family-specific, near 0.04 to 0.10 for Gemma across sizes and capabilities and 0.13 to 0.23 for Qwen, but consistent
-within a family across sizes and capabilities: the cliff boundary
-$\dens_c^{*}(N_0,f)$, for size $N_0$ and family $f$, reduces to one critical-retention constant per
-family, so the fitted cliff parameter of the two-regime
-law becomes a measurable order parameter that varies smoothly within each family.
-\preliminary{three models, two families; a multi-model extension is left to future work}
-
-\begin{figure}[tb]
-\centering
-\includegraphics[width=\textwidth]{figs/fig5_legend.pdf}\\[1pt]
-\begin{subfigure}[t]{2.7in}\centering\includegraphics[width=\linewidth]{figs/fig5_a.pdf}\caption{1B student}\end{subfigure}\hfill
-\begin{subfigure}[t]{2.7in}\centering\includegraphics[width=\linewidth]{figs/fig5_b.pdf}\caption{4B student}\end{subfigure}
-\caption{Falsification of the logarithmic reuse term. The pool-change effect divided by its logarithmic bracket against the supervised budget, per capability, for the (a) 1B and (b) 4B students; the heavy line is the per-budget median over pool pairs and the band their range. A logarithmic reuse term would predict a flat line in budget.}
-\label{fig:drift}
-\end{figure}
-
-\begin{figure}[tb]
-\centering
-\includegraphics[width=\textwidth]{figs/fig2_legend.pdf}\\[1pt]
-\begin{subfigure}[t]{2.7in}\centering\includegraphics[width=\linewidth]{figs/fig2_a.pdf}\caption{Reuse-term curvature}\end{subfigure}\hfill
-\begin{subfigure}[t]{2.7in}\centering\includegraphics[width=\linewidth]{figs/fig2_b.pdf}\caption{Displacement account}\end{subfigure}
-\caption{Determinants of the distillation response and the displacement account of the compression loss change. (a) The reuse
-exponent $p$ across training folds per capability with the full-development value and its
-conditional interval; $p=0$ is the logarithmic term and $p=1$ linear. (b) Median relative error of
-the second-order displacement account as a function of loss-change magnitude under pruning, grouped quantization and
-per-channel quantization.}
-\label{fig:explanation}
-\end{figure}
-
-\subsection{The logit-displacement account of the compression loss change}
-\label{sec:app_disp}
-
-For a compressed model whose logits are displaced by $r$ from those of the reference, the change
-in cross-entropy on a supervised token $y$ under the reference next-token distribution $\pi$ is
-exactly
-\begin{equation}
-\Delta L \;=\; \big(\mathbb{E}_{\pi}[r]-r_y\big)\;+\;\tfrac12\,\mathrm{Var}_{\pi}(r)\;+\;O(\lVert r\rVert^3),
-\label{eq:displacement}
-\end{equation}
-so the first-order term is the signed alignment of the displacement with the target and the
-second-order term is coefficient-free. Evaluated on 339 cells across pruning, grouped quantization
-and per-channel quantization on the development checkpoints, the truncation to second order reproduces
-the measured loss change with a median relative error that depends on the loss-change magnitude, whatever the family or the knob (Table~\ref{tab:disp_boundary}): under 5\% wherever the loss change is below about
-0.1 nats, and rising past 20\% by 0.25 nats. Grouped four-bit quantization with fine groups, at 0.06 nats, sits on the same error curve as per-channel four-bit quantization at 0.24 nats of damage.
-
-\begin{table}[tb]
-\normalfont
-\centering\small
-%
-\caption{Median relative error of the coefficient-free second-order account, by family and
-configuration. Rows identify compression families; the second column pairs each setting with its median relative error in percent, from a \mbox{post-hoc} analysis of the measured damage.}
-\label{tab:disp_boundary}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.250000000\textwidth-0.500000000\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.750000000\textwidth-1.500000000\tabcolsep\relax}@{}}
-\toprule
-Family & Configuration: median relative error \\
-\midrule
-Pruning & $d=0.9$: 0.9\%; 0.85: 4.3\%; 0.8: 5.3\%; 0.75: 11.1\%; 0.7: 16.0\%; 0.65: 28.2\%; 0.6: 44.4\% \\
-Grouped quantization & 5 bits: 1.6--2.7\% at each group size; 4 bits: 3.3\% to 9.2\% by group size; 3 bits: 35.9\% \\
-Per-channel quantization & 8 bits: 2.5\%; 6 bits: 3.0\%; 5 bits: 4.2\%; 4 bits: 23.8\%; 3 bits: 53.9\% \\
-\bottomrule
-\end{tabular*}
-%
-\end{table}
-
-Two readings of this account are excluded. Projecting the displacement onto the reference logits $\ell$
-with a shift-invariant estimator, $\epsilon=-\mathrm{Cov}_{\pi}(r,\ell)/\mathrm{Var}_{\pi}(\ell)$, since the uncentred version moves by 85\% under a constant logit shift, the pure-shrinkage account
-fails on magnitude: about three percent of the response lies in the shrinkage direction, and the
-variance of the orthogonal residual carries the rest for math and code. That residual variance is
-not shown to be random noise, and it is not a pre-compression predictor, because computing it needs
-the compressed model. The account explains the loss change after the fact and enters no
-relation as an input. Variance dominance is per capability: seventeen cells with negative loss
-change are carried by the first-order term.
-
-\subsection{Tests of one law across compression methods}
-\label{sec:app_universal}
-
-Pruning and quantization both perturb the weights, so we tested whether one law can cover them. Let $\delta w$ be the weight change of a setting. Expanding the capability loss to second order suggests
-\begin{equation}
-\Delta L_c \;\approx\; \bar g_c^{\top}\delta w \;+\; A\,S_c^{\,\eta_c},\qquad
-S_c=\frac{\sum_i F_{c,i}\,\delta w_i^2}{\sum_i F_{c,i}\,w_i^2},
-\label{eq:universal}
-\end{equation}
-where $\bar g_c$ is the mean gradient of the capability loss at the dense weights $w$, $F_c$ is its diagonal Fisher information, $A$ is an amplitude and $\eta_c$ is an exponent. For pruning, $S_c$ is the deleted capability mass of Appendix~\ref{sec:law}. Both terms can be computed before the model is compressed, from probes that the measured losses do not use. We ran three tests on 15 Pythia checkpoints of at most 1.4B parameters, and registered each before computing its quantities. The settings are global magnitude pruning at densities 0.9 to 0.6, per-channel quantization at 8, 6, 4 and 3 bits, and grouped quantization at 3 to 5 bits on ten of the checkpoints. The first test fits $A$ and $\eta_c$ on pruning alone and predicts both kinds of quantization. The second repeats it with a Kronecker-factored energy that keeps the correlations between the inputs of a layer. The third keeps the pruning exponent and sets the amplitude of each quantization method from one measurement on the same checkpoint.
-
-None of the tests met its criterion, which asked for a lower error than the development median on mathematics and code under both kinds of quantization, and in the third test also a lower error than the median scaled by the same measurement (Table~\ref{tab:universal}). On the cells the criterion covers, whose energy lies inside the range that pruning reached on the same checkpoint, pruning predicts grouped quantization better than the median with either energy, and per-channel quantization worse. One measurement per method beats both baselines only for grouped quantization on code. Two observations explain the outcome. First, the amplitude per unit of energy does not transfer between methods: the ratio of a checkpoint's quantization amplitude to its pruning amplitude, both in units of $S_c^{\,\eta_c}$, ranges from 0.12 to 7.8. Second, the errors concentrate at 3 bits, where the loss jumps by up to tens of nats and one power law cannot follow it. The energy still describes the responses after the fact, since one exponent per capability and one amplitude per checkpoint explain 86.6\% of the pooled variance for mathematics and 93.8\% for code, and 95.7\% and 97.0\% without Pythia-160M at step 143k. We therefore use it as a description and fit one law per method in Section~\ref{sec:laws}.
-
-\input{tables/u1_universal}
-
-\section{Capability-Specific Selection}
-\label{sec:app_selection}
-
-\subsection{Independent cross-method validation}
-\label{sec:app_s3}
-
-The confirmation of Section~\ref{sec:app_budget} used four references, none of which supplied a
-measurement to the final rule. Table~\ref{tab:s3-identity} gives the exact releases, revisions and prior use, and
-separates a new checkpoint from a new intervention on familiar weights. Each reference carried
-four pruning densities, six quantization settings, the dense model and one student distilled in
-this round under the recipe on which the delivered relation was fitted. Two questions were settled
-before any outcome was observed, against two different pre-specified sets. The first is checkpoint
-identity: the learned values of all six snapshots were compared with the thirty Pythia revisions in
-the earlier records, 180 comparisons in which no snapshot matched any of them. The second is
-prior use, which Table~\ref{tab:s3-identity} records: the two Pythia step-120000 states
-appear in no earlier record, whereas the Gemma releases were measured in earlier development, so
-for them the round tests new candidates on familiar weights. The dense reference and pristine
-student losses were then measured on the fixed probes, and 144 capability predictions, 48
-largest-increase predictions and both selection maps were fixed before any outcome was observed. Table~\ref{tab:s3-selection} reports the outcome for each reference and objective. Question answering is the only objective with an opportunity to capture, and the rule captures it;
-on the other three the opportunity is negligible for every policy.
-\input{tables/s3_identity}
-\input{tables/s3_selection}
-
-\paragraph{Policy ablation.} A retrospective ablation scores three policies, defined after the
-round from development data alone, on the same candidates, budgets and outcomes
-(Table~\ref{tab:s3-ablation}): a development-fixed method priority with no numeric prediction,
-which ranks methods by their oracle win rate on the development panel and takes the largest
-feasible storage within the method; development-median predictions for every candidate, with the
-development constant for the student; and the checkpoint-aware relations of
-Appendix~\ref{sec:app_methods} where their inputs exist, which excludes the two Gemma references without a
-disclosed pretraining token count, with the selected distillation forms for the student. Writing
-$\widehat Q$ for the quantization-only choice, $Q^*$ for the best quantization candidate and $A^*$
-for the best candidate of any method, the quantization-only regret decomposes as
-$L(\widehat Q)-L(A^*)=[L(\widehat Q)-L(Q^*)]+[L(Q^*)-L(A^*)]$, the selection error inside the family
-plus the opportunity; the last column of the table reports $L(Q^*)-L(\widehat A)$ for the rule's
-choice $\widehat A$, the gain that survives a perfect quantization selection. On these references the heuristic matches the rule wherever the opportunity sits in one method, and
-the medians add value on mathematics for Gemma 3 1B, where the heuristic misses the rule's choice outside quantization. The development medians that the rule already uses carry the numeric value of prediction, and the checkpoint-aware relations contribute measurement efficiency (Appendix~\ref{sec:efficiency}).
-\input{tables/s3_ablation}
-
-\paragraph{Fresh-item check of the chosen models.} After the round, every model that a policy chose
-for question answering, with each reference's dense model and initial student, was scored on 384
-2WikiMultihopQA validation items that no probe, sample, teacher trace or few-shot exemplar had used
-(Table~\ref{tab:p1-behaviour}). Losses and their differences are token-weighted means in the sense
-of Eq.~\ref{eq:taskloss}, the differences bootstrapped over items. The loss target replicates: the
-distilled student the rule chose has a lower loss than the quantization-only choice by 0.55, 0.45 and
-1.82 nats on Pythia 410M, Pythia 1.4B and Gemma 3 1B, with paired 95\% intervals excluding zero, and
-by 0.19 on Gemma 3 4B with an interval that includes zero; against its own initial student it is lower
-by 0.37, 1.05 and 0.91 nats on Pythia 1.4B, Gemma 3 1B and Gemma 3 4B and unchanged on Pythia 410M,
-whose initial student already carries the advantage, so the initial student separates the part of the
-gain that comes from the smaller model from the part that distillation adds. The same items were
-then read out by greedy generation, a target the selection never targeted, under two protocols.
-The first, the 32-token protocol of Appendix~\ref{sec:app_probes}, scores the whole block before
-the next question marker; under it the students, which answer in the teacher's longer style, reach
-exact match of 0.029, 0.065, 0.000 and 0.003 against 0.044, 0.167, 0.036 and 0.086 for the
-quantization-only choices. The second gives 96 tokens and applies one gold-blind extraction rule
-to every model, the first sentence of the first line with markdown removed, and records whether a
-generation reached the cap without a stop marker. Under that readout the students score 0.089,
-0.091, 0.115 and 0.172, ahead of the quantization-only choice by 0.04, 0.07 and 0.09 on Pythia
-410M, Gemma 3 1B and Gemma 3 4B, with paired intervals excluding zero, and behind it by 0.06 on
-Pythia 1.4B; against their own initial students they are level on three references and 0.09 behind
-on Pythia 1.4B, so the loss gains over the initial student do not convert into exact-match gains.
-The students reach the 96-token cap on 63 to 99 percent of items, since they rarely emit a stop
-marker: a protocol audit, recorded with the results, found that their training targets carry no
-end-of-answer marker, while the stop handling, few-shot format and extraction rule are the same for
-every candidate. The shared procedure makes the candidates comparable under one readout, and
-Appendix~\ref{sec:app_eos} reports a paired control that adds the marker. A reading of 20 sampled items per model, recorded with the results, found the students'
-first answer correct on 4, 7, 5 and 6 items against 3, 4, 2 and 5 for the quantization-only
-choices, with the difference between correct content and exact match confined to run-on sentences
-and initials that the rule now handles; the remaining student errors are wrong answers. The two
-readouts disagree by up to 0.14 in exact match on the same models, so generation accuracy is
-sensitive to the protocol, and its ordering of the candidates does not follow the loss ordering
-on every reference. Reference-answer likelihood and generation correctness are different targets, and which of them a selector optimises decides which model it recommends; the rule of
-Section~\ref{sec:app_budget} optimises the former, and a deployment that needs a particular answer
-format or accuracy enters that target as its own objective.
-\input{tables/p1_behaviour}
-
-\begin{figure}[tb]
-\centering
-\includegraphics[width=5.5in]{figs/selection_feasible_legend.pdf}\\[1pt]
-\begin{subfigure}[t]{1.8in}\centering\includegraphics[width=\linewidth]{figs/selection_feasible_a.pdf}\subcaption{Math}\end{subfigure}\hfill
-\begin{subfigure}[t]{1.8in}\centering\includegraphics[width=\linewidth]{figs/selection_feasible_b.pdf}\subcaption{Code}\end{subfigure}\hfill
-\begin{subfigure}[t]{1.8in}\centering\includegraphics[width=\linewidth]{figs/selection_feasible_c.pdf}\subcaption{QA on 2Wiki}\end{subfigure}
-
-\caption{Capability-specific selection maps on held-out Pythia states under the earlier laws, retrospectively and leave-one-state-out. For each state and nominal storage budget the colour is the method with the lowest predicted loss among feasible measured configurations; grey cross-hatching marks cells with no feasible configuration, diagonal hatching the no-clear-winner heuristic, and a hollow circle with cross-hatching a cell in which the measured oracle chooses another method.}
-\label{fig:selection}
-\end{figure}
-
-The rule was first validated retrospectively. On the controlled panel of 17 states and budgets from 0.2 to 1, with each law refit with the target held out, the law-based choice is within 0.19, 0.17 and 0.42 nats of
-the oracle for math, code and QA and picks the oracle's method in 96\%, 95\% and 73\% of 289 cells;
-quantization-only is close behind.
-
-It was then fixed and confirmed on independent states. The rule fixed
-before the confirmation panel was measured is as follows:
-pruning uses the power form for math and code and the median curve
-for QA at unseen densities of seen sizes, and the median development
-curve for each capability on new sizes or stages; per-channel
-quantization on test checkpoints uses the per-bit development median;
-grouped quantization uses the same-input piecewise interpolation for
-math and code and the per-configuration median for QA on development checkpoints,
-and the per-configuration median for each capability on test checkpoints;
-distillation with a same-stage smaller student uses the student's
-reference loss plus a per-capability constant for code and QA or the linear student-state form for math, QA on the 2Wiki distribution only.
-Selection minimizes the predicted absolute loss over feasible measured
-configurations, or the largest predicted loss increase across
-capabilities for the multi-capability objective
-(Table~\ref{tab:locked_rule} lists the rule as coded, including where
-it departs from the delivered relations of Appendix~\ref{sec:app_methods}); quantization-only
-uses the same candidates, predictor, and feasibility rule with no
-fallback. Predictions under this rule and under the earlier
-checkpoint-aware laws were pre-specified for four fresh states before
-measurement (Table~\ref{tab:rule-confirm});
-the pre-specified criterion confirms a capability when the mean regret of the final rule over the 68 cells is within that of the checkpoint-aware map and below that of quantization-only; math, code, and QA meet it, while the multi-capability objective misses the first condition by 0.0001 nats, 0.0020 against
-0.0019, and is reported as prospective and unconfirmed. The distillation candidates on 1B@64k are the
-existing students 160M@64k and 410M@64k, whose post-training
-outcomes were purged from the fits that predict them.
-\input{tables/rule_confirm}
-\input{tables/locked_rule}
-\subsection{Protocol sensitivity of the generation readout}
-\label{sec:app_eos}
-
-The selection-round students were trained on teacher answers with no end-of-answer marker. A token-level
-audit, recorded with the results, rebuilt the 1,781 training examples of each of the four students with
-the trainer's own functions: no target carries the tokenizer's end-of-sequence token among its
-supervised labels, the label mask covers exactly the completion tokens, 1,437 targets end in a sentence
-mark and 4 in a newline, and the generation readout stops on the end-of-sequence token and on the
-next-question markers for every candidate. To measure what the missing marker does, two students were retrained with one change, the
-end-of-sequence token appended to every target and supervised, 1,781 extra supervised tokens per
-epoch on the same examples, seed, learning rate and two-epoch schedule: the student of the Pythia
-1.4B reference, on which the loss and generation orderings disagree most, and the student of the
-Gemma 3 1B reference, which reached the 96-token cap on 99 percent of items.
-Table~\ref{tab:eos-control} gives both pairs' readouts on the 384 fresh items\rev{, every 96-token readout scored from the stored generations with the one extraction rule used for all models in Table~\ref{tab:p1-behaviour}}. The marker restores
-output control on both: the share of generations reaching the cap falls from 0.63 and 0.99 to 0.01
-and 0.00, and the mean generation from 64 and 96 tokens to 5 and 8. It leaves the
-reference-completion loss where it was, $-0.007$ nats [$-0.060$, $+0.047$] on Pythia and $+0.008$
-[$-0.022$, $+0.037$] on Gemma. On generation accuracy the two students differ. The Pythia student's
-exact match is unchanged, $+0.018$ [$-0.010$, $+0.049$] at 32 tokens and \rev{$-0.016$ [$-0.047$, $+0.016$]} at 96; it keeps its loss advantage over the quantization-only choice, $-0.45$ nats, with
-its exact-match deficit, $-0.07$ [$-0.11$, $-0.03$], and the same against its initial student,
-$-0.38$ nats and \rev{$-0.11$}. The Gemma student, whose untreated generations never stopped, gains
-$+0.120$ [$+0.089$, $+0.154$] at 32 tokens\rev{, and $+0.013$ [$-0.005$, $+0.031$] at 96, where the gold-blind extraction already recovers the first sentence of a generation that does not stop}; \rev{with the marker it is} ahead of the quantization-only choice on exact match by $0.086$ [$0.049$, $0.122$] as well as on loss
-by $1.81$ nats, and level with its initial student on exact match, \rev{$-0.005$ [$-0.044$, $+0.034$]},
-while $1.05$ nats ahead on loss. The missing marker costs generation accuracy \rev{under the short readout} where the
-untreated student never terminates and nothing where it sometimes does; in neither case does the
-loss gain over the initial student convert into an exact-match gain, and on Pythia 1.4B the
-disagreement between the loss ordering and the generation ordering stands with the answers properly
-terminated. Which target a selector optimises still decides which model it recommends, on either family.
-\input{tables/eos_control}
-
-\section{Reproducibility and Timing of Predictions}
+\section{The Registered Test}
 \label{sec:app_registration}
 
-Development and confirmation rounds ended by 11 September 2026; the corner design of
-Appendix~\ref{sec:app_selbound} was specified on 14 September, and the measurement-efficiency confirmation of
-Appendix~\ref{sec:efficiency} on 16 September, each before its models were trained or pruned. The ten rounds that test the law were fixed on 18, 21, 22, 23, 23, 24, 25, 27, 28 and 29 December 2026, all before their first compressed model was measured, except the fourth, which was fixed before any student was measured on its tasks. From the fifth round on, every forecast was stored with its hash before the measurement that it concerns, and each round was scored once. In the third round the predictions from the sensitivity map were stored as well. No measurement taken after a prediction
-was fixed enters it or its baseline.
-\label{sec:app_register}
-\begin{table}[H]
-\normalfont
-\centering\footnotesize
-\caption{Information budgets: K0 uses no compressed-target calibration, K1 one calibration
-measurement, and the oracle row is a post-hoc diagnostic.}
-\label{tab:budgets}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.29\textwidth-1.16\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.40\textwidth-1.60\tabcolsep\relax}>{\raggedright\arraybackslash\hspace{0pt}}p{\dimexpr 0.31\textwidth-1.24\tabcolsep\relax}@{}}
-\toprule
-Budget & Information available & Cost to disclose \\
-\midrule
-Metadata only (K0) & $N_0$, public $D_0$, architecture, configuration & $D_0$ may be undisclosed \\
-Plus dense anchor (K0) & Plus the dense losses $L_{0,c}$, measured once & One forward pass per probe \\
-One target calibration (K1) & Plus one pre-specified target measurement & Its configuration and cost \\
-Oracle diagnostic & Rescaling on measured target outcomes & None; measures form misfit \\
-\bottomrule
-\end{tabular*}
-\end{table}
+\noindent\textbf{Rules.} We fixed the law, the models, the settings, the points to be scored, the limits for passing and the program that scores on 1 January 2027, before any of the six models was compressed or trained. The hashes of all files were stored, two programs were written independently for the score, and nobody looked at a cost or a loss of the new models before the score, which was computed once. A point counts if the law says 0.003 to 0.1 nats. The choice thus depends on the law and not on the measurement. The limits come from the nine earlier models, where the factors were 1.06 to 1.17. We set the limit to 1.25 for pruning and quantization and to 1.40 for low-rank truncation and distillation. No run was missing or diverged.
 
-Prospective tests follow one order: forms, development set, standardization and coefficients are fixed; the reference losses of a new source are measured; each candidate's predictions are recorded with their hash; only then is the outcome measured.
+\inputwidetable{tables/derived_tests}
 
-\subsection{All tests of the forecast}
-\label{sec:app_all_tests}
+\noindent\textbf{All tests.} Table~\ref{tab:derived-tests} lists every test of the registration. The claim required the tests with the numbers 1, 2 and 4, and all of them passed. Tests 2, 2b and 3 concern a formula for the path of a training run, which continues a run from its first quarter. Test 2 passed by a small margin. Test 2b failed, because an earlier fitted rule was more accurate. An audit after the score also showed that the derivation of this formula does not hold for the runs that we measured (Appendix~\ref{sec:app_training}). We therefore do not use it, and the law of this paper makes no statement on how a change grows during training. Table~\ref{tab:derived-models} gives the results of test 1 for every model.
 
-\input{tables/all_tests}
+\inputwidetable{tables/derived_models}
 
-The two steps of the law have different histories. The second step, from the divergence to the loss, was fixed in the first round and has not changed since. The first step, from the setting to the divergence, has the form of Eqs.~\ref{eq:forecast} and~\ref{eq:forecast_training} only since the eighth round. Table~\ref{tab:all-tests} lists every test of its earlier forms, Table~\ref{tab:forecast-tests} those of the present form in the eighth round, and Tables~\ref{tab:small-test} and~\ref{tab:tenth-test} those of the ninth and tenth. The failures shaped the law. The length alone, without a factor for its growth, failed in the third round. A curve fixed the growth for methods that read only the weights and failed for methods with calibration data. A rule for large models from the size $N$ and the pretraining tokens $D$ of small ones passed once and failed on new families, so the law has no such rule. The seventh round claimed one form for eight methods and for students before training. It did not reach this claim, because the forecast for students failed, and this failure led to the short training run in Eq.~\ref{eq:forecast_training}.
+\noindent\textbf{What is not registered.} The results on the nine earlier models, on whole changes, on the forecasts from the original model, on the alignment, on the two halves and on storage were computed on models that had been measured before. Nothing in them is fitted to the quantity that they predict, but they are descriptive.
 
-\input{tables/small_test}
+\noindent\textbf{Errors in earlier measurements.} Two errors were found and corrected before the analyses of this paper. The fused attention kernel of our deep learning library returns wrong gradients for one model on the CPU in single precision, although its outputs are right. All gradients now use the plain implementation. Our program for GPTQ, AWQ, Wanda and SparseGPT sometimes used the input statistics of another matrix. All runs of these methods were repeated with a corrected program.
 
-\noindent\textbf{The ninth round.} After the eighth round, we tested the law again on Phi-4 14B, Mistral Nemo 12B and Falcon3 7B, with 22 settings without training and 16 checkpoints of students per model. Four of the five tests passed. The forecast of students from the first checkpoint had a smaller error than the setting alone but missed the required share of forecasts within a factor of two, for the reason given in Appendix~\ref{sec:app_distances}. The references on code are far from what Phi-4 would write, with a calibration gap of 0.40 nats. We had decided in advance to keep this case, because the five tests do not rely on a small gap. Without it, the fourth test would pass on code with 83\% and still fail on mathematics. After all forecasts of the students had been stored and before the score, we saw the training logs of the twelve students, which show their losses on the capabilities before and after training. Nothing was changed afterwards.
+\section{Further Results}
+\label{sec:app_figs}
 
-\noindent\textbf{The tenth round.} The failed test led to the condition on the start and to the pace in Eq.~\ref{eq:distance}. Both were found on the students of all 42 starting models measured so far, so we registered a further round for distillation alone, on Falcon3 10B, Phi-4-mini and Mistral 7B v0.3 with 16 checkpoints of students each. We chose the first two because all five earlier models of the Falcon and Phi families had a start below the limit. Of Mistral 7B v0.3, only the loss of the uncompressed model had been measured before. The rule as a whole was declared the main test, and all three tests passed (Table~\ref{tab:tenth-test}). Appendix~\ref{sec:app_distances} discusses the results.
+\subsection{The Range of the Law}
+\label{sec:app_range}
 
-\subsection{Errors found after scoring}
-\label{sec:app_errors}
+\inputwidetable{tables/derived_range}
 
-We found three errors after a round had been scored. The registered results stand as they were scored, and Table~\ref{tab:all-tests} gives the corrected numbers next to them.
+Table~\ref{tab:derived-range} and Fig.~\ref{fig:range} show where the law ends. Below 0.03 nats, all four methods follow it within a typical factor of 1.12. Between 0.03 and 0.1 nats, quantization and pruning stay within 1.15, distillation within 1.24 and low-rank truncation within 1.33. Above 0.1 nats, low-rank truncation is off by 1.7 to 2.4 and the other methods by 1.1 to 1.6. The exponent of the cost in the share of the change tells the same. Its median is \num{dvSlopePrune} for pruning, \num{dvSlopeQuant} for quantization, \num{dvSlopeRank} for low-rank truncation and \num{dvSlopeStudent} for distillation, close to the value 2 of the law and always slightly above it.
 
-\noindent\textbf{Gradients of one attention kernel.} In the seventh round, the length of the steps of Phi-2 came out 20 to 80 times too large. On the CPU in single precision, the fused attention kernel of our deep learning library returns wrong gradients for this model, although its outputs are right. The plain implementation of attention and double precision agree with finite differences. Divergences and losses need no gradients and are not affected. Of 109 earlier models that use this kernel, four have lengths that are off by more than 1\%, by a factor of at most 1.25, and they no longer enter the constants. Since then, all gradients use the plain implementation and are compared with the divergence at small steps before a forecast is written.
+Larger models behave in the same way. On \num{dvBigN} models with 2 to 8 billion parameters, the law gives the cost of larger shares within a factor of \num{dvBigPrune} for pruning and \num{dvBigRank} for low-rank truncation. There we can also separate the two sources of error in a forecast from the original model. For low rank, the quadratic form from gradients agrees with the one from a small share within a median factor of \num{dvBigMap}. The whole change, however, costs \num{dvBigGrowth} times what the quadratic form says. The forecast of low-rank truncation thus fails because the step is too large and not because the Fisher information is wrong.
 
-\noindent\textbf{Inputs of the calibrated methods.} Our implementation of GPTQ, AWQ, Wanda and SparseGPT shares the statistics of an input that several matrices read. It recognized such an input by its address in memory, which can be given to another tensor later, so some matrices were compressed with the statistics of the wrong input. Of 22 models, ten were not exposed, eight in at most 4\% of their matrices, and four in 11 to 25\%. We repeated all runs of these methods with a corrected program. The second step of the law is not affected, since divergence and loss are measured on the same weights, and on the repeated runs of the fifth round it errs by 0.013 to 0.041 nats, against 0.103 to 0.330 for the best baseline. The first step is affected, because the compressed models were worse than they should have been.
+\subsection{Cost and Loss on Further Texts}
+\label{sec:app_tasks}
 
-\noindent\textbf{Names of model families.} In the sixth round, the forecasts for students leave out the family of the target. Three of the twelve models had an older relative under another name, which stayed in. With the names corrected, both tests pass with nearly the same numbers.
+\inputwidetable{tables/derived_tasks}
 
-\noindent\textbf{A check that stopped too early.} In the eighth round, a model is measured only if its length agrees with the divergence at small steps within a factor of 1.5. AFM 4.5B missed this limit with 0.64 in the part with pruning, quantization and low-rank truncation, so these 16 settings were not measured before the score. A second computation without gradients showed that the length was right and that the check itself is noisy, with a chance of 5\% to stop this model. We had fixed the rule for this case before we knew its cause: the registered score lists the part as missing, the part is then measured with the forecast that follows from the stored map, and test A counts as passed only if it passes with and without it. It does, with nearly the same numbers (Table~\ref{tab:forecast-tests}).
+Table~\ref{tab:derived-tasks} repeats the comparison of cost and loss on further texts. On ten texts with a small calibration gap, the loss change without training differs from the divergence by much less than from the typical loss change of the same setting. For students, $\kappa_c$ of a run with another amount of data improves on $\Delta L_c=K_c$ on every text. The two sets of short factual answers behave differently. Their calibration gap is above 3 nats, which means that the original model itself does not expect these answers, and the loss change no longer follows the divergence. Statement (i) of Proposition~\ref{prop:own_text} names the cause, because the references do not follow the model. We can confirm it by changing the references. If the answers to the same questions are sampled from the original model, the loss change agrees with the divergence again, also for students and for divergences above 10 nats.
 
-\noindent\textbf{Repeated compression.} Methods with calibration data are sensitive to rounding. When we repeat GPTQ on a small model with another number of threads, the weights differ from the first run by 0.79 of the whole change, while the divergence and the length differ by at most 4\%. Two very different steps of equal length thus move the outputs by the same amount, as the law says.
+\subsection{From the Cost to a Score}
+\label{sec:app_score_link}
 
-\inputwidetable{tables/forecast_tests}
+\input{tables/score_link}
 
-\section{Further Analyses}
-\label{sec:app_revision}
+The share of a benchmark score that a compressed model keeps follows $1/(1+(K_c/K_{50})^{b})$ with $b=1.73$. Half of the score is left at a divergence $K_{50}$ of \num{dvHalfGsm} nats on GSM8K, \num{dvHalfMbpp} on MBPP and \num{dvHalfTrivia} on TriviaQA \citep{joshi2017triviaqa}. At 0.1 nats, models keep \num{dvKeepGsm}\%, \num{dvKeepMbpp}\% and \num{dvKeepTrivia}\%. The constants come from ten earlier models with nine settings each, scored on 128 items per benchmark. Table~\ref{tab:score-link} predicts every model with constants from the others. The error does not grow if the predicted method is left out of the fit, so a curve measured under pruning also serves quantization. This curve is an empirical link and no part of the law. It is not meant for students, because training on the answers of a teacher can raise a score.
 
-\rev{This appendix collects further analyses, with one subsection for each. Each new analysis is labelled as retrospective, a new analysis of recorded results, or as pre-registered, a new measurement whose analysis was fixed before it was run.}
+\subsection{How a Change Grows in Training}
+\label{sec:app_training}
 
-\begin{table}[tb]
-\centering\small
-\caption{\rev{Symbols and terms used in the main text.}}
-\label{tab:notation}
-\rev{\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}p{0.25\textwidth}p{0.70\textwidth}@{}}
-\toprule
-Symbol or term & Meaning \\
-\midrule
-$c$; $m$ & Capability (mathematics, code, question answering); compression method (pruning, quantization, low-rank truncation, distillation) \\
-$F_c$; $g_c$ & Sensitivity map of capability $c$, the Fisher information of the dense model on its contexts (Eq.~\ref{eq:map}); gradient of its capability loss at the dense weights \\
-$\Delta w$; $\|\Delta w\|_{F_c}$ & Step of the weights under compression; its length on the sensitivity map, $\sqrt{\Delta w^{\top}F_c\,\Delta w}$ \\
-$K_c$; $\kappa_c$ & Divergence of the compressed from the dense model on capability $c$ (Eq.~\ref{eq:kl}); constant of the law (Eq.~\ref{eq:law}) \\
-$x_c$; $k$; $C$ & Length of the step, half its squared length on the map summed over weight matrices (Eq.~\ref{eq:length}); ratio of the length of the whole step to this sum, averaged over the strengths of a method; the one constant of the forecast (Eq.~\ref{eq:forecast}) \\
-$S$; $\delta$ & Typical divergence of a setting or checkpoint, median over other model families; distance that training adds after the measured start (Eq.~\ref{eq:distance}) \\
-$K_{50}$; $b$ in Eq.~\ref{eq:score} & Divergence at which half of a benchmark score is left; exponent shared by all benchmarks \\
-$\probeset{c}$; $L_c(w)$ & Fixed probe set of capability $c$ (64 items); its capability loss, the token-weighted teacher-forced cross-entropy of the reference completions (Eq.~\ref{eq:taskloss}) \\
-$M_0$; $S_0$, $S_{\mathrm{KD}}$ & Reference model before compression; initial and distilled student \\
-Loss change $\Delta L_c$; $\delta_c$ & $L_c(\text{compressed})-L_c(M_0)$ for pruning and quantization; $L_c(S_{\mathrm{KD}})-L_c(S_0)$ for distillation. Negative values mean a more probable reference \\
-Prediction target & The quantity a relation predicts; here the capability loss, with accuracy evaluated separately \\
-$N_0$; $D_0$; $L_{0,c}$ & Transformer-matrix parameters of $M_0$; its pretraining tokens; its measured capability loss (the dense anchor) \\
-$d$; $b$; $g$ & Retained density, the fraction of weights kept; bit width; group size, the number of weights sharing one scale \\
-$T$; $D_U$; $E$ & Supervised tokens processed in training; supervised tokens of the pool counted once; reuse ratio $T/D_U$, the mean number of passes over the pool \\
-$A_c(\mathbf x)$, $\gamma_c$, $\beta_c$ & Amplitude (predicted loss change at $d=0.7$), exponent and amplitude coefficients of Eq.~\ref{eq:power} \\
-Development, test checkpoints & Checkpoints used to fit and select a relation; checkpoints that enter no fit (called states in the generated tables) \\
-Checkpoint-aware, checkpoint-agnostic & A relation that reads the inputs $\mathbf x$ of the checkpoint; one that predicts the loss change from the setting alone, such as the development median (both add the dense loss) \\
-Pre-specified, retrospective & Predictions fixed before the test outcomes were measured; comparisons defined after them \\
-Opportunity; regret & Loss of the best feasible quantization candidate minus that of the best feasible candidate of any method; loss of a policy's choice minus that best candidate \\
-\bottomrule
-\end{tabular*}}
-\end{table}
+For distillation, the law gives the cost of a change that is known, and training has to produce this change first. We tried to derive the path as well, from the assumption that the weights approach a target with one speed per model. The measured runs contradict this assumption in three ways. In 104 of 356 runs, the cost grows faster with the summed learning rate than any set of fixed speeds allows. Two optimizers that have trained on the same data to the end differ in their cost by a typical factor of 1.59. And the size of the full change belongs to the student model more than to the teacher.
 
+Three regularities remain and may guide a better theory. First, much fresh data saturate. With 594 problems per domain, the second half of a run increases the cost by a median factor of only \num{dvGrowMany}, whereas with 66 repeated problems it still increases it by \num{dvGrowFew}. Second, the additional cost of training on few problems falls roughly in inverse proportion to their number. Third, the constant $\kappa_c$ of the loss stays nearly the same over optimizers and amounts of data, with a standard deviation of \num{dvKappaSpread} within a model, teacher and capability. The third regularity is the one that Section~\ref{sec:law_tests} uses.
 
-\subsection{\texorpdfstring{\rev{A smooth post-training-quantization law as a baseline}}{A smooth post-training-quantization law as a baseline}}
-\label{sec:app_kumar}
+\subsection{Changes in a Row}
+\label{sec:app_chains}
 
-\rev{The post-training-quantization law of \citet{kumar2024scaling} writes the degradation as $C\,e^{-P/\gamma_{\mathrm{post}}}\,D^{\gamma_D}/N^{\gamma_N}$ for precision $P$, parameters $N$ and pretraining tokens $D$. We refit this form per capability on exactly the development cells of the quantization relations of Appendix~\ref{sec:law_quant} and score it on the same test cells as Table~\ref{tab:main-prediction-v2} and Appendix~\ref{sec:unseen_settings}. For grouped quantization the main form has no group-size term, so we multiply it by $g^{\gamma_g}$, an adapted baseline with one extra parameter. Table~\ref{tab:r1-kumar} gives the result. The two forms are accurate in different regions. Inside the measured configuration range the delivered relations are more accurate: at the unseen group sizes of the development checkpoints by a factor above four for mathematics and above two for code, for every capability on the new grouped state, and on the new per-channel states when all nine development checkpoints are available. Where a prediction must extrapolate in pretraining tokens, the smooth law's token term helps: with only the six development checkpoints at step 64k or below (the second protocol of Appendix~\ref{sec:app_results}), the refit law is more accurate on the later stages than the per-bit median, which has no token axis, and at unseen group sizes it improves on the median for question answering, the cell where the delivered relation falls back to the configuration median. A grid relation inside the measured range and an explicit token term for extrapolation across training stage are complementary. The fitted exponents reproduce the direction of the overtraining finding of \citet{kumar2024scaling} at the capability level: the token exponent is positive in every fit, $\gamma_D=1.40$ for grouped quantization with 98.6\% of development-state resamples above zero and 1.70 and 0.92 for per-channel quantization with all resamples above zero, so at fixed size more pretraining makes a checkpoint more fragile to post-training quantization, as Pythia-160M's int4 mathematics damage of 0.13, 0.22, 0.69 and 2.84 nats at steps 16k, 64k, 96k and 143k illustrates (Table~\ref{tab:panel_quant} and Section~\ref{sec:app_pythia}).}
+The second consequence of the law concerns unrelated changes. We distill five models and then prune, round or truncate the student. The sum of the two costs, each measured from its own starting point, gives the cost of the result within a typical factor of \num{dvChain}. Adding the lengths of the two changes, as for changes in the same direction, misses it by \num{dvChainLengths}. Pruning in several steps, where each step removes more weights, adds within \num{dvSteps}.
 
-\revfloat{\input{tables/r1-kumar-baseline}}
-
-\subsection{\texorpdfstring{\rev{Which inputs the pruning amplitude needs}}{Which inputs the pruning amplitude needs}}
-\label{sec:app_ablation}
-
-\rev{To test whether the state dependence of the pruning amplitude is a normalization by the dense loss, we refit Eq.~\ref{eq:power} on the three measurement-efficiency confirmations with the amplitude restricted to a constant (shape only), to the dense loss $L_{0,c}$, to parameters and tokens, or given all inputs, with the estimator, exponent grid and development grids of each confirmation unchanged (Table~\ref{tab:r1-ablation}). The dense loss alone does not reproduce the delivered accuracy on any panel, and on the Pythia half grid it is less accurate than the shape alone for mathematics and code; parameters and pretraining tokens carry most of the gain on OLMo-2 and under Wanda; and the delivered combination is the most accurate or within 0.003 nats of the most accurate for mathematics and code on every half grid. The state information goes beyond a rescaling by the baseline loss, and every input it uses is known before compression.}
-
-\revfloat{\input{tables/r1-input-ablation}}
-
-\subsection{Choosing the method under a storage budget}
+\subsection{Choosing How Far to Compress}
 \label{sec:app_budget}
 
-\input{tables/limit_earlier}
+In Section~\ref{sec:selection}, a rule accepts a compressed version if its forecast, multiplied by a safety margin, stays within the budget on mathematics and on code. The margin of every rule is set on earlier models of other families, so that one in ten of them would break the budget. We count the storage in bits per weight, with one bit per weight for the positions of pruned weights unless a pattern needs less, and with the scales of grouped rounding. Low-rank truncation saves no storage at the ranks that we measured and is left out. We measured neither memory in use nor latency. For one trial, we compress the model to 4 bits in groups, measure it, and rescale the typical costs of all settings by the ratio of the measured to the typical cost.
 
-\begin{figure*}[h]
-\centering
-\includegraphics[width=\textwidth]{figs/s3_validation_legend.pdf}\\[1pt]
-\begin{subfigure}[t]{1.6in}\centering\includegraphics[width=\linewidth]{figs/s3_validation_a.pdf}\subcaption{Mathematics}\end{subfigure}\hfill
-\begin{subfigure}[t]{1.6in}\centering\includegraphics[width=\linewidth]{figs/s3_validation_b.pdf}\subcaption{Code}\end{subfigure}\hfill
-\begin{subfigure}[t]{1.6in}\centering\includegraphics[width=\linewidth]{figs/s3_validation_c.pdf}\subcaption{Question answering}\end{subfigure}\hfill
-\begin{subfigure}[t]{1.6in}\centering\includegraphics[width=\linewidth]{figs/s3_validation_d.pdf}\subcaption{Largest increase}\end{subfigure}
-\caption{Choosing the method per capability removes the question-answering regret of quantization-only selection. Opportunity over the best quantization candidate and regret of the selection rule and of quantization only, on four reference models R1 to R4 (Table~\ref{tab:s3-identity}) whose outcomes the rule never used, means in nats per token over sixteen paired budgets.}
-\label{fig:rule_main}
-\end{figure*}
+\section{Reproducibility}
+\label{sec:app_reproducibility}
 
-We let predictions choose among pruning, quantization and distillation candidates under a storage budget $B$. The predictions come from the setting alone (Appendix~\ref{sec:app_methods}), so no candidate has to be built. For a reference model and a capability, the rule picks
-\begin{equation}
-(m^{*},\boldsymbol\theta_m^{*})=\arg\min_{m,\;\boldsymbol\theta_m\in\mathcal F_m(B)}\widehat L_{m,c}(\mathbf x,\boldsymbol\theta_m),
-\label{eq:selection}
-\end{equation}
-where $\mathcal F_m(B)$ holds the settings of method $m$ whose stored matrix parameters fit within $B$, and $\widehat L_{m,c}$ is the measured dense loss plus the predicted loss change. We validate the rule on four reference models whose outcomes it never used, each with twelve candidates at seventeen budgets (Appendix Table~\ref{tab:s3-identity}).
-
-We have the following observations (Fig.~\ref{fig:rule_main}). (1) Choosing per capability pays for question answering. The rule selects the distilled student in 63 of 64 cells and has a regret of 0.000 nats on three references and 0.027 on the fourth, against 0.41 to 1.84 for quantization only. (2) The gain rests on a stable difference between methods. A fixed method priority learned from development win rates reaches the same question-answering regret, 0.014 nats on the Pythia pair and 0.000 on the Gemma pair, against 0.58 and 1.12 for quantization only (Appendix Table~\ref{tab:s3-ablation}). (3) Numerical prediction pays where the best method differs from that priority (retrospective; Section~\ref{sec:app_selvalue}). The \emph{regret} of a choice is its loss minus the loss of the best candidate.
-
-\subsection{\texorpdfstring{\rev{When numerical prediction changes a selection}}{When numerical prediction changes a selection}}
-\label{sec:app_selvalue}
-
-\rev{A numerical prediction can change a choice only where the best method differs from the one a fixed priority picks, and it recovers that method when its errors are small against the loss gap between methods: if every error is at most $\epsilon$, a gap larger than $2\epsilon$ is always resolved. Table~\ref{tab:r1-selection} counts both conditions cell by cell. On the independent validation the best method differs from the development priority in 1 to 6 of 65 cells per objective, so the priority attains the regret of numerical selection there. Where it does differ, in one mathematics cell for Gemma 3, the medians gain 0.76 nats. On the retrospective held-out Pythia selection maps (Fig.~\ref{fig:selection}), where the preferred method changes more often, selection by the medians reduces regret relative to the priority by 0.40, 0.32 and 0.77 nats in the cells where the oracle method differs from the priority, 10, 17 and 7 of 289, for mathematics, code and the largest increase. For question answering, whose predictions resolve the gap in fewer than half of the cells, the priority remains the better policy. Both conditions are stated in quantities a development panel provides; the counts are retrospective.}
-
-\revfloat{\input{tables/r1-selection-value}}
-
-\subsection{\texorpdfstring{\rev{Item-level structure of the capability responses}}{Item-level structure of the capability responses}}
-\label{sec:app_items}
-
-\rev{To test whether the three capability labels are visible in the responses themselves, we recorded the loss change of every item under ten compressions, global magnitude pruning at densities 0.9 to 0.5 and per-channel round-to-nearest quantization at 8, 6, 5, 4 and 3 bits, on the $3\times64$ probes and on 512 items from eight further benchmarks (GSM8K, MATH-500, SVAMP, HumanEval, MBPP, 2Wiki, HotpotQA and TriviaQA), for 21 checkpoints: the nine Pythia development checkpoints, Gemma~3 1B and 4B pretrained and instruction-tuned, and Qwen3 0.6B, 1.7B, 4B and 8B base and post-trained. Every test below and its decision rule was fixed before the measurement (pre-registered); the repository lists the registration with its dated amendments.}
-
-\rev{\emph{Reversals with item-level intervals.} The ordering test compares $r=\Delta L_{\mathrm{math}}-\Delta L_{\mathrm{code}}$ under pruning and at four bits and declares a reversal when the two values have opposite signs with both 95\% bootstrap intervals excluding zero (Table~\ref{tab:r1-reversal-compact}). The ordering reverses in 5 of the 20 checkpoints where the test applies, including the Gemma-3-4B and Qwen3-4B cases of Section~\ref{sec:resp_specific} and the Introduction, whose base model reverses as well, and 33 of the 41 differences have intervals excluding zero. Mathematics and code are two responses whose relative size depends on the intervention, a difference that the item-level intervals resolve.}
-
-\revfloat{\input{tables/r1-reversal-compact}}
-
-\rev{\emph{Variance, clustering and held-out prediction.} Table~\ref{tab:r1-taskstructure-compact} reports the remaining tests per checkpoint. The capability label explains a share of the item-to-item variance above the 95th percentile of random balanced partitions in 20 of 21 checkpoints (155 of 210 checkpoint-configuration cells). Unsupervised spectral clustering of the raw item profiles agrees with the capability labels beyond a 1,000-permutation null in all 21 checkpoints on pruning profiles ($p\le0.044$), and in 13 of 21 when each configuration column is first scaled by its median absolute response, although weakly in absolute terms, with adjusted Rand indices of 0.001 to 0.047: items within one capability differ widely in difficulty and solution path, and the task-level mean that each relation predicts averages this variation out. On the raw profiles the silhouette criterion selects two clusters in every checkpoint, and on pruning profiles the grouping of mathematics and code against question answering agrees better with the clusters than the three-way grouping in 21 of 21 under either scaling (indices of 0.04 to 0.27 on the raw profiles), the outcome stated in advance and the structure that Eq.~\ref{eq:power} encodes with a shared density term and capability-specific amplitudes; the second half of that statement, that adding quantization columns raises the three-way agreement, held in 9 of 21. The labels matter for prediction: predicting an item's response to a held-out configuration from items of its own capability is more accurate than from a random group of the same size in all 63 checkpoint-capability cells, significantly in 60 (all 21 for mathematics and for code, 18 for question answering), with median error reductions of 31\%, 21\% and 12\%. For mathematics and code, the capability's own items are also more accurate than all items pooled in every checkpoint (median reductions 29\% and 18\%); for question answering the two are on par.}
-
-\revfloat{\input{tables/r1-taskstructure-compact}}
-
-\rev{\emph{Benchmark level.} The same-capability transfer of the Fig.~\ref{fig:measurement} design reproduces on this panel for mathematics and code: a primary benchmark predicts a secondary benchmark of its own capability with a mean absolute error of 0.78 and 0.18 nats, against 0.87 and 0.52 from another capability and 0.84 and 0.40 from randomly assigned labels; for question answering the three are close (0.68, 0.66 and 0.66). Across the eight benchmark mean responses, the task partition is not the most block-structured partition in any checkpoint (smallest $p=0.10$ without SVAMP), whereas the partition into worked-solution and short-answer references attains the smallest possible $p$ of $1/35$ in 9 of 21. As with the gradient signatures of Appendix~\ref{sec:app_gradient}, the response reflects the form of the reference completion as well as the task, so each capability loss is defined on a fixed reference distribution (Section~\ref{sec:setup}) and each relation is stated for the distribution it was fitted on.}
-\rev{\emph{Within one coarse reference form.} A further control repeats the held-out prediction test among items that share a coarse reference form, worked solution or short answer, with the random groups drawn within quartiles of reference length (new analysis of these measurements, added after the pre-registered tests; the strata, groups and reading were fixed before computing). Among the items scored on worked solutions, 192 for mathematics and 192 for code from the probes and the benchmarks together, a task's own items remain more accurate than these matched groups in 21 of 21 checkpoints for mathematics and 20 of 21 for code, significantly in 17 and 15, with median error reductions of 7\% and 4\%. Among the short-answer items the same holds in 21 of 21 checkpoints both for question answering and for the SVAMP mathematics items, significantly in 19 each, with median reductions of 3\% and 14\%. The task label carries predictive information that the coarse form and the length quartile of the reference do not account for.}
-
-\rev{These tests support the reading of Appendix~\ref{sec:collapse_breaks}. The three labels carry information about the responses that random partitions do not, in every checkpoint, and that information improves prediction, also among items of one coarse reference form matched on length quartile. Mathematics and code share the pruning shape while differing in amplitude and in their ordering across interventions. The labels are not three disjoint clusters of items, which the relations do not require, since each predicts the mean response of a fixed evaluation distribution.}
-
-\subsection{\texorpdfstring{\rev{Base and post-trained releases}}{Base and post-trained releases}}
-\label{sec:app_posttrain}
-
-\rev{To separate post-training from family and size, the item-level measurements above were taken on matched pairs that share an architecture and a pretraining run: Qwen3 0.6B, 1.7B, 4B and 8B base against post-trained, and Gemma~3 1B and 4B pretrained against instruction-tuned (Table~\ref{tab:r1-posttraining-compact}; pre-registered). Post-training changes the response without removing its structure. The capability label explains more variance than random partitions in both members of every pair, while the mathematics/code reversal appears or disappears with post-training (Gemma~3 1B). Post-training extends the range of densities over which the question-answering loss falls under pruning in five of the six pairs and leaves it unchanged in the sixth: in Qwen3 1.7B the loss rises at every density down to 0.6 in the base model and falls in the post-trained one, and in Gemma~3 4B it rises in the pretrained model and falls at densities 0.9 and 0.8 after instruction tuning. The falling question-answering loss reported for the post-trained Qwen3 releases is shaped by post-training as well as by the family, which a term computed from the state itself, such as the first-order alignment of Appendix~\ref{sec:mech}, can register and a family label cannot.}
-
-\rev{Post-training also changes the amplitude of the pruning response, and prediction transfers across it once that amplitude is measured. In Qwen3 4B and 8B the post-trained releases' mathematics and code losses change by at most 0.15 and 0.26 nats down to density 0.6, a third or less of their base models' change. The frozen development median, which uses no measurement of either member, is more accurate than predicting no change in the four pairs whose post-trained responses are not flat (all eight mathematics and code cells), and less accurate in Qwen3 4B and 8B, where no change is already within 0.10 nats. Taking the density shape from the base member and recalibrating only the amplitude from one post-trained measurement at density 0.7, where the amplitude of Eq.~\ref{eq:power} is defined (a calibration at the mildest density amplifies noise, Appendix~\ref{sec:app_shared}), gives errors of 0.02 to 0.34 nats on the other densities in Qwen3 0.6B, 1.7B and 8B and Gemma~3 1B, within 0.10 nats of a leave-one-density-out refit on the post-trained grid or better than it, and 0.06 and 0.16 nats in Qwen3 4B, whose responses at density 0.7 are within 0.1 nats of zero. The exception is Gemma~3 4B, whose instruction-tuned response is flat to density 0.8 and exceeds one nat at 0.7: a calibration point past this onset cannot transfer a smooth shape, and the refit is also least accurate there. Gemma~3 4B is in the cliff regime of Appendix~\ref{sec:orderparam}, where the response jumps at a threshold density. One calibration point measures a post-trained state's amplitude better than carrying it over from the base model.}
-
-\revfloat{\input{tables/r1-posttraining-compact}}
-
-\subsection{\texorpdfstring{\rev{Measurement efficiency with task accuracy as the target}}{Measurement efficiency with task accuracy as the target}}
-\label{sec:app_accuracy}
-
-\rev{To test whether the measurement saving of the OLMo-2 confirmation (Appendix~\ref{sec:app_a11}, Table~\ref{tab:second-family}) holds with task accuracy as the prediction target, we repeated that design with accuracy as the label: the same six development and four test states, the same pruning protocol, two measured densities (0.9 and 0.7) against four (0.9 to 0.6), and the same predictors, exponent grid and leave-one-state-out ridge estimator; the accuracy change replaces the loss change, and the dense accuracy replaces the dense loss among the amplitude inputs. The targets are GSM8K exact match, MBPP pass@1 by sandboxed execution and TriviaQA exact match under greedy decoding, on 256 items per capability that appear in no probe, teacher trace or few-shot exemplar of the paper. A gate fixed in advance reports a capability on the 7B states only if its dense accuracy is below 0.05 on every 1B development checkpoint; it applied to mathematics (1.6 to 2.7\%) and code (2.7 to 4.7\%). Table~\ref{tab:r1-accuracy-compact} gives the outcome (pre-registered).}
-
-\rev{A measurement saving with accuracy as the target holds wherever the accuracy change is resolved at the measured densities. Question answering, the one target resolved on all ten states, reproduces the loss result. The compact form measured at two densities errs by 1.43 accuracy points against 1.54 for the per-density regression measured at four (difference $-0.10$ [$-0.82$, $+0.68$]), halves the error of the per-density regression measured at the same two densities, and is the most accurate predictor on two densities; predicting no change errs by 5.11 points, and the accuracy-native pruning law of \citet{sengupta2025compression} by 3.29 on two densities and 4.79 on four. Mathematics meets the pre-specified reading, a difference of $+0.41$ points [$-0.15$, $+0.68$] against the margin of 3; on the 7B states, whose dense GSM8K accuracy is 4 to 9\%, pruning moves the accuracy by at most four points.}
-
-\rev{Code execution success is resolved inside the measured range. At the test densities 0.85 and 0.75 the compact form on two densities errs by 1.46 points against 2.40 for the regression on four, and the same form measured at four densities is the most accurate of the pre-registered code predictors (1.98 points). The registered pair of densities, 0.9 and 0.7, leaves the lowest test density, 0.65, below the measured range. At density 0.9 the code accuracy of the three 7B development checkpoints changes by 0.0, $-0.4$ and $-2.3$ points, within six items of zero, so the two-density fit determines the exponent from one resolved density; it selects $\gamma=6$, the upper end of the grid, and over-predicts the drop at 0.65 (20 and 23 points where 2.3 and 8.6 were measured), which over all three test densities gives a difference of $+3.78$ [$+2.74$, $+4.91$] against the margin of 3. At the same number of measurements, placing the two densities so that they bracket the test densities puts code within the margin, $-0.67$ [$-1.19$, $+0.46$] with densities 0.9 and 0.6 and $+0.40$ [$-0.16$, $+1.59$] with 0.8 and 0.6, with mathematics also within it (post hoc; these two placements are the only alternatives computed).}
-
-\rev{\emph{Validation of the placement on further states.} To test the bracketing placement on states that entered no fit and no choice of placement, we froze every predictor and then measured two further OLMo-2 7B checkpoints, at 1557B and 2337B training tokens, the midpoints between adjacent 7B states of the paper, dense and at densities 0.85, 0.75 and 0.65 with the same items and protocol (pre-registered; last block of Table~\ref{tab:r1-accuracy-compact}). The pre-specified reading holds: on code the compact form measured at densities 0.9 and 0.6 errs by 1.54 points against 3.02 for the per-density regression measured at four, a difference of $-1.48$ [$-1.48$, $-0.04$], and it is the closest of the fitted predictors in each of the six test cells: 0.94 against 2.51 points at densities 0.85 and 0.75, and 2.74 against 4.05 at 0.65. Mathematics and question answering are within the margin as well, $-1.41$ [$-2.14$, $+0.95$] and $+1.08$ [$-0.18$, $+2.06$]; by density range the two errors are 0.55 against 2.16 and 1.42 against 2.44 points on mathematics, and 2.66 against 2.42 and 5.99 against 3.23 on question answering. The registered pair, whose code exponent is set by one resolved density and lies at the upper end of the grid, errs by 3.45 points at densities 0.85 and 0.75 and by 46.4 at 0.65, below its measured range; on question answering, the target it resolves, it again matches the regression on four densities (2.78 against 2.69). Code execution success of the two states, 11.7 and 11.3\% dense, moves by at most 2.7 points over the test densities, so predicting no change errs by 0.78 points; every fitted predictor predicts a larger decline in all six cells, which places the estimate of the difference at the lower limit of its interval, and the compact form on the bracketing pair over-predicts the least.}
-
-\rev{Two densities used 60\% of the generated tokens of four, 4.28M against 7.10M; because model loading and the dense anchors take a larger share of an accuracy evaluation than of a loss evaluation, the GPU time falls less, from 12,382 to 9,959 seconds. The comparison also shows why each relation of the paper predicts the capability loss (Section~\ref{sec:setup}). On the same 7B states the mathematics probe loss rises with every pruning step, from at most 0.003 nats at density 0.9 to 0.19 to 0.32 nats at 0.6, where the GSM8K accuracy is unresolved, and the loss route, which predicts the loss on two densities and maps it to accuracy through a logistic link (Appendix~\ref{sec:app_measure}), is the most accurate pre-registered code predictor on two densities (2.01 points). On question answering the loss route is fitted across two distributions, the 2Wiki loss probe and the TriviaQA accuracy benchmark, and errs by 12.46 points. A measurement saving with accuracy as the target holds where the accuracy change is resolved at the measured densities and otherwise calls for measured densities that bracket the target, a placement that the validation states confirm, whereas the loss change is resolved at every density measured.}
-\rev{\emph{Decisions under an accuracy requirement.} The same measurements answer the decision question behind these errors (retrospective; the requirement levels, candidates and policies were fixed before any decision was computed). A pruned model has to keep 90\% or 95\% of its own dense accuracy, and each predictor chooses the lowest of the test densities 0.85, 0.75 and 0.65 that it predicts to qualify, or the dense model. On question answering, over the four test states and both levels, the compact form measured at two densities chooses the lowest measured density that qualifies in 7 of 8 decisions and meets the requirement in 7 of 8, at a mean retained density of 0.775; the per-density regression measured at four densities does so in 5 and 6 of 8 at 0.80, with twice the development measurements, and the per-density regression measured at the same two densities in 3 and 4 of 8. On code, the compact form selects density 0.85 and meets the requirement in all four decisions, where the regression on four densities falls back to the dense model in all four; the bracketing pair of densities 0.9 and 0.6 gives the same choices on code and is more conservative on question answering (requirement met in 7 of 8, lowest qualifying density in 3 of 8). On mathematics, whose accuracy change is unresolved, the policies fitted on the registered grids meet the requirement in 1 to 2 of 4 decisions, close to predicting no change (1 of 4). On the two validation states the compact form on the bracketing pair again selects density 0.85 on code and meets the requirement in all four decisions, where the regression on four densities again falls back to the dense model; it meets all four requirements on mathematics, where that regression meets none, and both meet three of four on question answering.}
-
-\revfloat{\input{tables/r1-accuracy-compact}}
-
-\subsection{\texorpdfstring{\rev{Controlled reuse on a second student family}}{Controlled reuse on a second student family}}
-\label{sec:app_reuse_family}
-
-\rev{To test whether the reuse cost of Appendix~\ref{sec:why} is specific to the Gemma-3 family, we repeated the uniform-protocol matrix of Fig.~\ref{fig:responses_v2} on two Qwen3 Base students, Qwen3-0.6B-Base and Qwen3-1.7B-Base, with 440M and 1.41B non-embedding parameters, and held everything else fixed: the same full teacher traces, low-rank adaptation of rank 16 and scaling 32 on every attention and MLP projection, AdamW at the protocol learning rate with effective batch 16 and a cosine schedule with 3\% warmup on the same absolute processed-token budget, training seed 0, and pools of $U=66$, 198 and 594 traces per domain drawn with pool seeds 41 and 42 exactly as the Gemma pools were. The checkpoints nearest 50k, 100k and 200k supervised tokens are scored on the mathematics, code and 2Wiki probes and on the three fresh distributions of Fig.~\ref{fig:resp_d}, against each student's own initial state. Three directions were fixed before training: at the 200k budget the 2Wiki-probe response at $U=66$ exceeds that at $U=594$ for each student (H6a); this reuse cost is larger for the larger student (H6b); and on the fresh 2Wiki sample, MuSiQue and TriviaQA the response at $U=66$ exceeds that at $U=594$ for each student (H6c). The optional third student of the registration, Qwen3-4B-Base, was not run, and the one amendment, made before any training, changed only the runner's host check. All 216 seed-level cells were measured (Table~\ref{tab:r1-reuse-compact}; pre-registered).}
-
-\rev{All three registered directions are observed. At the 200k budget a reuse ratio near twelve costs the 2Wiki probe $+0.86$ and $+0.99$ nats on the two students, while nine times more independent data converts the same budget into gains of 0.91 and 1.17 nats, the pattern of the gain near one nat on each Gemma student. The paired reuse cost is $+1.77$ [$+1.43$, $+2.11$] nats on Qwen3-0.6B and $+2.16$ [$+1.76$, $+2.56$] on Qwen3-1.7B (H6a), larger by 0.39 nats on the larger student (H6b). On the fresh 2Wiki sample, MuSiQue and TriviaQA the response at $U=66$ exceeds that at $U=594$ on both students at all three budgets, in all eighteen comparisons (H6c), and the cost grows with the budget in each of the six student and distribution pairs, from 0.08 to 0.18 nats at 50k to 0.69 to 2.40 at 200k, as the number of passes over the small pool grows. Mathematics and code losses rise in every cell, by 0.01 to 0.23 nats, and at 200k they rise more at $U=66$ than at $U=594$ on both students, for example 0.18 against 0.09 on mathematics and 0.23 against 0.10 on code for Qwen3-0.6B, as in Fig.~\ref{fig:resp_a} and~\ref{fig:resp_b}.}
-
-\rev{The replication supports the directional claims of Appendix~\ref{sec:why} on a second family: at a matched budget, high reuse costs question answering, the cost is larger for the larger student on the 2Wiki probe, and it recurs on every fresh distribution at every budget tested. The magnitudes are set within each family, as the scope of the distillation relations states (Appendix~\ref{sec:law_distill}: coefficients are fitted and validated within one recipe and student family). At a reuse ratio near twelve the 2Wiki-probe response is $+0.86$ and $+0.99$ nats on the two Qwen students, against $+0.29$, $+2.55$ and $+4.85$ on the three Gemma students. The larger-student ordering registered for the 2Wiki probe recurs on the fresh 2Wiki sample ($+2.40$ against $+2.12$ nats), and on MuSiQue and TriviaQA both students pay the cost (MuSiQue $+1.24$ and $+0.80$, TriviaQA $+1.46$ and $+0.69$ nats on Qwen3-0.6B and Qwen3-1.7B). The net benefit depends on the evaluation distribution as it does on Gemma: at $U=594$ both 2Wiki samples gain about one nat on both students, while MuSiQue and TriviaQA stay near zero ($+0.18$ each on Qwen3-0.6B; $-0.01$ and $-0.05$ on Qwen3-1.7B).}
-
-\revfloat{\input{tables/r1-reuse-compact}}
-
-\subsection{\texorpdfstring{\rev{Prediction at 12B to 32B parameters}}{Prediction at 12B to 32B parameters}}
-\label{sec:app_large_panel}
-
-\rev{The predictive tests of Section~\ref{sec:general} reach 7B parameters, and the descriptive panel reaches 32B. To test prediction at that scale, we took every panel model with at least 12B parameters, six models from five series, and predicted its mathematics and code pruning responses at densities 0.9, 0.8 and 0.6 from the development shape: the exponents of Table~\ref{tab:round3_coef}, fitted on 17 Pythia checkpoints from 160M to 6.9B parameters and frozen, with the amplitude calibrated from one measurement at density 0.7, the one-calibration budget K1 of Table~\ref{tab:budgets}. The models, densities, comparators and metric were fixed before any prediction was computed (retrospective).}
-
-\rev{The development shape transfers to 32B (Table~\ref{tab:r1-large-panel}). It is more accurate than the same calibration with a linear shape and than predicting no change in all six models, with a mean error of 0.86 nats against 1.14 and 1.37, and it is more accurate than the linear shape in 32 of the 36 cells. At densities 0.9 and 0.8 its mean error across the six models is 0.05 nats. On Qwen3-14B, Muse-30B and OLMo-3-32B the mean errors over all three densities are 0.05, 0.15 and 0.003 nats. The three Gemma models reach their threshold density at 0.7 or 0.6, the cliff regime of Appendix~\ref{sec:orderparam}, where the response jumps at a threshold density, and the error at density 0.6 is concentrated there. An exponent fitted on Pythia checkpoints of at most 6.9B parameters carries to models of up to 32B from other series with a single target measurement.}
-
-\revfloat{\input{tables/r1-large-panel}}
-
-\subsection{\texorpdfstring{\rev{Gradient signatures of the capability benchmarks}}{Gradient signatures of the capability benchmarks}}
-\label{sec:app_gradient}
-
-\rev{Do the sensitivities of a model group benchmarks by task? For each of eight benchmarks, three for mathematics (GSM8K, MATH-500, SVAMP), two for code (HumanEval, MBPP) and three for question answering (2Wiki, HotpotQA, TriviaQA), we take the diagonal Fisher information of all weights on 64 items in ten models from five series, with the reference completions as labels. The loss of an item is averaged over its tokens, so items with short answers have larger gradients. We therefore compare benchmarks with two measures that do not depend on the overall size of the gradients, the share of common weights among the 0.1\% most sensitive ones and the cosine of the Fisher values.}
-
-\rev{The most sensitive weights group the benchmarks by task (Table~\ref{tab:gradient-blocks}). In eight of the ten models, the grouping by task is among the best two of all 280 groupings with the same group sizes, and in five it is the best. The two exceptions are the largest models, Gemma 4 31B and Muse 30B. The cosine shows the same order more weakly, with $p<0.05$ in six models. The form of the reference completion matters as well, since grouping the benchmarks into worked solutions and short answers also reaches $p<0.05$ in six models for the most sensitive weights. An intervention shows that the most specific coordinates belong to the vocabulary. In Gemma-3-1B, zeroing the top $0.05\%$ of weight coordinates by each capability's Fisher values relative to the geometric mean over the benchmarks raises that capability's loss by 4.63 (mathematics), 7.14 (code) and 2.29 nats (question answering) while moving the other two by at most 0.43 nats. When we recompute the selection, all of these coordinates lie in the token embedding, so the intervention mainly removes tokens that one benchmark uses and the others do not. When the coordinates are selected among attention and feed-forward weights only, the effect is smaller. In Pythia-160M, Pythia-410M and SmolLM2-360M, it is 0.06 to 0.32 nats for mathematics and 0.13 to 0.67 nats for code, at most 0.02 nats for the other two capabilities, and it carries over to GSM8K (0.02 to 0.12) and HumanEval (0.07 to 0.30). Question answering shows no consistent effect (all post hoc).}
-
-\revfloat{\input{tables/gradient_blocks}}
-
-\subsection{Compression against training a smaller model}
-\label{sec:app_prh}
-
-A compressed model and a smaller trained model can reach the same loss. We ask whether they also represent text alike. The platonic representation hypothesis holds that stronger models converge to similar representations \citep{huh2024platonic}, so we compare how closely each model agrees with models of other families. On 1,000 mathematics and 1,000 code texts, we take the average over tokens of the layer outputs and count how many of the ten nearest neighbours of a text two models share. We correct this share for chance \citep{groger2026revisiting}, average it over four relative depths and over four references (OLMo-2 1B and 7B, Gemma-3 4B and Qwen3 4B), and call it alignment. The natively trained models are Pythia checkpoints from 70M to 12B parameters at the last training step. Their alignment rises as their loss falls, which gives the expected alignment at any loss. We then prune Pythia-2.8B and Pythia-6.9B to four densities, quantize them to four bit widths, and compare each compressed model with the native curve at its own loss. We fixed this comparison, the metric and the decision rule before measuring these models. All Pythia models run in float32.
-
-\begin{figure}[tb]
-\centering
-\includegraphics[width=\textwidth]{figs/fig_prh_legend.pdf}\\[1pt]
-\begin{subfigure}[t]{2.7in}\centering\includegraphics[width=\linewidth]{figs/fig_prh_math.pdf}\caption{Mathematics texts}\end{subfigure}\hspace{0.3in}
-\begin{subfigure}[t]{2.7in}\centering\includegraphics[width=\linewidth]{figs/fig_prh_code.pdf}\caption{Code texts}\end{subfigure}
-\caption{Compressed models stay more aligned with other model families than natively trained Pythia models at the same loss. Alignment against the mean of the mathematics and code losses, on a logarithmic loss axis. The black line joins the standard Pythia models from 70M to 12B parameters, and the dashed line joins the deduplicated releases. Bars give the mean and one standard deviation over ten training seeds at 70M, 160M and 410M. Filled markers are pruned models and open markers are quantized models; colour and shape give the size of the model before compression. Compressed models whose loss exceeds the range of the native curve are omitted.}
-\label{fig:prh}
-\end{figure}
-
-Compressed models keep more alignment than their loss suggests (Fig.~\ref{fig:prh}, Table~\ref{tab:prh}). Averaged over the compressed checkpoints whose loss rose by at least 0.02 nats, the difference to the native curve is 0.044 on mathematics texts and 0.070 on code texts for Pythia-2.8B, and 0.034 and 0.033 for Pythia-6.9B. All four 95\% intervals exclude zero, and the signs hold against the deduplicated releases and without Pythia-1B, so the registered test is met for both models. The loss moves before the alignment does. Pruning Pythia-2.8B to density 0.7 raises its loss from 1.18 to 1.40 nats, close to the 1.42 nats of Pythia-410M, while its alignment on mathematics texts falls only from 0.508 to 0.494, against 0.431 for Pythia-410M. The difference is also larger than the spread between training runs where we can measure it. Three compressed models of at least 1.4B parameters have a loss within the range of the ten training runs of Pythia-410M, and each is more aligned than all ten runs on both kinds of text (an analysis added after the test).
-
-\input{tables/prh_alignment}
-
-Four limits apply. First, the result depends on comparing layers at equal relative depth. When each pair of models may use its best-matching layers, the difference shrinks to 0.020 and 0.025 for Pythia-2.8B and vanishes for Pythia-6.9B, so compression preserves the arrangement of the representation over depth more clearly than its best single layer. Second, the registered trend with model size fails: the difference is absent for Pythia-410M and does not grow from 1.4B to 6.9B parameters. Third, the intervals cover the choice of texts, and above 410M parameters each size has at most two training runs. Fourth, the deduplicated Pythia-2.8B release has nearly the same weights as the standard one, so it is not an independent run. Without it, the differences to the deduplicated curve remain positive, at 0.061 and 0.087 for Pythia-2.8B and 0.055 and 0.056 for Pythia-6.9B.
+All tables and figures and the main results in the text are produced by scripts from fixed result files. The public repository holds the programs for measurement, the recorded results, the registration with its hashes, the program that computed the score, and the generators of all tables and figures. The generator of the main results computes the registered test again and stops if a number differs from the registered score.

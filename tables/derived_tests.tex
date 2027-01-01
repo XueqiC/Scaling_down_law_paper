@@ -1,0 +1,22 @@
+\begin{table*}[tb]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\caption{All tests of the registered round, six new models. Limit: the largest typical factor or mean error for passing. Rival: the comparison that the law also had to beat, with its result. The lower part tests a formula for the path of a training run that this paper does not use.}
+\label{tab:derived-tests}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llcccc@{}}
+\toprule
+Test & What is forecast & Limit & Law & Rival & Verdict \\
+\midrule
+1 & One matrix, pruning & 1.25 & 1.10 & 2.56 (cost proportional to size) & passed \\
+1 & One matrix, quantization & 1.25 & 1.10 & 2.73 (cost proportional to size) & passed \\
+1 & One matrix, low-rank truncation & 1.40 & 1.21 & 3.39 (cost proportional to size) & passed \\
+1 & One matrix, distillation & 1.40 & 1.13 & 2.96 (cost proportional to size) & passed \\
+4 & Loss of students, $\kappa_c$ from one run & 0.06 nats & 0.030 nats & 0.159 nats (loss change of that run) & passed \\
+5 & Rounding with one bit less, from the squared size & 1.30 & 1.13 & 4.35 (unchanged cost) & passed \\
+\midrule
+2 & Path of training from a quarter of one short run & 1.50 & 1.47 & 2.96 (typical value) & passed \\
+2b & The same, against an earlier fitted rule & rival & 1.47 & 1.37 (fitted rule) & \textbf{failed} \\
+3 & Path of training with Muon from its own start & 1.60 & 1.39 & 1.82 (linear in the summed rate) & passed \\
+\bottomrule
+\end{tabular*}
+\end{table*}
