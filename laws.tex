@@ -1,23 +1,23 @@
 \section{A Theory of LLM Compression}
 \label{sec:law_main}\label{sec:law}
 
-We first describe what compression does to a model, whatever the method (Section~\ref{sec:framework}). The law follows from this description (Section~\ref{sec:one_law}), and so does the condition under which the cost becomes a loss (Section~\ref{sec:law_kappa}). Fig.~\ref{fig:framework} gives the overview.
+We first describe what compression does to a model, whatever the method (Section~\ref{sec:framework}). From this we derive the law (Section~\ref{sec:one_law}) and the condition under which the cost becomes a loss (Section~\ref{sec:law_kappa}). Fig.~\ref{fig:framework} gives the overview.
 
 \input{framework_figure}
 
 \subsection{A Cheaper Algorithm}
 \label{sec:framework}
 
-\noindent\textbf{From a query to an action.} A model is an algorithm that answers a query in two parts. At any depth, the lower blocks encode the context $h$ into hidden states $z$. This is the \emph{representation}, the way in which the model understands the query. The upper blocks compute the action from these states. This is the \emph{computation}, and a larger model can carry out more steps of it. Many different weights compute the same function, so what compression has to keep is not the weights but the action. We therefore see compression as the replacement of an algorithm by a cheaper one that acts in nearly the same way. It can save on the representation, by encoding less of the query, or on the computation, by reaching the action with fewer or coarser operations.
+\noindent\textbf{From a query to an action.} A model is an algorithm that answers a query in two parts. At any depth, the lower blocks encode the context $h$ into hidden states $z$. This is the \emph{representation}, the way in which the model understands the query. The upper blocks compute the action from these states. This is the \emph{computation}, and a larger model has more steps for it. Many different weights compute the same function, so what compression has to keep is not the weights but the action. We therefore see compression as the replacement of an algorithm by a cheaper one that acts in nearly the same way, by encoding less of the query or by reaching the action with fewer or coarser operations.
 
-\noindent\textbf{Four searches.} The methods differ in how they look for the cheaper algorithm. Pruning, quantization and low-rank truncation look next to the original weights and use only simple rules, such as the size of a weight. They see neither the states nor the actions, and methods with calibration text see only the states. Distillation fixes the size of the cheaper algorithm first and then searches for its weights. The student may understand a query in its own way and compute the action in fewer steps, and training moves its weights until its actions resemble those of the teacher. Choosing a small architecture is a decision about size that no change of weights describes. What the theory can price is the search, that is, how far training moves the student from what it did before. In each case, the result is a change $\Delta w$ of the weights, and every block that it touches changes both the representation and the computation.
+\noindent\textbf{Four searches.} The methods differ in how they look for the cheaper algorithm. Pruning, quantization and low-rank truncation look next to the original weights and use only simple rules, such as the size of a weight. They see neither the states nor the actions, and methods with calibration text see only the states. Distillation fixes the size of the cheaper algorithm first and then searches for its weights. The student may understand a query in its own way and compute the action in fewer steps, and training moves its weights until its actions resemble those of the teacher. The theory prices this search and not the choice of a smaller architecture. In each case, the result is a change $\Delta w$ of the weights, and every block that it touches changes both the representation and the computation.
 
 \noindent\textbf{What is lost.} Let $z$ be the states of the compressed model at some depth, $q(\cdot\mid z)$ the action that its upper blocks compute from them, and $A$ an action of the original model. The cost then has exactly two parts (Appendix~\ref{sec:app_proof}),
 \begin{equation}
 K_c=\underbrace{I(A;h\mid z)}_{\text{lost from the states}}+\;\underbrace{\mathbb E_{z}\,\mathrm{KL}\big(p(\cdot\mid z)\,\|\,q(\cdot\mid z)\big)}_{\text{in the states, but not decoded}},
 \label{eq:split}
 \end{equation}
-where $I$ is the mutual information and $p(\cdot\mid z)$ is the mean action of the original model over the contexts that share the states $z$. The first part is zero if different contexts have different states. This holds almost surely for trained dense models \citep{nikolaou2025injective}. Rounding could break it, but in nine compressed models we find no two among 25,000 contexts that share a state (Appendix~\ref{sec:app_states}). The exact account therefore puts the whole cost into the second part. Compression does not make contexts indistinguishable. It changes their states and the computation on them, and information that is still there can no longer be used, in the sense of \citet{xu2020theory}. What matters is thus how a change of the weights acts on the output, and not how much the weights store.
+where $I$ is the mutual information and $p(\cdot\mid z)$ is the mean action of the original model over the contexts that share the states $z$. The first part is zero if different contexts have different states, which holds almost surely for trained dense models \citep{nikolaou2025injective}. In nine compressed models, too, we find no two among 25,000 contexts that share a state (Appendix~\ref{sec:app_states}). The whole cost therefore lies in the second part. Compression does not make contexts indistinguishable. Information that is still in the states can no longer be used, in the sense of \citet{xu2020theory}. What matters is thus how a change acts on the output, not how much the weights store.
 
 \subsection{One Law for Four Methods}
 \label{sec:one_law}
@@ -27,30 +27,44 @@ where $I$ is the mutual information and $p(\cdot\mid z)$ is the mean action of t
 K_c\approx\tfrac12\,\Delta w^{\top}F_c\,\Delta w,
 \label{eq:law}
 \end{equation}
-where $F_c=\mathbb E\,[s_h(y)\,s_h(y)^{\top}]$ for contexts $h\sim c$ and actions $y\sim p_{w_0}(\cdot\mid h)$ of the original model, and $s_h(y)=\nabla_w\log p_{w_0}(y\mid h)$. The expansion is classical, and such forms have long served to select weights or to choose a precision within one method. We use it as a law across methods, including one that trains, and ask whether one matrix serves all of them, how far it reaches, and when its value is a loss of a capability. The matrix $F_c$ belongs to the original model and to the contexts of the capability. The method enters only through $\Delta w$, so it does not matter whether weights are removed, rounded, truncated or trained, and no constant is left to fit. The price is a limited range, because a second-order law must fail for large changes.
+where $F_c=\mathbb E\,[s_h(y)\,s_h(y)^{\top}]$ for contexts $h\sim c$ and actions $y\sim p_{w_0}(\cdot\mid h)$ of the original model, and $s_h(y)=\nabla_w\log p_{w_0}(y\mid h)$. Such forms have long served to select weights or a precision within one method. We use them as a law across methods, including one that trains. The matrix $F_c$ belongs to the original model and to the contexts of the capability. The method enters only through $\Delta w$, so it does not matter whether weights are removed, rounded, truncated or trained, and no constant is left to fit.
 
-\noindent\textbf{Consequences.} Three statements follow and can be refuted. First, a share $t$ of a change costs $t^2K_c$, so a small share tells the cost of the whole. Second, two changes that are unrelated, $\Delta w^{\top}F_c\,\Delta w'=0$, add their costs. Compressing a student should thus cost the sum of distillation and compression. Third, two changes of the same size can differ greatly in cost, depending on how they lie in the metric $F_c$.
+\noindent\textbf{Larger changes.} The law is the first reading of an exact formula. Let $H_c(w)$ be the Hessian of the cost at the compressed weights $w$, with $H_c(w_0)=F_c$. For a change of any size, Taylor's theorem gives
+\begin{equation}
+K_c=\int_0^1(1-s)\,\Delta w^{\top}H_c(w_0+s\,\Delta w)\,\Delta w\;ds.
+\label{eq:exact}
+\end{equation}
+The law reads this curvature at the original model, $s=0$. If it is read at a single point, the best one is the center of the weight $1-s$, which lies at $s=\frac13$,
+\begin{equation}
+K_c\approx\tfrac12\,\Delta w^{\top}H_c\big(w_0+\tfrac13\Delta w\big)\,\Delta w.
+\label{eq:third}
+\end{equation}
+This reading is exact to third order and still has no constant to fit. The theory also tells which method needs it. A change that is made without regard to the actions meets rising and falling curvature equally often, so its third-order term should have no preferred sign. Training chooses the signs of its parts so that they support each other, and its third-order term can add up. Unlike Eq.~\ref{eq:law}, Eq.~\ref{eq:third} needs the cost of milder versions of the change, and not only the original model (Appendix~\ref{sec:app_second_order}).
+
+\noindent\textbf{Consequences.} Two statements follow and can be refuted. First, a share $t$ of a change costs $t^2K_c$, so a small share tells the cost of the whole. Second, two changes that are unrelated, $\Delta w^{\top}F_c\,\Delta w'=0$, add their costs. Compressing a student should thus cost the sum of distillation and compression.
 
 \noindent\textbf{Why methods differ.} Let $\Delta w_l$ be the change of the $l$-th weight matrix, with $n_l$ entries and the block $F_{c,l}$ of the Fisher information. We define the alignment $a_c$ by
 \begin{equation}
 K_c=\underbrace{\vphantom{\sum_l}a_c}_{\text{alignment}}\cdot\;\tfrac12\sum_l\underbrace{\vphantom{\sum_l}\|\Delta w_l\|^2}_{\text{size}}\,\underbrace{\vphantom{\sum_l}\mathrm{tr}(F_{c,l})/n_l}_{\text{sensitivity}},
 \label{eq:alignment}
 \end{equation}
-where the sum is the mean cost of random noise of the same size, so that noise has $a_c=1$ on average. A matrix reads a state $z$ and writes $u=Wz$. At each position, its change $D$ acts on the action through $s_u^{\top}Dz$, with the gradient $s_u=\nabla_u\log p(y\mid h)$. The alignment is therefore large if the change reads directions in which the states are strong, writes directions to which the action is sensitive, or pushes the action the same way in many matrices. Rounding errors are nearly uncorrelated with $z$ and $s_u$. Their alignment should be near one, so that within one rounding method size alone decides and one bit less costs about four times as much. A gradient update is a sum of products $s_uz^{\top}$, so training writes its change exactly along these directions. Distillation should therefore change the actions far more than noise of the same size, and a law in terms of size, sparsity or bits cannot cover it. Table~\ref{tab:expected} summarizes these expectations.
+where the sum is the mean cost of random noise of the same size, so that noise has $a_c=1$ on average. A matrix reads a state $z$ and writes $u=Wz$. At each position, its change $D$ acts on the action through $s_u^{\top}Dz$, with the gradient $s_u=\nabla_u\log p(y\mid h)$. The alignment is therefore large if the change reads directions in which the states are strong, writes directions to which the action is sensitive, or pushes the action the same way in many matrices. Rounding errors are nearly uncorrelated with $z$ and $s_u$, so their alignment should be near one. A gradient update is a sum of products $s_uz^{\top}$, so training writes its change exactly along these directions. Distillation should therefore change the actions far more than noise of the same size.
+
+\noindent\textbf{A family of laws.} The matrix $F_c$ cannot depend on the method, because it is the curvature of the cost at the original model, before any method is applied. What a method brings is its $\Delta w$. Inserted into Eq.~\ref{eq:alignment}, it gives each method a law of its own in its own control variable (Table~\ref{tab:family}, Appendix~\ref{sec:app_members}). The squared error of quantization follows the squared step size of the rounding. In pruning, the weights have nearly constant density around zero, so the threshold grows like the pruned share $1-d$ and the squared change like its cube. For low-rank truncation, the theory also tells how to truncate. For one matrix, $F_c$ is close to a product of the second moments $\Sigma_z$ of the states and $\Sigma_s$ of the gradients $s_u$ \citep{martens2015optimizing}. In this metric, the cheapest matrix of a given rank keeps the strongest singular directions of $\Sigma_s^{1/2}W\Sigma_z^{1/2}$, at a cost proportional to the sum of the squared singular values $\sigma^2$ that it discards. Plain truncation of $W$ ignores the states and can leave the range of the law with the first directions. In distillation, the cost falls with the number $N$ of examples to what there is to learn (Section~\ref{sec:law_kappa}). Earlier laws also share one form, but fit a coefficient to each setting or type of compression \citep{frantar2025compression,panferov2025unified}.
 
 \begin{table}[tb]
 \centering\small
-\setlength{\tabcolsep}{3pt}
-\caption{What the theory expects of each method before any measurement. Alignment: cost against random noise of the same size. Where the change is built without the states but is not random, the theory leaves the alignment open. The number $\kappa_c$ is defined in Section~\ref{sec:law_kappa}.}
-\label{tab:expected}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llcc@{}}
+\setlength{\tabcolsep}{2pt}
+\caption{One law, four members, as the theory gives them before any measurement. Cost: in the control variable of the method, up to a constant of the model; $\sigma$ are the discarded singular values in the metric of the law. Open: not fixed by the theory. For $N$, $K_\infty$, $C$ and $\kappa_c$, see Section~\ref{sec:law_kappa}.}
+\label{tab:family}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llccc@{}}
 \toprule
-Method & Change $\Delta w$ & Alignment $a_c$ & $\kappa_c$ \\
+Method & Change $\Delta w$ & Cost & $a_c$ & $\kappa_c$ \\
 \midrule
-Pruning & minus small weights & open & 0 \\
-Quantization & rounding errors & near 1 & 0 \\
-Low rank & minus weak directions & open & 0 \\
-Distillation & sum of updates & far above 1 & either sign \\
+Quantization & rounding errors & $(2^{b-1}-1)^{-2}$ & near 1 & 0 \\
+Pruning & small weights & $(1-d)^3$ & open & 0 \\
+Low rank & weak directions & $\sum\sigma^2$ & open & 0 \\
+Distillation & sum of updates & $K_\infty+C/N$ & $\gg1$ & any sign \\
 \bottomrule
 \end{tabular*}
 \end{table}
@@ -58,7 +72,7 @@ Distillation & sum of updates & far above 1 & either sign \\
 \subsection{From the Cost to the Loss}
 \label{sec:law_kappa}
 
-\noindent\textbf{An exact relation.} The divergence compares the compressed model with the original one, the loss compares it with the reference answers. At one position, let $\pi$ be the distribution from which the reference token is drawn, and let $\delta(y)=\log q(y)-\log p(y)$ be the change of the log-probabilities. The expected loss change is $-\mathbb E_\pi[\delta]$ and the divergence is $-\mathbb E_p[\delta]$. Hence, for a change of any size,
+\noindent\textbf{An exact relation.} The divergence compares the compressed model with the original one, the loss with the reference answers. At one position, let $\pi$ be the distribution from which the reference token is drawn, and let $\delta(y)=\log q(y)-\log p(y)$ be the change of the log-probabilities. The expected loss change is $-\mathbb E_\pi[\delta]$ and the divergence is $-\mathbb E_p[\delta]$. Hence, for a change of any size,
 \begin{equation}
 \Delta L_c=K_c-\mathbb E\,\textstyle\sum_y\big(\pi(y)-p(y)\big)\,\delta(y).
 \label{eq:loss}
@@ -74,18 +88,18 @@ Distillation & sum of updates & far above 1 & either sign \\
 The number $\kappa_c=-g_c^{\top}\Delta w\,/\sqrt{\Delta w^{\top}F_c\,\Delta w}$ depends on the direction of $\Delta w$ but not on its size, and $|\kappa_c|\le\sqrt{\mathbb E\,\chi^2(\pi\,\|\,p)}$. The remainder $R$ is zero if $\pi=p$ or if the logits are linear in $\Delta w$, and otherwise of second order.
 \end{proposition}
 
-\noindent\textbf{When the cost is a loss.} The number $\kappa_c$ tells how much of the change goes toward the reference answers, and with the law the loss change is $K_c-\kappa_c\sqrt{2K_c}$ up to $R$. Pruning, quantization and low-rank truncation choose $\Delta w$ without seeing any answer. Their change has no reason to go toward the references or away from them, so we expect $\kappa_c=0$, and the cost turns into loss except for the part $R$, whose size only a measurement can tell. A student learns from the answers of a teacher, so a part of its change can be progress, and $\kappa_c$ can take either sign. Before compression, one can test the references on the original model. The \emph{calibration gap}, its loss on the references minus the entropy of its own predictions, is zero in expectation if $\pi=p$. A large gap, as for short factual answers, is therefore a warning that the loss need not follow the cost (Appendix~\ref{sec:app_tasks}).
+\noindent\textbf{When the cost is a loss.} The number $\kappa_c$ tells how much of the change goes toward the reference answers, and with the law the loss change is $K_c-\kappa_c\sqrt{2K_c}$ up to $R$. Pruning, quantization and low-rank truncation choose $\Delta w$ without seeing any answer. Their change has no reason to go toward the references or away from them, so we expect $\kappa_c=0$ and a loss equal to the cost up to $R$, whose size only a measurement can tell. A student learns from the answers of a teacher, so a part of its change can be progress, and $\kappa_c$ can take either sign. Before compression, one can test the references on the original model. The \emph{calibration gap}, its loss on the references minus the entropy of its own predictions, is zero in expectation if $\pi=p$. A large gap, as for short factual answers, is therefore a warning that the loss need not follow the cost (Appendix~\ref{sec:app_tasks}).
 
 \noindent\textbf{What a student pays.} The theory also relates what a student learns to what it pays. Let the gain $G$ be the fall of its loss on the answers of the teacher, and let $K$ be its cost on the same texts.
 
 \begin{proposition}
 \label{prop:exchange}
-Let the logits be linear in the weights along $\Delta w$, and let training have converged, so that no rescaling of $\Delta w$ lowers the loss on the answers of the teacher. Then $G=\mathbb E\,\mathrm{KL}(p_{w_0+\Delta w}\,\|\,p_{w_0})$ for a change of any size, which equals $K$ to second order.
+Let the logits be linear in the weights. (i) If training has converged, so that no rescaling of $\Delta w$ lowers the loss on the answers of the teacher, then $G=\mathbb E\,\mathrm{KL}(p_{w_0+\Delta w}\,\|\,p_{w_0})$, which equals $K$ to second order. (ii) For a student that has converged on $N$ examples, the expected cost and gain on new answers are, to second order, $K=K_\infty+C/N$ and $G=K_\infty-C/N$ with the same constants.
 \end{proposition}
 
-A converged student pays one nat of its former behavior for each nat that it learns. The proof (Appendix~\ref{sec:app_exchange}) uses the Pythagorean relation of information geometry \citep{csiszar1975divergence}, which also links gain and misfit in weak-to-strong generalization \citep{charikar2024quantifying,mulgund2025relating}. A student that memorizes few examples is at its optimum for these examples only, so it should pay more than it gains on new texts.
+With much data, a student pays one nat of its former behavior for each nat that it learns. What it memorizes from few examples counts twice, as a cost and as a gain that is missing on new texts. One run therefore gives $K_\infty$ and $C$, and with them every other amount of data. The proof (Appendix~\ref{sec:app_exchange}) uses the Pythagorean relation of information geometry \citep{csiszar1975divergence}, which also links gain and misfit in weak-to-strong generalization \citep{charikar2024quantifying,mulgund2025relating}, and the classical error of an estimate from $N$ samples.
 
 \subsection{Using the Law}
 \label{sec:using}
 
-The law needs the original model, sample texts of the task and the change $\Delta w$. For pruning, rounding and low rank, the weights alone determine the change, and one backward pass per text gives $\Delta w^{\top}F_c\,\Delta w$ for all settings at once, before any compressed model is run. A student or a method with calibration text has to produce its change first. The original model then gives its cost and, with Eq.~\ref{eq:kappa}, its loss change. Without training, the cost itself is the forecast of the loss change. A forecast above 0.1 nats per token lies outside the confirmed range and is only a warning.
+The law needs the original model, sample texts of the task and the change $\Delta w$. For pruning, rounding and low rank, the weights alone determine the change, and one backward pass per text gives $\Delta w^{\top}F_c\,\Delta w$ for all settings at once, before any compressed model is run. A student or a method with calibration text has to produce its change first. The original model then gives its cost and, with Eq.~\ref{eq:kappa}, its loss change, without running the compressed model. Above 0.1 nats per token, the forecast is only a warning.

@@ -31,6 +31,6 @@
 \foreach \x/\t in {1.27/Pruning: removed weights, 5.62/Quantization: rounding errors, 9.97/Low rank: weak directions, 14.32/Distillation: training updates}
   \node[c,minimum height=.6cm,minimum width=4.1cm,inner xsep=1pt] at (\x,-2.05) {\footnotesize\strut\t};
 \end{tikzpicture}
-\caption{Compression as a cheaper algorithm. A model encodes a query into states, its representation, and computes the action from them. Compression changes the weights that do both (lower row). Whatever the method (bottom), the cost is how far the action moves from that of the original model, and the Fisher information $F$ of the original model gives it from the change $\Delta w$ alone. For distillation, the original model is the student before training.}
+\caption{Compression as a cheaper algorithm. A model encodes a query into states and computes the action from them. Compression changes the weights that do both (lower row). Whatever the method (bottom), the cost is how far the action moves, and the Fisher information $F$ of the original model gives it from the change $\Delta w$ alone. For distillation, the original model is the student before training.}
 \label{fig:framework}
 \end{figure*}

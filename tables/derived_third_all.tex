@@ -1,0 +1,26 @@
+\begin{table*}[tb]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\caption{The readings of one formula by the size of the cost that the law gives, in nats per token. Typical factor for whole changes, in brackets the factor of the median case, in bold the best of a row. Right: number of cases, and how many of them lie within a factor of 1.25. Start: Eq.~\ref{eq:law}. Third: Eq.~\ref{eq:third}. Third order: the law plus the third order, from small steps in both directions. Half: four times the cost of half the change. Checked: cases within 1.25 under Eq.~\ref{eq:third} among those that pass the check (-- if none passes).}
+\label{tab:derived-third-all}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llccccccccc@{}}
+\toprule
+ & & \multicolumn{4}{c}{Typical factor (median case)} & & & \multicolumn{3}{c}{Cases within 1.25} \\
+\cmidrule(lr){3-6}\cmidrule(l){9-11}
+Law says & Method & Start & Third & Third order & Half & Models & Cases & Start & Third & Checked \\
+\midrule
+0.003 to 0.03 & Quantization & 1.04 (1.02) & \textbf{1.02} (1.01) & 1.04 (1.02) & 1.03 (1.01) & 10 & 27 & 26 & 27 & 27 of 27 \\
+ & Distillation & 1.48 (1.31) & \textbf{1.12} (1.05) & 1.21 (1.07) & 1.28 (1.19) & 3 & 12 & 5 & 10 & 10 of 10 \\
+\midrule
+0.03 to 0.3 & Pruning & 1.60 (1.28) & 1.56 (1.11) & 1.53 (1.27) & \textbf{1.52} (1.20) & 10 & 41 & 18 & 33 & 24 of 27 \\
+ & Quantization & 1.23 (1.12) & 1.24 (1.07) & 1.44 (1.19) & \textbf{1.19} (1.12) & 10 & 28 & 21 & 21 & 17 of 18 \\
+ & Low rank & 1.71 (1.42) & \textbf{1.45} (1.23) & 1.75 (1.47) & \textbf{1.45} (1.29) & 7 & 30 & 6 & 17 & 8 of 8 \\
+ & Distillation & 1.42 (1.39) & \textbf{1.05} (1.04) & 1.15 (1.09) & 1.19 (1.14) & 10 & 60 & 21 & 59 & 47 of 47 \\
+\midrule
+0.3 to 1 & Pruning & 2.65 (2.99) & \textbf{1.91} (1.68) & 2.28 (1.92) & 2.14 (1.76) & 7 & 13 & 1 & 4 & -- \\
+ & Quantization & 1.79 (1.79) & \textbf{1.02} (1.02) & 1.43 (1.43) & 1.35 (1.35) & 1 & 1 & 0 & 1 & -- \\
+ & Low rank & 2.79 (3.82) & 2.51 (2.63) & 2.75 (3.11) & \textbf{2.18} (2.79) & 8 & 25 & 2 & 1 & 1 of 10 \\
+ & Distillation & 1.81 (1.91) & \textbf{1.16} (1.11) & 1.32 (1.20) & 1.39 (1.44) & 3 & 8 & 1 & 7 & 7 of 7 \\
+\bottomrule
+\end{tabular*}
+\end{table*}
