@@ -22,5 +22,5 @@ To tackle these challenges, we first build a theory of LLM compression and then 
 \begin{itemize}[leftmargin=*,itemsep=1pt,parsep=0pt,topsep=2pt]
 \item \textbf{Theory.} We describe pruning, quantization, low-rank truncation and distillation as one problem, the replacement of an algorithm by a cheaper one, and derive what it costs, when the cost becomes a loss of a capability, and what a student pays for what it learns.
 \item \textbf{Law.} To the best of our knowledge, we give the first scaling-down law for capabilities that covers all four kinds of compression. One matrix of the original model serves all of them, and each method is a member of one family without a fitted constant.
-\item \textbf{Evidence.} We confirm the law in a registered test on six new models and show on \num{dvModels} models how far it reaches and why methods differ. For pruning and quantization, it tells from the original model alone how far this model can be compressed.
+\item \textbf{Evidence.} We confirm the law in a registered test on six new models and show on \num{dvModels} models how far it reaches and why methods differ. From the original model alone, it tells how far this model can be pruned or quantized, and it makes low-rank truncation predictable.
 \end{itemize}
